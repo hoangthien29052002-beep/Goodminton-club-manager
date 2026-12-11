@@ -1,9 +1,9 @@
 const LANGUAGE_KEY = "shuttle-club-language";
 
 const vietnameseText = {
-  "Shuttle Club": "Câu lạc bộ cầu lông",
+  "Shuttle Club": "Goodminton",
   "Class manager": "Quản lý lớp học",
-  "Shuttle Club Manager": "Quản lý lớp cầu lông",
+  "Shuttle Club Manager": "Goodminton Club Manager",
   "Main navigation": "Thanh điều hướng chính",
   "Admin sign in": "Đăng nhập quản trị",
   "Sign in with your Supabase account to check the connection.": "Đăng nhập bằng tài khoản Supabase để kiểm tra kết nối.",

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Shuttle Club Manager",
-  "short_name": "Shuttle Club",
+  "name": "Goodminton Club Manager",
+  "short_name": "Goodminton",
   "description": "Manage badminton students, classes, attendance, and fees.",
   "start_url": "./",
   "scope": "./",

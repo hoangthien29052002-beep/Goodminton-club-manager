@@ -1,4 +1,4 @@
-# Shuttle Club Manager
+# Goodminton Club Manager
 
 A small static website for organizing badminton classes. It uses HTML, CSS, JavaScript, and Supabase. Students, classes, attendance, and fees are loaded from and saved to Supabase. The old management data in this browser's `localStorage` is not read, changed, or uploaded.
 
