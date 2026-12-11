@@ -87,6 +87,27 @@ const vietnameseText = {
   "Classes": "Lớp học",
   "Attendance": "Điểm danh",
   "Fees": "Học phí",
+  "Settings": "Cài đặt",
+  "Manage application settings": "Quản lý cài đặt ứng dụng",
+  "Data backup": "Sao lưu dữ liệu",
+  "Create and download a JSON copy of the club data visible to your account.": "Tạo và tải tệp JSON chứa dữ liệu câu lạc bộ mà tài khoản của bạn được phép xem.",
+  "Backup time": "Thời gian sao lưu",
+  "No backup time is available in this session.": "Chưa có thời gian sao lưu trong phiên này.",
+  "Keep the downloaded JSON in a private, access-controlled location. Do not commit it to GitHub or place it in a shared folder.": "Hãy lưu tệp JSON đã tải ở nơi riêng tư, có kiểm soát truy cập. Không commit lên GitHub hoặc lưu trong thư mục chia sẻ.",
+  "Create a manual backup of all club data": "Tạo bản sao lưu thủ công toàn bộ dữ liệu câu lạc bộ",
+  "Download backup": "Tải tệp sao lưu",
+  "The backup contains all rows visible to your signed-in account under Supabase RLS. It is not stored in this app or sent to another service.": "Bản sao lưu gồm các bản ghi mà tài khoản đã đăng nhập được phép xem theo RLS của Supabase. Ứng dụng không lưu bản sao và không gửi dữ liệu đến dịch vụ khác.",
+  "A backup file will include the four tables, exact row counts, backup time, and format version.": "Tệp sao lưu gồm bốn bảng, số bản ghi chính xác, thời gian sao lưu và phiên bản định dạng.",
+  "Preparing the backup...": "Đang tạo bản sao lưu...",
+  "Backup saved.": "Đã tạo tệp sao lưu.",
+  "Could not create a backup. Check your internet connection and try again.": "Không thể tạo bản sao lưu. Hãy kiểm tra kết nối Internet rồi thử lại.",
+  "Could not create a backup. Check your connection and account permissions, then try again.": "Không thể tạo bản sao lưu. Hãy kiểm tra kết nối và quyền của tài khoản rồi thử lại.",
+  "Supabase denied access to backup data. Check the signed-in account's read permissions.": "Supabase từ chối quyền đọc dữ liệu sao lưu. Hãy kiểm tra quyền đọc của tài khoản đang đăng nhập.",
+  "Could not save the backup file. The JSON was not confirmed as saved.": "Không thể lưu tệp sao lưu. Chưa xác nhận tệp JSON đã được lưu.",
+  "Please sign in again before creating a backup.": "Vui lòng đăng nhập lại trước khi sao lưu.",
+  "No backup file is created until all four tables have been read and verified.": "Tệp sao lưu chỉ được tạo sau khi đã đọc và kiểm tra đủ cả bốn bảng.",
+  "Restore safely": "Khôi phục an toàn",
+  "Do not upload this file to the app. Before restoring, keep a separate copy and ask a database administrator to verify the file, IDs, relationships, and current database state. Restore only through a reviewed, tested procedure with a fresh Supabase backup; never run destructive SQL against production without a verified recovery plan.": "Không tải tệp này lên ứng dụng. Trước khi khôi phục, hãy giữ một bản sao riêng và nhờ quản trị viên cơ sở dữ liệu kiểm tra tệp, ID, quan hệ và trạng thái database hiện tại. Chỉ khôi phục theo quy trình đã được rà soát, kiểm thử và có bản sao Supabase mới; không chạy SQL phá hủy trên dữ liệu thật khi chưa có kế hoạch khôi phục được xác minh.",
   "Local data only": "Dữ liệu chỉ lưu trên thiết bị này",
   "Records stay in this browser on this device. Clearing browser data may erase them. Nothing is backed up or synced.": "Thông tin chỉ lưu trong trình duyệt trên thiết bị này. Xóa dữ liệu trình duyệt có thể làm mất thông tin. Dữ liệu không được sao lưu hoặc đồng bộ.",
   "Close": "Đóng",
@@ -220,6 +241,7 @@ let feesLoaded = false;
 let feesLoading = false;
 let feesLoadError = "";
 let feesLoadVersion = 0;
+let lastBackupAt = null;
 
 function setAuthMessage(message, type = "") {
   const element = document.getElementById("auth-message");
@@ -237,6 +259,7 @@ function showSignedOut(message = "") {
   document.getElementById("app").hidden = true;
   document.getElementById("connection-status").hidden = true;
   document.getElementById("account-actions").hidden = true;
+  document.getElementById("settings-toggle").hidden = true;
   setAuthMessage(message, message ? "error" : "");
 }
 
@@ -249,6 +272,7 @@ function showSupabaseReadFailure(message) {
   document.getElementById("app").hidden = true;
   document.getElementById("connection-status").hidden = true;
   document.getElementById("account-actions").hidden = true;
+  document.getElementById("settings-toggle").hidden = true;
   setAuthMessage(message, "error");
 }
 
@@ -259,6 +283,7 @@ function showConnectedApp(session, message, warning = false) {
   document.querySelector(".local-warning").hidden = false;
   document.getElementById("app").hidden = false;
   document.getElementById("account-actions").hidden = false;
+  document.getElementById("settings-toggle").hidden = false;
   document.getElementById("signed-in-email").textContent = session.user.email || "";
 
   const connectionStatus = document.getElementById("connection-status");
@@ -626,17 +651,55 @@ function navigate() {
   document.querySelectorAll(".app-nav a").forEach(link => {
     link.classList.toggle("active", link.dataset.route === route);
   });
+  const settingsButton = document.getElementById("settings-toggle");
+  const settingsSelected = route === "settings";
+  settingsButton.setAttribute("aria-pressed", String(settingsSelected));
+  settingsButton.classList.toggle("active", settingsSelected);
   const renderers = {
     overview: renderOverview,
     students: renderStudents,
     classes: renderClasses,
     attendance: renderAttendance,
-    fees: renderFees
+    fees: renderFees,
+    settings: renderSettings
   };
   (renderers[route] || renderOverview)();
 }
 
 window.addEventListener("hashchange", navigate);
+
+function formatBackupTime(timestamp) {
+  const date = new Date(timestamp);
+  if (!Number.isFinite(date.getTime())) return "";
+  return new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(date);
+}
+
+function renderSettings() {
+  const backupTime = lastBackupAt ? formatBackupTime(lastBackupAt) : "";
+  app.innerHTML = `
+    <section class="page-heading">
+      <div><h1>${t("Settings")}</h1><p>${t("Manage application settings")}</p></div>
+    </section>
+    <section class="panel settings-panel">
+      <h2>${t("Data backup")}</h2>
+      <div class="backup-content">
+        <p>${t("Create and download a JSON copy of the club data visible to your account.")}</p>
+        <button type="button" data-create-backup>${t("Download backup")}</button>
+        <p class="backup-time" data-backup-time${backupTime ? "" : " hidden"}>${backupTime ? `${t("Backup time")}: ${backupTime}` : ""}</p>
+        <p class="backup-status" data-backup-status role="status" aria-live="polite">${t("No backup file is created until all four tables have been read and verified.")}</p>
+        <p class="backup-safety">${t("Keep the downloaded JSON in a private, access-controlled location. Do not commit it to GitHub or place it in a shared folder.")}</p>
+      </div>
+    </section>
+    <section class="panel settings-panel">
+      <h2>${t("Restore safely")}</h2>
+      <div class="backup-content">
+        <p>${t("Do not upload this file to the app. Before restoring, keep a separate copy and ask a database administrator to verify the file, IDs, relationships, and current database state. Restore only through a reviewed, tested procedure with a fresh Supabase backup; never run destructive SQL against production without a verified recovery plan.")}</p>
+      </div>
+    </section>`;
+}
 
 function formatFeeAmount(amount) {
   return new Intl.NumberFormat("vi-VN", {
@@ -1023,6 +1086,12 @@ function renderFeesView(editingFeeId = "", showForm = false) {
 }
 
 document.addEventListener("click", async event => {
+  const backupButton = event.target.closest("[data-create-backup]");
+  if (backupButton) {
+    await createAndDownloadBackup(backupButton);
+    return;
+  }
+
   const retryAttendanceButton = event.target.closest("[data-retry-attendance]");
   if (retryAttendanceButton) {
     renderAttendance(retryAttendanceButton.dataset.classId, retryAttendanceButton.dataset.date);
@@ -1098,6 +1167,98 @@ document.addEventListener("click", async event => {
     }
   }
 });
+
+async function createAndDownloadBackup(button) {
+  const status = app.querySelector("[data-backup-status]");
+  if (!currentSupabaseSession || !supabaseClient) {
+    status.textContent = t("Please sign in again before creating a backup.");
+    status.className = "backup-status error";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = t("Preparing the backup...");
+  status.className = "backup-status";
+  try {
+    const payload = await window.GoodmintonBackup.createBackup(supabaseClient);
+    const fileName = window.GoodmintonBackup.getBackupFileName();
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    try {
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = fileName;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
+    } catch (error) {
+      const downloadError = new Error("The backup file could not be downloaded.");
+      downloadError.backupDiagnostics = {
+        tableName: "file",
+        operation: "DOWNLOAD",
+        code: error.name || "DOWNLOAD_FAILED",
+        source: "browser",
+        category: "download"
+      };
+      throw downloadError;
+    }
+
+    const backupDate = new Date(payload.backedUpAt);
+    if (Number.isFinite(backupDate.getTime())) {
+      lastBackupAt = backupDate.toISOString();
+      const backupTime = app.querySelector("[data-backup-time]");
+      if (backupTime) {
+        backupTime.textContent = `${t("Backup time")}: ${formatBackupTime(lastBackupAt)}`;
+        backupTime.hidden = false;
+      }
+    }
+
+    const countSummary = window.GoodmintonBackup.TABLE_NAMES
+      .map(tableName => `${tableName}: ${payload.counts[tableName]}`)
+      .join(", ");
+    status.textContent = `${t("Backup saved.")} ${fileName} — ${countSummary}`;
+    status.className = "backup-status success";
+  } catch (error) {
+    const diagnostics = error && error.backupDiagnostics;
+    if (isBackupDevelopmentHost()) {
+      console.error("Backup failed.", diagnostics || {
+        tableName: "unknown",
+        operation: "PREPARE_OR_DOWNLOAD",
+        code: error && error.name || "UNKNOWN",
+        source: "client"
+      });
+    }
+    status.textContent = getBackupFailureMessage(diagnostics);
+    status.className = "backup-status error";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function isBackupDevelopmentHost() {
+  const hostname = location.hostname.toLowerCase();
+  return hostname === "localhost" || hostname === "127.0.0.1" ||
+    hostname === "::1" || hostname.endsWith(".local") ||
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname);
+}
+
+function getBackupFailureMessage(diagnostics) {
+  if (diagnostics && diagnostics.source === "browser") {
+    return t("Could not save the backup file. The JSON was not confirmed as saved.");
+  }
+  if (diagnostics && diagnostics.category === "permission") {
+    return t("Supabase denied access to backup data. Check the signed-in account's read permissions.");
+  }
+  if (diagnostics && diagnostics.category === "network") {
+    return t("Could not create a backup. Check your internet connection and try again.");
+  }
+  return t("Could not create a backup. Check your connection and account permissions, then try again.");
+}
 
 function populateClassOptions(selectedId = "") {
   const select = document.getElementById("student-class-options");
@@ -1325,6 +1486,11 @@ document.getElementById("language-toggle").addEventListener("click", () => {
     alert(t("Could not save your language choice."));
   }
   navigate();
+});
+
+document.getElementById("settings-toggle").addEventListener("click", () => {
+  if (!currentSupabaseSession) return;
+  location.hash = "#settings";
 });
 
 applyTranslations();

@@ -11,7 +11,7 @@ The site includes basic PWA metadata. It does not use a Service Worker or offlin
 3. Make sure your email/password account already exists in **Supabase Authentication → Users**. This website does not create accounts.
 4. Open the project with VS Code **Live Server** (recommended) at a local address, or open `index.html` in Microsoft Edge or Google Chrome for ordinary local testing. The Supabase JavaScript client is loaded from a CDN, so an internet connection is required.
 5. Sign in with your Supabase email and password. The website loads `students` and `classes`; Overview and Fees load `fees` and its related students from Supabase.
-6. Use Overview, Students, Classes, Attendance, and Fees. Click **Tiếng Việt** to switch language; click **Sign out** to end the Supabase session.
+6. Use Overview, Students, Classes, Attendance, and Fees. Open **Settings** with the gear button beside the language toggle to access Data backup. Click **Tiếng Việt** to switch language; click **Sign out** to end the Supabase session.
 
 If the lists are empty, the database may be empty or RLS may be filtering rows. Check the owner User ID in the RLS policies if you expect existing records.
 
@@ -25,6 +25,8 @@ Students, classes, attendance, and fees are stored in Supabase and are available
 - PWA icons are generated from the supplied `app-icon.png` without cropping or changing the artwork: `apple-touch-icon.png` (180×180), `icon-192.png`, and `icon-512.png`.
 - There is no Service Worker. The app does not cache private data, API responses, or login information, and is not designed to work offline.
 - Keep appropriate backups of your Supabase project.
+- **Data backup** downloads a JSON file containing every row visible to the signed-in account under RLS from `students`, `classes`, `attendance`, and `fees`. It uses exact counts and pagination, and does not upload data or store a copy in the app. Keep downloaded backup files in a secure location; `.gitignore` excludes files named `goodminton-backup-*.json`.
+- A backup file is not an automatic restore mechanism. Before any restore, keep the original file unchanged, verify its format/version, record IDs, row counts, and foreign-key relationships, and take a fresh Supabase backup. Have a database administrator review and test an import plan on a separate environment first; only proceed with an explicitly approved recovery plan. Do not execute unreviewed replacement/deletion SQL on production.
 - Do not enter sensitive personal information.
 
 ## PWA and GitHub Pages release
@@ -115,3 +117,4 @@ The old `shuttle-club-manager-v1` data is not used by the new application and is
 5. Create one fee for a student/month you choose, edit its amount and status, reload, and confirm the record remains.
 6. Try creating another fee for the same student/month; it should be rejected. Confirm the Dashboard outstanding amount and fee reminders change.
 7. Check the displayed error if Supabase is unavailable or RLS denies an operation. These checks should use only records you approve on your own project.
+8. Open **Settings** with the gear button, download the JSON, and check its `formatVersion`, `backedUpAt`, four `tables`, and matching `counts`. On iPhone, use Safari's download controls to save the JSON to Files and confirm it can be opened.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Goodminton Club Manager</title>
   <meta name="theme-color" content="#104c36">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,6 +27,9 @@
       <button id="supabase-signout" class="language-toggle" type="button" data-i18n="Sign out">Sign out</button>
     </div>
     <button id="language-toggle" class="language-toggle" type="button">Tiếng Việt</button>
+    <button id="settings-toggle" class="settings-toggle" type="button" aria-label="Settings" data-i18n-aria-label="Settings" aria-pressed="false" hidden>
+      <span aria-hidden="true">⚙️</span>
+    </button>
   </header>
 
   <nav id="app-nav" class="app-nav" aria-label="Main navigation" data-i18n-aria-label="Main navigation" hidden>
@@ -137,6 +140,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="backup.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

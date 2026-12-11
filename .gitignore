@@ -9,5 +9,6 @@
 *.temp
 *.log
 *~
+goodminton-backup-*.json
 .DS_Store
 Thumbs.db
