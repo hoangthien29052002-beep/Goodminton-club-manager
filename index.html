@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shuttle Club Manager</title>
+  <meta name="theme-color" content="#104c36">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Shuttle Club">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🏸</span>
+      <div>
+        <strong data-i18n="Shuttle Club">Shuttle Club</strong>
+        <small data-i18n="Class manager">Class manager</small>
+      </div>
+    </div>
+    <div id="account-actions" class="account-actions" hidden>
+      <small id="signed-in-email"></small>
+      <button id="supabase-signout" class="language-toggle" type="button" data-i18n="Sign out">Sign out</button>
+    </div>
+    <button id="language-toggle" class="language-toggle" type="button">Tiếng Việt</button>
+  </header>
+
+  <nav id="app-nav" class="app-nav" aria-label="Main navigation" data-i18n-aria-label="Main navigation" hidden>
+    <a href="#overview" data-route="overview" data-i18n="Overview">Overview</a>
+    <a href="#students" data-route="students" data-i18n="Students">Students</a>
+    <a href="#classes" data-route="classes" data-i18n="Classes">Classes</a>
+    <a href="#attendance" data-route="attendance" data-i18n="Attendance">Attendance</a>
+    <a href="#fees" data-route="fees" data-i18n="Fees">Fees</a>
+  </nav>
+
+  <main class="container">
+    <section id="auth-panel" class="auth-panel" aria-labelledby="auth-title">
+      <h1 id="auth-title" data-i18n="Admin sign in">Admin sign in</h1>
+      <p data-i18n="Sign in with your Supabase account to check the connection.">Sign in with your Supabase account to check the connection.</p>
+      <form id="auth-form">
+        <label><span data-i18n="Email">Email</span>
+          <input name="email" type="email" autocomplete="username" required>
+        </label>
+        <label><span data-i18n="Password">Password</span>
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button id="auth-submit" type="submit" data-i18n="Sign in">Sign in</button>
+      </form>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+      <div id="auth-session-actions" class="auth-session-actions" hidden>
+        <button id="auth-retry" class="secondary" type="button" data-i18n="Check connection">Check connection</button>
+        <button id="auth-signout" class="secondary" type="button" data-i18n="Sign out">Sign out</button>
+      </div>
+    </section>
+    <aside id="connection-status" class="connection-status" role="status" aria-live="polite" hidden></aside>
+    <aside class="local-warning" role="status" hidden>
+      <strong data-i18n="Supabase is the source of truth. Management data is stored online.">Supabase is the source of truth. Management data is stored online.</strong>
+    </aside>
+    <div id="app" hidden></div>
+  </main>
+
+  <dialog id="student-dialog">
+    <article>
+      <header>
+        <button class="close-dialog" aria-label="Close" data-i18n-aria-label="Close" type="button" data-close-dialog>×</button>
+        <strong id="student-dialog-title" data-i18n="Add student">Add student</strong>
+      </header>
+      <form id="student-form">
+        <input type="hidden" name="id">
+        <label><span data-i18n="Student name">Student name</span>
+          <input name="name" required placeholder="e.g. Linh Nguyen" data-i18n-placeholder="e.g. Linh Nguyen">
+        </label>
+        <label><span data-i18n="Level">Level</span>
+          <select name="level">
+            <option value="Beginner" data-i18n="Beginner">Beginner</option>
+            <option value="Intermediate" data-i18n="Intermediate">Intermediate</option>
+            <option value="Advanced" data-i18n="Advanced">Advanced</option>
+          </select>
+        </label>
+        <label><span data-i18n="Enrolled class">Enrolled class</span>
+          <select name="classId" id="student-class-options" required></select>
+        </label>
+        <footer>
+          <button type="button" class="secondary" data-close-dialog data-i18n="Cancel">Cancel</button>
+          <button type="submit" data-i18n="Save student">Save student</button>
+        </footer>
+      </form>
+    </article>
+  </dialog>
+
+  <dialog id="class-dialog">
+    <article>
+      <header>
+        <button class="close-dialog" aria-label="Close" data-i18n-aria-label="Close" type="button" data-close-dialog>×</button>
+        <strong id="class-dialog-title" data-i18n="Add class">Add class</strong>
+      </header>
+      <form id="class-form">
+        <input type="hidden" name="id">
+        <label><span data-i18n="Class name">Class name</span>
+          <input name="name" required placeholder="e.g. Beginner Basics" data-i18n-placeholder="e.g. Beginner Basics">
+        </label>
+        <label><span data-i18n="Coach">Coach</span>
+          <input name="coach" required placeholder="e.g. Coach Mai" data-i18n-placeholder="e.g. Coach Mai">
+        </label>
+        <div class="grid">
+          <label><span data-i18n="Day">Day</span>
+            <select name="day">
+              <option value="Mon" data-i18n="Mon">Mon</option><option value="Tue" data-i18n="Tue">Tue</option><option value="Wed" data-i18n="Wed">Wed</option>
+              <option value="Thu" data-i18n="Thu">Thu</option><option value="Fri" data-i18n="Fri">Fri</option><option value="Sat" data-i18n="Sat">Sat</option><option value="Sun" data-i18n="Sun">Sun</option>
+            </select>
+          </label>
+          <label><span data-i18n="Start time">Start time</span>
+            <input name="time" type="time" value="18:00" required>
+          </label>
+        </div>
+        <label><span data-i18n="Duration">Duration</span>
+          <select name="duration">
+            <option value="60" data-i18n="60 minutes">60 minutes</option>
+            <option value="90" data-i18n="90 minutes">90 minutes</option>
+            <option value="120" data-i18n="120 minutes">120 minutes</option>
+          </select>
+        </label>
+        <label><span data-i18n="Capacity">Capacity</span>
+          <input name="capacity" type="number" min="1" max="100" value="12" required>
+        </label>
+        <footer>
+          <button type="button" class="secondary" data-close-dialog data-i18n="Cancel">Cancel</button>
+          <button type="submit" data-i18n="Save class">Save class</button>
+        </footer>
+      </form>
+    </article>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

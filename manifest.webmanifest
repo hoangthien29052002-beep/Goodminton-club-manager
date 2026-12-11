@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Shuttle Club Manager",
+  "short_name": "Shuttle Club",
+  "description": "Manage badminton students, classes, attendance, and fees.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f7f1",
+  "theme_color": "#104c36",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

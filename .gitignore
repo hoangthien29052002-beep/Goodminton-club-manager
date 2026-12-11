@@ -1,0 +1,13 @@
+# Keep local backups, secrets, temporary files, and editor/planning files out of Git.
+*.bak
+.azure/
+.vscode/
+.env
+.env.*
+!.env.example
+*.tmp
+*.temp
+*.log
+*~
+.DS_Store
+Thumbs.db
