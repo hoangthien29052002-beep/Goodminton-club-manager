@@ -1,0 +1,142 @@
+(function (root, factory) {
+  const utilities = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = utilities;
+  else root.GoodmintonClassSchedules = utilities;
+})(typeof window !== "undefined" ? window : globalThis, function () {
+  const WEEKDAY_CODES = Object.freeze(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+  const VALID_DURATIONS = Object.freeze([60, 90, 120]);
+  const TIME_PATTERN = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+  const STORED_TIME_PATTERN = /^([01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:\.[0-9]+)?)?$/;
+
+  function normalizeScheduleList(schedules) {
+    if (!Array.isArray(schedules) || schedules.length === 0) {
+      throw new Error("At least one session is required.");
+    }
+
+    const weekdays = new Set();
+    return schedules.map(schedule => {
+      const weekday = Number(schedule.weekday);
+      const startTime = String(schedule.start_time || "");
+      const duration = Number(schedule.duration_minutes);
+
+      if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7 ||
+          !TIME_PATTERN.test(startTime) || !VALID_DURATIONS.includes(duration)) {
+        throw new Error("A session has an invalid weekday, time, or duration.");
+      }
+      if (weekdays.has(weekday)) {
+        throw new Error("A class can only have one session per weekday.");
+      }
+
+      weekdays.add(weekday);
+      return {
+        weekday,
+        start_time: startTime,
+        duration_minutes: duration
+      };
+    });
+  }
+
+  function formatStoredTime(value) {
+    const time = String(value || "");
+    if (!STORED_TIME_PATTERN.test(time)) {
+      throw new Error("A saved class schedule has an invalid start time.");
+    }
+    return time.slice(0, 5);
+  }
+
+  function validateStoredSchedules(schedules, classIds) {
+    if (!Array.isArray(schedules) || !(classIds instanceof Set)) {
+      throw new Error("Supabase returned an unexpected class schedule response.");
+    }
+
+    const weekdays = new Set();
+    for (const schedule of schedules) {
+      if (!schedule || typeof schedule.class_id !== "string" ||
+          !classIds.has(schedule.class_id) ||
+          !Number.isInteger(schedule.weekday) ||
+          schedule.weekday < 1 || schedule.weekday > 7 ||
+          !VALID_DURATIONS.includes(Number(schedule.duration_minutes))) {
+        throw new Error("Supabase returned an invalid class schedule.");
+      }
+
+      formatStoredTime(schedule.start_time);
+      const key = `${schedule.class_id}\u0000${schedule.weekday}`;
+      if (weekdays.has(key)) {
+        throw new Error("Supabase returned duplicate class schedules for a weekday.");
+      }
+      weekdays.add(key);
+    }
+
+    return schedules;
+  }
+
+  function sortSchedules(schedules) {
+    return schedules.slice().sort((left, right) =>
+      left.weekday - right.weekday ||
+      formatStoredTime(left.start_time).localeCompare(formatStoredTime(right.start_time))
+    );
+  }
+
+  function normalizeSearchText(value) {
+    return String(value || "")
+      .toLocaleLowerCase("vi")
+      .replace(/đ/g, "d")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function filterClasses(classes, schedules, searchTerm = "", weekdayFilter = "", getSearchText) {
+    const terms = normalizeSearchText(searchTerm).trim().split(/\s+/).filter(Boolean);
+    const weekday = weekdayFilter === "" ? null : Number(weekdayFilter);
+    if (weekday !== null && (!Number.isInteger(weekday) || weekday < 1 || weekday > 7)) {
+      throw new Error("The selected weekday is invalid.");
+    }
+
+    return classes.filter(classItem => {
+      const searchText = getSearchText
+        ? getSearchText(classItem)
+        : `${classItem.name || ""} ${classItem.coach || ""}`;
+      const normalizedText = normalizeSearchText(searchText);
+      const matchesSearch = terms.every(term => normalizedText.includes(term));
+      const matchesWeekday = weekday === null || schedules.some(schedule =>
+        schedule.class_id === classItem.id && schedule.weekday === weekday
+      );
+      return matchesSearch && matchesWeekday;
+    });
+  }
+
+  function getWeekDays(date = new Date()) {
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+      throw new Error("A valid date is required to calculate the calendar week.");
+    }
+
+    const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(monday);
+      day.setDate(monday.getDate() + index);
+      return { date: day, weekday: index + 1 };
+    });
+  }
+
+  function shiftWeek(date, weekOffset) {
+    if (!Number.isInteger(weekOffset)) {
+      throw new Error("The number of weeks must be an integer.");
+    }
+    const monday = getWeekDays(date)[0].date;
+    monday.setDate(monday.getDate() + weekOffset * 7);
+    return monday;
+  }
+
+  return {
+    filterClasses,
+    getWeekDays,
+    WEEKDAY_CODES,
+    formatStoredTime,
+    normalizeSearchText,
+    normalizeScheduleList,
+    shiftWeek,
+    sortSchedules,
+    validateStoredSchedules
+  };
+});

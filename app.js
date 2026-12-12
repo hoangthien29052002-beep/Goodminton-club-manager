@@ -1,4 +1,6 @@
 const LANGUAGE_KEY = "shuttle-club-language";
+const STUDENT_COLUMNS = "id,name,phone,classId,learningStatus";
+const classScheduleUtils = window.GoodmintonClassSchedules;
 
 const vietnameseText = {
   "Shuttle Club": "Goodminton",
@@ -20,14 +22,12 @@ const vietnameseText = {
   "Checking the Supabase connection...": "Đang kiểm tra kết nối Supabase...",
   "Sign-in failed:": "Đăng nhập thất bại:",
   "Could not load students and classes:": "Không thể tải dữ liệu học viên và lớp học:",
+  "Could not load students, classes, and class schedules:": "Không thể tải dữ liệu học viên, lớp học và lịch học:",
   "Could not refresh data:": "Không thể tải lại dữ liệu:",
-  "Loaded {students} students and {classes} classes from Supabase.": "Đã tải {students} học viên và {classes} lớp học từ Supabase.",
-  "Supabase is the source of truth. Management data is stored online.": "Supabase là nguồn dữ liệu chính. Dữ liệu quản lý được lưu trực tuyến.",
   "Manage attendance": "Quản lý điểm danh",
   "Loading fees from Supabase...": "Đang tải học phí từ Supabase...",
   "Could not load fees:": "Không thể tải học phí:",
   "Could not save fee:": "Không thể lưu học phí:",
-  "Fees loaded from Supabase ({count} records).": "Đã tải {count} khoản học phí từ Supabase.",
   "Fee saved successfully in Supabase.": "Đã lưu khoản học phí vào Supabase.",
   "Fee updated successfully in Supabase.": "Đã cập nhật khoản học phí vào Supabase.",
   "Fee details": "Thông tin học phí",
@@ -61,7 +61,6 @@ const vietnameseText = {
   "Could not remove attendance:": "Không thể bỏ điểm danh:",
   "Attendance saved in Supabase.": "Đã lưu điểm danh vào Supabase.",
   "Attendance mark removed from Supabase.": "Đã bỏ điểm danh trên Supabase.",
-  "Attendance loaded from Supabase ({count} records).": "Đã tải {count} bản ghi điểm danh từ Supabase.",
   "Attendance query succeeded but returned no visible records. The table may be empty or RLS may be filtering rows.": "Đã truy vấn thành công nhưng không có bản ghi điểm danh nào được hiển thị. Bảng có thể đang trống hoặc RLS đang lọc dữ liệu.",
   "Retry": "Thử lại",
   "Could not save student:": "Không thể lưu học viên:",
@@ -75,6 +74,7 @@ const vietnameseText = {
   "Manage your students using your Supabase account.": "Quản lý học viên bằng tài khoản Supabase của bạn.",
   "Manage your classes using your Supabase account.": "Quản lý lớp học bằng tài khoản Supabase của bạn.",
   "No students found.": "Không tìm thấy học viên.",
+  "No matching students found.": "Không tìm thấy học viên phù hợp",
   "No classes yet.": "Chưa có lớp học.",
   "Your Supabase session has ended. Please sign in again.": "Phiên Supabase đã kết thúc. Vui lòng đăng nhập lại.",
   "Could not sign out:": "Không thể đăng xuất:",
@@ -88,7 +88,14 @@ const vietnameseText = {
   "Attendance": "Điểm danh",
   "Fees": "Học phí",
   "Settings": "Cài đặt",
-  "Manage application settings": "Quản lý cài đặt ứng dụng",
+  "Settings menu": "Menu cài đặt",
+  "Back to Overview": "Quay lại Tổng quan",
+  "My Calendar": "Lịch của tôi",
+  "Weekly class schedule": "Lịch học trong tuần",
+  "Previous week": "Tuần trước",
+  "Next week": "Tuần sau",
+  "Today": "Hôm nay",
+  "No class scheduled on this day.": "Ngày này không có lớp học.",
   "Data backup": "Sao lưu dữ liệu",
   "Create and download a JSON copy of the club data visible to your account.": "Tạo và tải tệp JSON chứa dữ liệu câu lạc bộ mà tài khoản của bạn được phép xem.",
   "Backup time": "Thời gian sao lưu",
@@ -97,26 +104,32 @@ const vietnameseText = {
   "Create a manual backup of all club data": "Tạo bản sao lưu thủ công toàn bộ dữ liệu câu lạc bộ",
   "Download backup": "Tải tệp sao lưu",
   "The backup contains all rows visible to your signed-in account under Supabase RLS. It is not stored in this app or sent to another service.": "Bản sao lưu gồm các bản ghi mà tài khoản đã đăng nhập được phép xem theo RLS của Supabase. Ứng dụng không lưu bản sao và không gửi dữ liệu đến dịch vụ khác.",
-  "A backup file will include the four tables, exact row counts, backup time, and format version.": "Tệp sao lưu gồm bốn bảng, số bản ghi chính xác, thời gian sao lưu và phiên bản định dạng.",
+  "A backup file will include the five tables, exact row counts, backup time, and format version.": "Tệp sao lưu gồm năm bảng, số bản ghi chính xác, thời gian sao lưu và phiên bản định dạng.",
   "Preparing the backup...": "Đang tạo bản sao lưu...",
   "Backup saved.": "Đã tạo tệp sao lưu.",
   "Could not create a backup. Check your internet connection and try again.": "Không thể tạo bản sao lưu. Hãy kiểm tra kết nối Internet rồi thử lại.",
   "Could not create a backup. Check your connection and account permissions, then try again.": "Không thể tạo bản sao lưu. Hãy kiểm tra kết nối và quyền của tài khoản rồi thử lại.",
   "Supabase denied access to backup data. Check the signed-in account's read permissions.": "Supabase từ chối quyền đọc dữ liệu sao lưu. Hãy kiểm tra quyền đọc của tài khoản đang đăng nhập.",
+  "The backup could not be created because a class schedule has no matching class. Check the class data and try again.": "Không thể tạo bản sao lưu vì có lịch học không liên kết với lớp nào. Hãy kiểm tra dữ liệu lớp học rồi thử lại.",
   "Could not save the backup file. The JSON was not confirmed as saved.": "Không thể lưu tệp sao lưu. Chưa xác nhận tệp JSON đã được lưu.",
   "Please sign in again before creating a backup.": "Vui lòng đăng nhập lại trước khi sao lưu.",
-  "No backup file is created until all four tables have been read and verified.": "Tệp sao lưu chỉ được tạo sau khi đã đọc và kiểm tra đủ cả bốn bảng.",
+  "No backup file is created until all five tables have been read and verified.": "Tệp sao lưu chỉ được tạo sau khi đã đọc và kiểm tra đủ cả năm bảng.",
   "Restore safely": "Khôi phục an toàn",
   "Do not upload this file to the app. Before restoring, keep a separate copy and ask a database administrator to verify the file, IDs, relationships, and current database state. Restore only through a reviewed, tested procedure with a fresh Supabase backup; never run destructive SQL against production without a verified recovery plan.": "Không tải tệp này lên ứng dụng. Trước khi khôi phục, hãy giữ một bản sao riêng và nhờ quản trị viên cơ sở dữ liệu kiểm tra tệp, ID, quan hệ và trạng thái database hiện tại. Chỉ khôi phục theo quy trình đã được rà soát, kiểm thử và có bản sao Supabase mới; không chạy SQL phá hủy trên dữ liệu thật khi chưa có kế hoạch khôi phục được xác minh.",
   "Local data only": "Dữ liệu chỉ lưu trên thiết bị này",
   "Records stay in this browser on this device. Clearing browser data may erase them. Nothing is backed up or synced.": "Thông tin chỉ lưu trong trình duyệt trên thiết bị này. Xóa dữ liệu trình duyệt có thể làm mất thông tin. Dữ liệu không được sao lưu hoặc đồng bộ.",
   "Close": "Đóng",
-  "Student name": "Tên học viên",
+  "Full name": "Họ và tên",
   "e.g. Linh Nguyen": "Ví dụ: Nguyễn Linh",
-  "Level": "Trình độ",
-  "Beginner": "Mới bắt đầu",
-  "Intermediate": "Trung cấp",
-  "Advanced": "Nâng cao",
+  "Phone number": "Số điện thoại",
+  "Learning status": "Trạng thái học tập",
+  "Active": "Đang học",
+  "Paused": "Tạm nghỉ",
+  "Inactive": "Đã nghỉ",
+  "Copy phone number": "Sao chép số điện thoại",
+  "Phone number copied!": "Đã sao chép số điện thoại!",
+  "Could not copy phone number. Check clipboard permissions and try again.": "Không thể sao chép số điện thoại. Vui lòng kiểm tra quyền clipboard và thử lại.",
+  "Could not copy phone number.": "Không thể sao chép số điện thoại.",
   "Enrolled class": "Lớp đang tham gia",
   "Cancel": "Hủy",
   "Save student": "Lưu học viên",
@@ -125,6 +138,19 @@ const vietnameseText = {
   "Coach": "Huấn luyện viên",
   "e.g. Coach Mai": "Ví dụ: Huấn luyện viên Mai",
   "Day": "Thứ",
+  "Class sessions": "Các buổi học",
+  "Session": "Buổi học",
+  "Add session": "Thêm buổi học",
+  "Remove session": "Xóa buổi",
+  "No saved sessions.": "Chưa có buổi học nào được lưu.",
+  "At least one session is required.": "Lớp học cần có ít nhất một buổi.",
+  "A session has an invalid weekday, time, or duration.": "Thông tin thứ, giờ hoặc thời lượng của buổi học không hợp lệ.",
+  "A class can only have one session per weekday.": "Mỗi lớp chỉ được có một buổi học trong cùng một thứ.",
+  "Supabase returned an unexpected class schedule response.": "Supabase trả về dữ liệu lịch học không đúng định dạng.",
+  "Supabase returned an invalid class schedule.": "Supabase trả về một lịch học không hợp lệ.",
+  "Supabase returned duplicate class schedules for a weekday.": "Supabase trả về lịch học bị trùng thứ.",
+  "A saved class schedule has an invalid start time.": "Một lịch học đã lưu có giờ bắt đầu không hợp lệ.",
+  "Supabase returned an invalid class response.": "Supabase trả về dữ liệu lớp học không hợp lệ.",
   "Mon": "Thứ Hai",
   "Tue": "Thứ Ba",
   "Wed": "Thứ Tư",
@@ -132,6 +158,13 @@ const vietnameseText = {
   "Fri": "Thứ Sáu",
   "Sat": "Thứ Bảy",
   "Sun": "Chủ Nhật",
+  "Monday": "Thứ Hai",
+  "Tuesday": "Thứ Ba",
+  "Wednesday": "Thứ Tư",
+  "Thursday": "Thứ Năm",
+  "Friday": "Thứ Sáu",
+  "Saturday": "Thứ Bảy",
+  "Sunday": "Chủ Nhật",
   "Start time": "Giờ bắt đầu",
   "Duration": "Thời lượng",
   "60 minutes": "60 phút",
@@ -151,6 +184,16 @@ const vietnameseText = {
   "Class schedule": "Lịch học",
   "Class": "Lớp",
   "Schedule": "Thời gian",
+  "Search classes": "Tìm lớp học",
+  "Class name or coach": "Tên lớp hoặc huấn luyện viên",
+  "Filter by weekday": "Lọc theo thứ",
+  "All days": "Tất cả",
+  "Reset class filters": "Đặt lại bộ lọc",
+  "No matching classes found.": "Không tìm thấy lớp học phù hợp.",
+  "View class details": "Xem chi tiết lớp",
+  "Class details": "Chi tiết lớp học",
+  "Available spots": "Chỗ còn trống",
+  "Students in class": "Học viên trong lớp",
   "Enrolled / capacity": "Số học viên / Sức chứa",
   "No students": "Chưa có học viên",
   "Unknown student": "Học viên không xác định",
@@ -160,7 +203,21 @@ const vietnameseText = {
   "Search and maintain the student list": "Tìm kiếm và quản lý danh sách học viên",
   "Add student": "Thêm học viên",
   "Search": "Tìm kiếm",
-  "Name or level": "Tên hoặc trình độ",
+  "Name or phone": "Tên hoặc số điện thoại",
+  "Student statistics": "Thống kê học viên",
+  "Total students": "Tổng học viên",
+  "Filter by class": "Lọc theo lớp học",
+  "Filter by learning status": "Lọc theo trạng thái học tập",
+  "All classes": "Tất cả lớp",
+  "No class": "Chưa có lớp",
+  "All statuses": "Tất cả trạng thái",
+  "Reset filters": "Đặt lại bộ lọc",
+  "Confirm student deletion": "Xác nhận xóa học viên",
+  "Student to delete": "Học viên sẽ bị xóa",
+  "Deleting a student may also delete related attendance and fee records because of database foreign-key rules.": "Việc xóa học viên có thể đồng thời xóa dữ liệu điểm danh và học phí liên quan theo ràng buộc khóa ngoại của cơ sở dữ liệu.",
+  "If this student no longer attends, change their learning status to Inactive instead of deleting them.": "Nếu học viên không còn tham gia, hãy chuyển trạng thái thành Đã nghỉ thay vì xóa.",
+  "Confirm delete": "Xác nhận xóa",
+  "Student to delete no longer exists.": "Học viên cần xóa không còn tồn tại.",
   "Not enrolled": "Chưa tham gia lớp",
   "Not set": "Chưa thiết lập",
   "Fee status": "Trạng thái học phí",
@@ -233,7 +290,16 @@ function applyTranslations() {
   document.getElementById("language-toggle").textContent = language === "en" ? "Tiếng Việt" : "English";
 }
 
-let data = { students: [], classes: [], attendance: [], fees: [] };
+let data = { students: [], classes: [], classSchedules: [], attendance: [], fees: [] };
+const UNASSIGNED_CLASS_FILTER = "__unassigned__";
+let studentSearch = "";
+let studentClassFilter = "";
+let studentStatusFilter = "";
+let classSearch = "";
+let classWeekdayFilter = "";
+let calendarWeekStart = null;
+let pendingStudentDeleteId = "";
+let studentDeleteInProgress = false;
 const app = document.getElementById("app");
 let supabaseClient = null;
 let currentSupabaseSession = null;
@@ -242,6 +308,38 @@ let feesLoading = false;
 let feesLoadError = "";
 let feesLoadVersion = 0;
 let lastBackupAt = null;
+let toastTimeout = null;
+let toastExitTimeout = null;
+let toastVersion = 0;
+let persistentStatusScope = null;
+
+function positionSettingsMenu() {
+  const menu = document.getElementById("settings-menu");
+  if (menu.hidden) return;
+  const buttonRect = document.getElementById("settings-toggle").getBoundingClientRect();
+  menu.style.top = `${Math.ceil(buttonRect.bottom + 8)}px`;
+  menu.style.right = `${Math.max(8, Math.ceil(window.innerWidth - buttonRect.right))}px`;
+}
+
+function setSettingsMenuOpen(open, returnFocus = false) {
+  const menu = document.getElementById("settings-menu");
+  const button = document.getElementById("settings-toggle");
+  if (open && !currentSupabaseSession) return;
+
+  menu.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
+  button.classList.toggle("active", open);
+  if (open) {
+    positionSettingsMenu();
+    window.requestAnimationFrame(() => menu.querySelector("a, button")?.focus());
+  } else if (returnFocus && !button.hidden) {
+    button.focus();
+  }
+}
+
+function closeSettingsMenu(returnFocus = false) {
+  setSettingsMenuOpen(false, returnFocus);
+}
 
 function setAuthMessage(message, type = "") {
   const element = document.getElementById("auth-message");
@@ -251,11 +349,13 @@ function setAuthMessage(message, type = "") {
 
 function showSignedOut(message = "") {
   currentSupabaseSession = null;
+  closeSettingsMenu();
+  clearToastNotification();
+  clearPersistentMessage();
   document.getElementById("auth-panel").hidden = false;
   document.getElementById("auth-form").hidden = false;
   document.getElementById("auth-session-actions").hidden = true;
   document.getElementById("app-nav").hidden = true;
-  document.querySelector(".local-warning").hidden = true;
   document.getElementById("app").hidden = true;
   document.getElementById("connection-status").hidden = true;
   document.getElementById("account-actions").hidden = true;
@@ -264,11 +364,13 @@ function showSignedOut(message = "") {
 }
 
 function showSupabaseReadFailure(message) {
+  closeSettingsMenu();
+  clearToastNotification();
+  clearPersistentMessage();
   document.getElementById("auth-panel").hidden = false;
   document.getElementById("auth-form").hidden = true;
   document.getElementById("auth-session-actions").hidden = false;
   document.getElementById("app-nav").hidden = true;
-  document.querySelector(".local-warning").hidden = true;
   document.getElementById("app").hidden = true;
   document.getElementById("connection-status").hidden = true;
   document.getElementById("account-actions").hidden = true;
@@ -276,35 +378,45 @@ function showSupabaseReadFailure(message) {
   setAuthMessage(message, "error");
 }
 
-function showConnectedApp(session, message, warning = false) {
+function showConnectedApp(session) {
   currentSupabaseSession = session;
+  clearToastNotification();
+  clearPersistentMessage();
   document.getElementById("auth-panel").hidden = true;
   document.getElementById("app-nav").hidden = false;
-  document.querySelector(".local-warning").hidden = false;
   document.getElementById("app").hidden = false;
   document.getElementById("account-actions").hidden = false;
   document.getElementById("settings-toggle").hidden = false;
   document.getElementById("signed-in-email").textContent = session.user.email || "";
 
-  const connectionStatus = document.getElementById("connection-status");
-  connectionStatus.textContent = message;
-  connectionStatus.className = `connection-status ${warning ? "warning" : "success"}`;
-  connectionStatus.hidden = false;
   navigate();
 }
 
 async function refreshCoreData() {
-  const [studentsResult, classesResult] = await Promise.all([
-    supabaseClient.from("students").select("*"),
-    supabaseClient.from("classes").select("*")
+  const [studentsResult, classesResult, schedulesResult] = await Promise.all([
+    supabaseClient.from("students").select(STUDENT_COLUMNS),
+    supabaseClient.from("classes").select("*"),
+    supabaseClient
+      .from("class_schedules")
+      .select("id,class_id,weekday,start_time,duration_minutes")
   ]);
   if (studentsResult.error) throw new Error(`students: ${studentsResult.error.message}`);
   if (classesResult.error) throw new Error(`classes: ${classesResult.error.message}`);
+  if (schedulesResult.error) throw new Error(`class_schedules: ${schedulesResult.error.message}`);
   if (!Array.isArray(studentsResult.data)) throw new Error("students: Supabase returned an unexpected response.");
   if (!Array.isArray(classesResult.data)) throw new Error("classes: Supabase returned an unexpected response.");
+  if (!Array.isArray(schedulesResult.data)) {
+    throw new Error(t("Supabase returned an unexpected class schedule response."));
+  }
+
+  const schedules = classScheduleUtils.validateStoredSchedules(
+    schedulesResult.data,
+    new Set(classesResult.data.map(item => item.id))
+  );
 
   data.students = studentsResult.data;
   data.classes = classesResult.data;
+  data.classSchedules = schedules;
 }
 
 function formatFeeMessage(template, values) {
@@ -381,7 +493,7 @@ async function refreshFeeData(requestVersion = ++feesLoadVersion) {
 
   try {
     const [studentsResult, feesResult] = await Promise.all([
-      supabaseClient.from("students").select("*"),
+      supabaseClient.from("students").select(STUDENT_COLUMNS),
       supabaseClient.from("fees").select("*")
     ]);
     if (studentsResult.error) throw new Error(`students: ${studentsResult.error.message}`);
@@ -418,22 +530,93 @@ async function loadCoreData(session) {
   currentSupabaseSession = session;
   try {
     await refreshCoreData();
-    showConnectedApp(
-      session,
-      t("Loaded {students} students and {classes} classes from Supabase.")
-        .replace("{students}", String(data.students.length))
-        .replace("{classes}", String(data.classes.length))
-    );
+    showConnectedApp(session);
   } catch (error) {
-    showSupabaseReadFailure(`${t("Could not load students and classes:")} ${error.message || String(error)}`);
+    showSupabaseReadFailure(`${t("Could not load students, classes, and class schedules:")} ${error.message || String(error)}`);
   }
 }
 
-function showConnectionMessage(message, type = "success") {
+function clearToastTimers() {
+  if (toastTimeout !== null) {
+    window.clearTimeout(toastTimeout);
+    toastTimeout = null;
+  }
+  if (toastExitTimeout !== null) {
+    window.clearTimeout(toastExitTimeout);
+    toastExitTimeout = null;
+  }
+  toastVersion += 1;
+}
+
+function clearToastNotification() {
+  clearToastTimers();
+  const toast = document.getElementById("toast-notification");
+  toast.hidden = true;
+  toast.className = "toast-notification";
+  toast.replaceChildren();
+}
+
+function showToast(message, type = "success") {
+  clearToastTimers();
+  const version = toastVersion;
+  const toast = document.getElementById("toast-notification");
+  const isError = type === "error";
+  const icon = document.createElement("span");
+  icon.className = "toast-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = isError ? "✕" : "✓";
+  const content = document.createElement("span");
+  content.className = "toast-message";
+  content.textContent = message;
+
+  toast.replaceChildren(icon, content);
+  toast.className = `toast-notification ${isError ? "error" : "success"}`;
+  toast.setAttribute("role", isError ? "alert" : "status");
+  toast.setAttribute("aria-live", isError ? "assertive" : "polite");
+  toast.hidden = false;
+  window.requestAnimationFrame(() => {
+    if (version === toastVersion) toast.classList.add("is-visible");
+  });
+
+  toastTimeout = window.setTimeout(() => {
+    if (version !== toastVersion) return;
+    toast.classList.remove("is-visible");
+    toast.classList.add("is-hiding");
+    toastTimeout = null;
+    toastExitTimeout = window.setTimeout(() => {
+      if (version !== toastVersion) return;
+      toast.hidden = true;
+      toast.className = "toast-notification";
+      toast.replaceChildren();
+      toastExitTimeout = null;
+    }, 180);
+  }, 2000);
+}
+
+function clearPersistentMessage(scope = null) {
+  if (scope && persistentStatusScope !== scope) return;
+  const status = document.getElementById("connection-status");
+  status.hidden = true;
+  status.textContent = "";
+  status.className = "connection-status";
+  persistentStatusScope = null;
+}
+
+function showPersistentMessage(message, type = "error", scope = "global") {
+  clearToastNotification();
   const status = document.getElementById("connection-status");
   status.textContent = message;
   status.className = `connection-status ${type}`;
   status.hidden = false;
+  persistentStatusScope = scope;
+}
+
+function isCriticalDataError(error) {
+  const code = String(error && error.code || "").toUpperCase();
+  const status = Number(error && error.status);
+  const message = String(error && error.message || "");
+  return code === "42501" || status === 401 || status === 403 ||
+    /permission denied|row-level security|not authorized|not authenticated|jwt expired|invalid jwt|session.*expired|network|offline|failed to fetch/i.test(message);
 }
 
 function upsertLoadedRecord(collection, record) {
@@ -466,16 +649,21 @@ async function runCoreMutation(
     try {
       await refresh();
       redraw();
-      showConnectionMessage(t(successMessage));
+      clearPersistentMessage("operation");
+      clearPersistentMessage("refresh");
+      showToast(t(successMessage), "success");
     } catch (error) {
-      showConnectionMessage(
+      showPersistentMessage(
         `${t("Saved successfully, but the latest lists could not be refreshed:")} ${error.message || String(error)}`,
-        "warning"
+        "warning",
+        "refresh"
       );
     }
     return true;
   } catch (error) {
-    showConnectionMessage(`${t(errorLabel)} ${error.message || String(error)}`, "error");
+    const message = `${t(errorLabel)} ${error.message || String(error)}`;
+    if (isCriticalDataError(error)) showPersistentMessage(message, "error", "operation");
+    else showToast(message, "error");
     return false;
   } finally {
     button.disabled = false;
@@ -489,10 +677,12 @@ async function signOutSupabase() {
     const { error } = await supabaseClient.auth.signOut();
     if (error) throw error;
     showSignedOut();
+    if (location.hash !== "#overview") location.hash = "#overview";
   } catch (error) {
     const message = `${t("Could not sign out:")} ${error.message || String(error)}`;
     if (document.getElementById("account-actions").hidden) setAuthMessage(message, "error");
-    else showConnectionMessage(message, "error");
+    else if (isCriticalDataError(error)) showPersistentMessage(message, "error", "auth");
+    else showToast(message, "error");
     return;
   }
 }
@@ -642,7 +832,11 @@ function todayISO() {
 }
 
 function navigate() {
-  if (!currentSupabaseSession) return;
+  if (!currentSupabaseSession) {
+    closeSettingsMenu();
+    return;
+  }
+  closeSettingsMenu();
   const route = location.hash.replace("#", "") || "overview";
   if (route !== "overview" && route !== "fees") {
     feesLoadVersion += 1;
@@ -652,16 +846,15 @@ function navigate() {
     link.classList.toggle("active", link.dataset.route === route);
   });
   const settingsButton = document.getElementById("settings-toggle");
-  const settingsSelected = route === "settings";
-  settingsButton.setAttribute("aria-pressed", String(settingsSelected));
-  settingsButton.classList.toggle("active", settingsSelected);
+  settingsButton.setAttribute("aria-expanded", String(!document.getElementById("settings-menu").hidden));
   const renderers = {
     overview: renderOverview,
     students: renderStudents,
     classes: renderClasses,
     attendance: renderAttendance,
     fees: renderFees,
-    settings: renderSettings
+    backup: renderBackup,
+    calendar: renderCalendar
   };
   (renderers[route] || renderOverview)();
 }
@@ -677,28 +870,98 @@ function formatBackupTime(timestamp) {
   }).format(date);
 }
 
-function renderSettings() {
+function renderBackup() {
   const backupTime = lastBackupAt ? formatBackupTime(lastBackupAt) : "";
   app.innerHTML = `
-    <section class="page-heading">
-      <div><h1>${t("Settings")}</h1><p>${t("Manage application settings")}</p></div>
+    <section class="page-heading backup-page-heading">
+      <div><h1>${t("Data backup")}</h1><p>${t("Create and download a JSON copy of the club data visible to your account.")}</p></div>
+      <button type="button" class="secondary" data-back-overview>${t("Back to Overview")}</button>
     </section>
     <section class="panel settings-panel">
-      <h2>${t("Data backup")}</h2>
       <div class="backup-content">
-        <p>${t("Create and download a JSON copy of the club data visible to your account.")}</p>
         <button type="button" data-create-backup>${t("Download backup")}</button>
         <p class="backup-time" data-backup-time${backupTime ? "" : " hidden"}>${backupTime ? `${t("Backup time")}: ${backupTime}` : ""}</p>
-        <p class="backup-status" data-backup-status role="status" aria-live="polite">${t("No backup file is created until all four tables have been read and verified.")}</p>
+        <p class="backup-status" data-backup-status role="status" aria-live="polite">${t("No backup file is created until all five tables have been read and verified.")}</p>
         <p class="backup-safety">${t("Keep the downloaded JSON in a private, access-controlled location. Do not commit it to GitHub or place it in a shared folder.")}</p>
-      </div>
-    </section>
-    <section class="panel settings-panel">
-      <h2>${t("Restore safely")}</h2>
-      <div class="backup-content">
-        <p>${t("Do not upload this file to the app. Before restoring, keep a separate copy and ask a database administrator to verify the file, IDs, relationships, and current database state. Restore only through a reviewed, tested procedure with a fresh Supabase backup; never run destructive SQL against production without a verified recovery plan.")}</p>
+        <details class="backup-recovery">
+          <summary>${t("Restore safely")}</summary>
+          <p>${t("Do not upload this file to the app. Before restoring, keep a separate copy and ask a database administrator to verify the file, IDs, relationships, and current database state. Restore only through a reviewed, tested procedure with a fresh Supabase backup; never run destructive SQL against production without a verified recovery plan.")}</p>
+        </details>
       </div>
     </section>`;
+}
+
+function formatCalendarDate(date, locale, options = { dateStyle: "medium" }) {
+  return new Intl.DateTimeFormat(locale, options).format(date);
+}
+
+function localDateValue(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function renderCalendar() {
+  if (!calendarWeekStart) {
+    calendarWeekStart = classScheduleUtils.getWeekDays(new Date())[0].date;
+  }
+  const days = classScheduleUtils.getWeekDays(calendarWeekStart);
+  const locale = language === "vi" ? "vi-VN" : "en-GB";
+  const weekRange = `${formatCalendarDate(days[0].date, locale)} – ${formatCalendarDate(days[6].date, locale)}`;
+  const today = new Date();
+  const classesById = new Map(data.classes.map(item => [item.id, item]));
+  const dayColumns = days.map(({ date, weekday }) => {
+    const sessions = data.classSchedules
+      .filter(schedule => schedule.weekday === weekday)
+      .map(schedule => {
+        const classItem = classesById.get(schedule.class_id);
+        if (!classItem) return null;
+        const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
+        return {
+          classItem,
+          startTime,
+          endTime: endTime(startTime, schedule.duration_minutes)
+        };
+      })
+      .filter(session => session !== null)
+      .sort((left, right) => left.startTime.localeCompare(right.startTime));
+    const dayName = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][weekday - 1];
+    const sessionCards = sessions.map(session => `
+      <button type="button" class="calendar-session-card" data-calendar-class="${escapeHtml(session.classItem.id)}" aria-label="${t("View class details")}: ${escapeHtml(t(session.classItem.name))}, ${session.startTime}–${session.endTime}">
+        <strong>${escapeHtml(t(session.classItem.name))}</strong>
+        <span class="calendar-session-time">${session.startTime}–${session.endTime}</span>
+        <span class="calendar-session-coach">${escapeHtml(t(session.classItem.coach))}</span>
+      </button>`).join("");
+    const isToday = date.getFullYear() === today.getFullYear() &&
+      date.getMonth() === today.getMonth() &&
+      date.getDate() === today.getDate();
+
+    return `<section class="calendar-day${isToday ? " is-today" : ""}">
+      <header class="calendar-day-header">
+        <h2>${t(dayName)}</h2>
+        <time datetime="${localDateValue(date)}">${formatCalendarDate(date, locale, { day: "numeric", month: "short", year: "numeric" })}</time>
+      </header>
+      <div class="calendar-day-sessions">
+        ${sessionCards || `<p class="calendar-empty">${t("No class scheduled on this day.")}</p>`}
+      </div>
+    </section>`;
+  }).join("");
+
+  app.innerHTML = `
+    <section class="page-heading calendar-page-heading">
+      <div><h1>${t("My Calendar")}</h1><p>${t("Weekly class schedule")}</p></div>
+      <button type="button" class="secondary calendar-back-overview" data-back-overview>${t("Back to Overview")}</button>
+    </section>
+    <section class="calendar-controls" aria-label="${t("Weekly class schedule")}">
+      <div class="calendar-week-navigation">
+        <button type="button" class="secondary" data-calendar-previous>${t("Previous week")}</button>
+        <button type="button" class="secondary" data-calendar-today>${t("Today")}</button>
+        <button type="button" class="secondary" data-calendar-next>${t("Next week")}</button>
+      </div>
+      <p class="calendar-week-range" aria-live="polite">${weekRange}</p>
+    </section>
+    <div class="calendar-week-grid" aria-label="${t("Weekly class schedule")}">${dayColumns}</div>`;
 }
 
 function formatFeeAmount(amount) {
@@ -721,11 +984,12 @@ function renderOverview() {
   const requestVersion = ++feesLoadVersion;
   refreshFeeData(requestVersion).then(() => {
     if (requestVersion === feesLoadVersion && location.hash.replace("#", "") === "overview") {
+      clearPersistentMessage("fees");
       renderOverviewContent();
     }
   }).catch(error => {
     if (requestVersion !== feesLoadVersion || location.hash.replace("#", "") !== "overview") return;
-    showConnectionMessage(`${t("Could not load fees:")} ${error.message || String(error)}`, "error");
+    showPersistentMessage(`${t("Could not load fees:")} ${error.message || String(error)}`, "error", "fees");
     renderOverviewContent();
   });
   renderOverviewContent();
@@ -803,34 +1067,59 @@ function renderOverviewContent() {
     </section>`;
 }
 
-function renderStudents(search = "") {
-  const normalized = search.trim().toLowerCase();
-  const students = data.students.filter(student =>
-    student.name.toLowerCase().includes(normalized) ||
-    student.level.toLowerCase().includes(normalized)
-  );
-  const latestFeesByStudent = new Map();
-  if (feesLoaded && !feesLoading && !feesLoadError) {
-    data.fees.slice().sort((left, right) => right.period.localeCompare(left.period)).forEach(fee => {
-      if (!latestFeesByStudent.has(fee.studentId)) latestFeesByStudent.set(fee.studentId, fee);
-    });
+function renderStudents(search = studentSearch, classFilter = studentClassFilter, statusFilter = studentStatusFilter) {
+  studentSearch = search;
+  studentClassFilter = classFilter;
+  studentStatusFilter = statusFilter;
+  const classFilterValues = new Set(data.classes.map(item => `class:${item.id}`));
+  if (studentClassFilter && studentClassFilter !== UNASSIGNED_CLASS_FILTER && !classFilterValues.has(studentClassFilter)) {
+    studentClassFilter = "";
   }
+  if (!["", "Active", "Paused", "Inactive"].includes(studentStatusFilter)) studentStatusFilter = "";
+
+  const normalized = studentSearch.trim().toLowerCase();
+  const students = data.students.filter(student => {
+    const matchesSearch = student.name.toLowerCase().includes(normalized) ||
+      (typeof student.phone === "string" && student.phone.toLowerCase().includes(normalized));
+    const matchesClass = !studentClassFilter ||
+      (studentClassFilter === UNASSIGNED_CLASS_FILTER
+        ? !student.classId
+        : studentClassFilter === `class:${student.classId}`);
+    const matchesStatus = !studentStatusFilter || student.learningStatus === studentStatusFilter;
+    return matchesSearch && matchesClass && matchesStatus;
+  });
+  const totalCount = data.students.length;
+  const activeCount = data.students.filter(student => student.learningStatus === "Active").length;
+  const pausedCount = data.students.filter(student => student.learningStatus === "Paused").length;
+  const inactiveCount = data.students.filter(student => student.learningStatus === "Inactive").length;
+  const classOptions = data.classes.map(item => {
+    const filterValue = `class:${item.id}`;
+    return `<option value="${escapeHtml(filterValue)}" ${filterValue === studentClassFilter ? "selected" : ""}>${escapeHtml(t(item.name))}</option>`;
+  }).join("");
   const rows = students.map(student => {
     const studentClass = getClass(student.classId);
-    const latestFee = latestFeesByStudent.get(student.id);
-    const feeStatus = !feesLoaded || feesLoading || feesLoadError
-      ? `<a href="#fees">${t("Open fee records")}</a>`
-      : latestFee
-        ? `<span class="status ${latestFee.status.toLowerCase()}">${t(latestFee.status)}</span>`
-        : `<span class="status not-marked">${t("No fee record")}</span>`;
+    const phone = typeof student.phone === "string" ? student.phone : "";
+    const learningStatus = ["Active", "Paused", "Inactive"].includes(student.learningStatus)
+      ? student.learningStatus
+      : "";
+    const statusClass = learningStatus === "Active"
+      ? "active"
+      : learningStatus === "Paused"
+        ? "paused"
+        : learningStatus === "Inactive"
+          ? "inactive"
+          : "learning-unknown";
+    const phoneCell = phone
+      ? `<button type="button" class="phone-copy" data-copy-student="${escapeHtml(student.id)}" aria-label="${t("Copy phone number")}">${escapeHtml(phone)}</button>`
+      : "-";
     return `<tr>
       <td><strong>${escapeHtml(student.name)}</strong></td>
-      <td>${escapeHtml(t(student.level))}</td>
+      <td>${phoneCell}</td>
       <td>${escapeHtml(studentClass ? t(studentClass.name) : t("Not enrolled"))}</td>
-      <td>${feeStatus}</td>
+      <td><span class="status ${statusClass}">${t(learningStatus || "Not set")}</span></td>
       <td><div class="actions">
-        <button type="button" class="secondary" data-edit-student="${student.id}">${t("Edit")}</button>
-        <button type="button" class="contrast" data-delete-student="${student.id}">${t("Delete")}</button>
+        <button type="button" class="secondary" data-edit-student="${escapeHtml(student.id)}">${t("Edit")}</button>
+        <button type="button" class="contrast" data-delete-student="${escapeHtml(student.id)}">${t("Delete")}</button>
       </div></td>
     </tr>`;
   }).join("");
@@ -840,29 +1129,93 @@ function renderStudents(search = "") {
       <div><h1>${t("Students")}</h1><p>${t("Search and maintain the student list")}</p></div>
       <button type="button" data-add-student>${t("Add student")}</button>
     </section>
-    <div class="toolbar">
-      <label class="search">${t("Search")}
-        <input id="student-search" type="search" value="${escapeHtml(search)}" placeholder="${t("Name or level")}">
+    <section class="student-stats" aria-label="${t("Student statistics")}">
+      <div class="student-stat"><span>${t("Total students")}</span><strong>${totalCount}</strong></div>
+      <div class="student-stat active"><span>${t("Active")}</span><strong>${activeCount}</strong></div>
+      <div class="student-stat paused"><span>${t("Paused")}</span><strong>${pausedCount}</strong></div>
+      <div class="student-stat inactive"><span>${t("Inactive")}</span><strong>${inactiveCount}</strong></div>
+    </section>
+    <div class="student-filters">
+      <label class="student-search" for="student-search">${t("Search")}
+        <input id="student-search" type="search" value="${escapeHtml(studentSearch)}" placeholder="${t("Name or phone")}">
       </label>
+      <label for="student-class-filter">${t("Filter by class")}
+        <select id="student-class-filter">
+          <option value="" ${studentClassFilter === "" ? "selected" : ""}>${t("All classes")}</option>
+          ${classOptions}
+          <option value="${UNASSIGNED_CLASS_FILTER}" ${studentClassFilter === UNASSIGNED_CLASS_FILTER ? "selected" : ""}>${t("No class")}</option>
+        </select>
+      </label>
+      <label for="student-status-filter">${t("Filter by learning status")}
+        <select id="student-status-filter">
+          <option value="" ${studentStatusFilter === "" ? "selected" : ""}>${t("All statuses")}</option>
+          ${["Active", "Paused", "Inactive"].map(status =>
+            `<option value="${status}" ${studentStatusFilter === status ? "selected" : ""}>${t(status)}</option>`
+          ).join("")}
+        </select>
+      </label>
+      <button type="button" class="secondary student-filter-reset" data-reset-student-filters>${t("Reset filters")}</button>
     </div>
     <section class="panel">
       <div class="table-wrap"><table>
-        <thead><tr><th>${t("Student")}</th><th>${t("Level")}</th><th>${t("Enrolled class")}</th><th>${t("Fee status")}</th><th>${t("Actions")}</th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="5" class="empty-state">${t("No students found.")}</td></tr>`}</tbody>
+        <thead><tr><th>${t("Full name")}</th><th>${t("Phone number")}</th><th>${t("Enrolled class")}</th><th>${t("Learning status")}</th><th>${t("Actions")}</th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="5" class="empty-state">${t("No matching students found.")}</td></tr>`}</tbody>
       </table></div>
     </section>`;
 
-  document.getElementById("student-search").addEventListener("input", event => renderStudents(event.target.value));
+  document.getElementById("student-search").addEventListener("input", event => {
+    const cursorStart = event.target.selectionStart;
+    const cursorEnd = event.target.selectionEnd;
+    renderStudents(event.target.value, studentClassFilter, studentStatusFilter);
+    const updatedSearch = document.getElementById("student-search");
+    updatedSearch.focus();
+    if (cursorStart !== null && cursorEnd !== null) updatedSearch.setSelectionRange(cursorStart, cursorEnd);
+  });
+  document.getElementById("student-class-filter").addEventListener("change", event =>
+    renderStudents(studentSearch, event.target.value, studentStatusFilter)
+  );
+  document.getElementById("student-status-filter").addEventListener("change", event =>
+    renderStudents(studentSearch, studentClassFilter, event.target.value)
+  );
 }
 
-function renderClasses() {
-  const rows = data.classes.map(item => {
+function openStudentDeleteDialog(studentId) {
+  const student = getStudent(studentId);
+  if (!student) return;
+
+  pendingStudentDeleteId = student.id;
+  document.getElementById("student-delete-name").textContent = student.name;
+  document.getElementById("student-delete-dialog").showModal();
+}
+
+function renderClasses(search = classSearch, weekdayFilter = classWeekdayFilter) {
+  classSearch = search;
+  classWeekdayFilter = weekdayFilter;
+  const classes = classScheduleUtils.filterClasses(
+    data.classes,
+    data.classSchedules,
+    classSearch,
+    classWeekdayFilter,
+    item => `${item.name || ""} ${t(item.name)} ${item.coach || ""} ${t(item.coach)}`
+  );
+  const rows = classes.map(item => {
     const count = enrolledCount(item.id);
     const full = count >= item.capacity;
+    const schedules = classScheduleUtils.sortSchedules(
+      data.classSchedules.filter(schedule => schedule.class_id === item.id)
+    );
+    const scheduleList = schedules.length
+      ? `<div class="class-schedule-list">${schedules.map(schedule => {
+          const day = classScheduleUtils.WEEKDAY_CODES[schedule.weekday - 1];
+          const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
+          const timeRange = `${startTime}–${endTime(startTime, schedule.duration_minutes)}`;
+          return `<span>${escapeHtml(t(day))} ${escapeHtml(timeRange)} (${t(`${schedule.duration_minutes} minutes`)})</span>`;
+        }).join("")}</div>`
+      : `<span class="class-schedule-missing">${t("No saved sessions.")}</span>`;
     return `<tr>
-      <td><strong>${escapeHtml(t(item.name))}</strong></td>
+      <td><button type="button" class="class-name-link" data-class-details="${escapeHtml(item.id)}" aria-label="${t("View class details")}: ${escapeHtml(t(item.name))}">${escapeHtml(t(item.name))}</button></td>
       <td>${escapeHtml(t(item.coach))}</td>
-      <td>${escapeHtml(t(item.day))} ${escapeHtml(item.time)}–${escapeHtml(endTime(item.time, item.duration))}</td>
+      <td>${scheduleList}</td>
       <td>
         <div>${count} / ${item.capacity}</div>
         <div class="capacity-bar ${full ? "full" : ""}"><span style="width:${Math.min(100, count / item.capacity * 100)}%"></span></div>
@@ -879,12 +1232,92 @@ function renderClasses() {
       <div><h1>${t("Classes")}</h1><p>${t("Weekly schedule and class capacity")}</p></div>
       <button type="button" data-add-class>${t("Add class")}</button>
     </section>
+    <div class="class-filters">
+      <label class="class-search" for="class-search">${t("Search classes")}
+        <input id="class-search" type="search" value="${escapeHtml(classSearch)}" placeholder="${t("Class name or coach")}">
+      </label>
+      <label for="class-weekday-filter">${t("Filter by weekday")}
+        <select id="class-weekday-filter">
+          <option value="" ${classWeekdayFilter === "" ? "selected" : ""}>${t("All days")}</option>
+          ${classScheduleUtils.WEEKDAY_CODES.map((day, index) =>
+            `<option value="${index + 1}" ${classWeekdayFilter === String(index + 1) ? "selected" : ""}>${t(day)}</option>`
+          ).join("")}
+        </select>
+      </label>
+      <button type="button" class="secondary class-filter-reset" data-reset-class-filters>${t("Reset class filters")}</button>
+    </div>
     <section class="panel">
       <div class="table-wrap"><table>
         <thead><tr><th>${t("Class")}</th><th>${t("Coach")}</th><th>${t("Schedule")}</th><th>${t("Capacity")}</th><th>${t("Actions")}</th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="5" class="empty-state">${t("No classes yet.")}</td></tr>`}</tbody>
+        <tbody>${rows || `<tr><td colspan="5" class="empty-state">${t(data.classes.length ? "No matching classes found." : "No classes yet.")}</td></tr>`}</tbody>
       </table></div>
     </section>`;
+
+  document.getElementById("class-search").addEventListener("input", event => {
+    const cursorStart = event.target.selectionStart;
+    const cursorEnd = event.target.selectionEnd;
+    renderClasses(event.target.value, classWeekdayFilter);
+    const updatedSearch = document.getElementById("class-search");
+    updatedSearch.focus();
+    if (cursorStart !== null && cursorEnd !== null) updatedSearch.setSelectionRange(cursorStart, cursorEnd);
+  });
+  document.getElementById("class-weekday-filter").addEventListener("change", event =>
+    renderClasses(classSearch, event.target.value)
+  );
+  document.querySelector("[data-reset-class-filters]").addEventListener("click", () =>
+    renderClasses("", "")
+  );
+}
+
+function openClassDetailsDialog(classId) {
+  const classItem = getClass(classId);
+  if (!classItem) return;
+
+  const dialog = document.getElementById("class-details-dialog");
+  dialog.dataset.classId = classItem.id;
+  const students = data.students.filter(student => student.classId === classItem.id);
+  const schedules = classScheduleUtils.sortSchedules(
+    data.classSchedules.filter(schedule => schedule.class_id === classItem.id)
+  );
+  const capacity = Number(classItem.capacity);
+  const availableSpots = Math.max(0, capacity - students.length);
+  const scheduleRows = schedules.map(schedule => {
+    const day = classScheduleUtils.WEEKDAY_CODES[schedule.weekday - 1];
+    const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
+    const timeRange = `${startTime}–${endTime(startTime, schedule.duration_minutes)}`;
+    return `<li>${escapeHtml(t(day))} ${escapeHtml(timeRange)} (${t(`${schedule.duration_minutes} minutes`)})</li>`;
+  }).join("");
+  const studentRows = students.map(student => {
+    const learningStatus = ["Active", "Paused", "Inactive"].includes(student.learningStatus)
+      ? student.learningStatus
+      : "Not set";
+    const statusClass = learningStatus === "Not set" ? "learning-unknown" : learningStatus.toLowerCase();
+    return `<li class="class-detail-student">
+      <strong>${escapeHtml(student.name)}</strong>
+      <span class="status ${statusClass}">${t(learningStatus)}</span>
+    </li>`;
+  }).join("");
+
+  document.getElementById("class-details-content").innerHTML = `
+    <div class="class-detail-summary">
+      <p><span>${t("Class")}</span><strong>${escapeHtml(t(classItem.name))}</strong></p>
+      <p><span>${t("Coach")}</span><strong>${escapeHtml(t(classItem.coach))}</strong></p>
+      <p><span>${t("Capacity")}</span><strong>${students.length} / ${Number.isFinite(capacity) ? capacity : 0}</strong></p>
+      <p><span>${t("Available spots")}</span><strong>${availableSpots}</strong></p>
+    </div>
+    <section class="class-detail-section">
+      <h3>${t("Class sessions")}</h3>
+      ${scheduleRows
+        ? `<ul class="class-detail-sessions">${scheduleRows}</ul>`
+        : `<p class="class-schedule-missing">${t("No saved sessions.")}</p>`}
+    </section>
+    <section class="class-detail-section">
+      <h3>${t("Students in class")}</h3>
+      ${studentRows
+        ? `<ul class="class-detail-students">${studentRows}</ul>`
+        : `<p class="empty-state">${t("No students are enrolled in this class.")}</p>`}
+    </section>`;
+  if (!dialog.open) dialog.showModal();
 }
 
 function renderAttendance(selectedClassId = "", selectedDate = todayISO()) {
@@ -896,21 +1329,19 @@ function renderAttendance(selectedClassId = "", selectedDate = todayISO()) {
 
   refreshAttendanceData().then(() => {
     if (location.hash.replace("#", "") !== "attendance") return;
-    if (data.attendance.length) {
-      showConnectionMessage(
-        t("Attendance loaded from Supabase ({count} records).").replace("{count}", String(data.attendance.length))
-      );
-    } else {
-      showConnectionMessage(
+    clearPersistentMessage("attendance");
+    if (!data.attendance.length) {
+      showPersistentMessage(
         t("Attendance query succeeded but returned no visible records. The table may be empty or RLS may be filtering rows."),
-        "warning"
+        "warning",
+        "attendance"
       );
     }
     renderAttendanceView(selectedClassId, selectedDate);
   }).catch(error => {
     if (location.hash.replace("#", "") !== "attendance") return;
     const message = `${t("Could not load attendance:")} ${error.message || String(error)}`;
-    showConnectionMessage(message, "error");
+    showPersistentMessage(message, "error", "attendance");
     app.innerHTML = `
       <section class="page-heading">
         <div><h1>${t("Attendance")}</h1><p>${t("Mark who came to class")}</p></div>
@@ -991,14 +1422,12 @@ function renderFees() {
 
   refreshFeeData(requestVersion).then(() => {
     if (requestVersion !== feesLoadVersion || location.hash.replace("#", "") !== "fees") return;
-    showConnectionMessage(
-      t("Fees loaded from Supabase ({count} records).").replace("{count}", String(data.fees.length))
-    );
+    clearPersistentMessage("fees");
     renderFeesView();
   }).catch(error => {
     if (requestVersion !== feesLoadVersion || location.hash.replace("#", "") !== "fees") return;
     const message = `${t("Could not load fees:")} ${error.message || String(error)}`;
-    showConnectionMessage(message, "error");
+    showPersistentMessage(message, "error", "fees");
     app.innerHTML = `
       <section class="page-heading">
         <div><h1>${t("Fees")}</h1><p>${t("Review monthly payments")}</p></div>
@@ -1015,7 +1444,7 @@ function renderFees() {
 function renderFeesView(editingFeeId = "", showForm = false) {
   const editingFee = editingFeeId ? data.fees.find(fee => fee.id === editingFeeId) : null;
   if (editingFeeId && !editingFee) {
-    showConnectionMessage(t("Fee to edit no longer exists."), "error");
+    showToast(t("Fee to edit no longer exists."), "error");
     renderFeesView();
     return;
   }
@@ -1086,9 +1515,70 @@ function renderFeesView(editingFeeId = "", showForm = false) {
 }
 
 document.addEventListener("click", async event => {
+  const settingsSignOut = event.target.closest("[data-settings-signout]");
+  if (settingsSignOut) {
+    closeSettingsMenu();
+    await signOutSupabase();
+    return;
+  }
+
+  if (event.target.closest("[data-back-overview]")) {
+    location.hash = "#overview";
+    return;
+  }
+
   const backupButton = event.target.closest("[data-create-backup]");
   if (backupButton) {
     await createAndDownloadBackup(backupButton);
+    return;
+  }
+
+  const copyPhoneButton = event.target.closest("[data-copy-student]");
+  if (copyPhoneButton) {
+    await copyStudentPhone(copyPhoneButton);
+    return;
+  }
+
+  if (event.target.closest("[data-reset-student-filters]")) {
+    renderStudents("", "", "");
+    return;
+  }
+
+  if (event.target.closest("[data-cancel-student-delete]")) {
+    document.getElementById("student-delete-dialog").close();
+    return;
+  }
+
+  const confirmStudentDeleteButton = event.target.closest("[data-confirm-student-delete]");
+  if (confirmStudentDeleteButton) {
+    const dialog = document.getElementById("student-delete-dialog");
+    const student = getStudent(pendingStudentDeleteId);
+    if (!student) {
+      showToast(t("Student to delete no longer exists."), "error");
+      dialog.close();
+      return;
+    }
+    if (studentDeleteInProgress) return;
+
+    studentDeleteInProgress = true;
+    const cancelButton = dialog.querySelector("[data-cancel-student-delete]");
+    if (cancelButton) cancelButton.disabled = true;
+    try {
+      await runCoreMutation(
+        confirmStudentDeleteButton,
+        "Could not delete student:",
+        "Deleted successfully from Supabase.",
+        () => supabaseClient.from("students").delete().eq("id", student.id).select("id").single(),
+        () => {
+          data.students = data.students.filter(item => item.id !== student.id);
+          data.attendance = [];
+        }
+      );
+      dialog.close();
+    } finally {
+      studentDeleteInProgress = false;
+      if (cancelButton) cancelButton.disabled = false;
+    }
     return;
   }
 
@@ -1124,22 +1614,36 @@ document.addEventListener("click", async event => {
   if (event.target.closest("[data-edit-student]")) openStudentDialog(event.target.closest("[data-edit-student]").dataset.editStudent);
   const deleteStudentButton = event.target.closest("[data-delete-student]");
   if (deleteStudentButton) {
-    const id = deleteStudentButton.dataset.deleteStudent;
-    const student = getStudent(id);
-    const confirmation = t("Delete {name}? This also deletes this student's attendance and fee records.")
-      .replace("{name}", student?.name || "");
-    if (student && confirm(confirmation)) {
-      await runCoreMutation(
-        deleteStudentButton,
-        "Could not delete student:",
-        "Deleted successfully from Supabase.",
-        () => supabaseClient.from("students").delete().eq("id", id).select("id").single(),
-        () => {
-          data.students = data.students.filter(item => item.id !== id);
-          data.attendance = [];
-        }
-      );
-    }
+    openStudentDeleteDialog(deleteStudentButton.dataset.deleteStudent);
+    return;
+  }
+
+  const classDetailsButton = event.target.closest("[data-class-details]");
+  if (classDetailsButton) {
+    openClassDetailsDialog(classDetailsButton.dataset.classDetails);
+    return;
+  }
+
+  const calendarClassButton = event.target.closest("[data-calendar-class]");
+  if (calendarClassButton) {
+    openClassDetailsDialog(calendarClassButton.dataset.calendarClass);
+    return;
+  }
+
+  if (event.target.closest("[data-calendar-previous]")) {
+    calendarWeekStart = classScheduleUtils.shiftWeek(calendarWeekStart || new Date(), -1);
+    renderCalendar();
+    return;
+  }
+  if (event.target.closest("[data-calendar-next]")) {
+    calendarWeekStart = classScheduleUtils.shiftWeek(calendarWeekStart || new Date(), 1);
+    renderCalendar();
+    return;
+  }
+  if (event.target.closest("[data-calendar-today]")) {
+    calendarWeekStart = classScheduleUtils.getWeekDays(new Date())[0].date;
+    renderCalendar();
+    return;
   }
 
   if (event.target.closest("[data-add-class]")) openClassDialog();
@@ -1168,11 +1672,19 @@ document.addEventListener("click", async event => {
   }
 });
 
+const studentDeleteDialog = document.getElementById("student-delete-dialog");
+studentDeleteDialog.addEventListener("cancel", event => {
+  if (studentDeleteInProgress) event.preventDefault();
+});
+studentDeleteDialog.addEventListener("close", () => {
+  pendingStudentDeleteId = "";
+});
+
 async function createAndDownloadBackup(button) {
   const status = app.querySelector("[data-backup-status]");
   if (!currentSupabaseSession || !supabaseClient) {
-    status.textContent = t("Please sign in again before creating a backup.");
-    status.className = "backup-status error";
+    status.hidden = true;
+    showPersistentMessage(t("Please sign in again before creating a backup."), "error", "auth");
     return;
   }
 
@@ -1219,8 +1731,11 @@ async function createAndDownloadBackup(button) {
     const countSummary = window.GoodmintonBackup.TABLE_NAMES
       .map(tableName => `${tableName}: ${payload.counts[tableName]}`)
       .join(", ");
-    status.textContent = `${t("Backup saved.")} ${fileName} — ${countSummary}`;
-    status.className = "backup-status success";
+    status.hidden = true;
+    status.textContent = "";
+    status.className = "backup-status";
+    clearPersistentMessage("backup");
+    showToast(`${t("Backup saved.")} ${fileName} — ${countSummary}`, "success");
   } catch (error) {
     const diagnostics = error && error.backupDiagnostics;
     if (isBackupDevelopmentHost()) {
@@ -1231,8 +1746,15 @@ async function createAndDownloadBackup(button) {
         source: "client"
       });
     }
-    status.textContent = getBackupFailureMessage(diagnostics);
-    status.className = "backup-status error";
+    status.hidden = true;
+    status.textContent = "";
+    status.className = "backup-status";
+    const message = getBackupFailureMessage(diagnostics);
+    if (diagnostics && (diagnostics.category === "permission" || diagnostics.category === "network")) {
+      showPersistentMessage(message, "error", "backup");
+    } else {
+      showToast(message, "error");
+    }
   } finally {
     button.disabled = false;
   }
@@ -1250,6 +1772,9 @@ function isBackupDevelopmentHost() {
 function getBackupFailureMessage(diagnostics) {
   if (diagnostics && diagnostics.source === "browser") {
     return t("Could not save the backup file. The JSON was not confirmed as saved.");
+  }
+  if (diagnostics && diagnostics.category === "integrity") {
+    return t("The backup could not be created because a class schedule has no matching class. Check the class data and try again.");
   }
   if (diagnostics && diagnostics.category === "permission") {
     return t("Supabase denied access to backup data. Check the signed-in account's read permissions.");
@@ -1276,25 +1801,179 @@ function openStudentDialog(id = "") {
   form.reset();
   form.elements.id.value = student?.id || "";
   form.elements.name.value = student?.name || "";
-  form.elements.level.value = student?.level || "Beginner";
+  form.elements.phone.value = typeof student?.phone === "string" ? student.phone : "";
+  form.elements.learningStatus.value = student?.learningStatus || "Active";
   populateClassOptions(student?.classId || "");
   document.getElementById("student-dialog").showModal();
 }
+
+async function copyStudentPhone(button) {
+  const student = getStudent(button.dataset.copyStudent);
+  const phone = typeof student?.phone === "string" ? student.phone : "";
+  if (!phone) {
+    showToast(t("Could not copy phone number."), "error");
+    return;
+  }
+
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(phone);
+    } else if (!copyTextWithLegacyApi(phone)) {
+      throw new Error("Clipboard API is unavailable.");
+    }
+    showToast(t("Phone number copied!"), "success");
+  } catch {
+    showToast(t("Could not copy phone number. Check clipboard permissions and try again."), "error");
+  }
+}
+
+function copyTextWithLegacyApi(text) {
+  if (typeof document.execCommand !== "function") return false;
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.setAttribute("aria-hidden", "true");
+  textarea.style.position = "fixed";
+  textarea.style.left = "-9999px";
+  try {
+    document.body.append(textarea);
+    textarea.focus();
+    textarea.select();
+    return document.execCommand("copy");
+  } finally {
+    textarea.remove();
+  }
+}
+
+const classForm = document.getElementById("class-form");
+
+function readClassScheduleRows(form) {
+  return Array.from(form.querySelectorAll(".class-schedule-row"), row => ({
+    weekday: row.querySelector('[data-schedule-field="weekday"]').value,
+    start_time: row.querySelector('[data-schedule-field="start_time"]').value,
+    duration_minutes: row.querySelector('[data-schedule-field="duration_minutes"]').value
+  }));
+}
+
+function updateClassScheduleControls() {
+  const rows = Array.from(classForm.querySelectorAll(".class-schedule-row"));
+  const weekdaySelects = rows.map(row => row.querySelector('[data-schedule-field="weekday"]'));
+
+  weekdaySelects.forEach((select, index) => {
+    Array.from(select.options).forEach(option => {
+      option.disabled = weekdaySelects.some((other, otherIndex) =>
+        otherIndex !== index && other.value === option.value
+      );
+    });
+    select.dataset.previousValue = select.value;
+    rows[index].querySelector("[data-remove-class-schedule]").disabled = rows.length <= 1;
+  });
+
+  const addButton = classForm.querySelector("[data-add-class-schedule]");
+  addButton.disabled = rows.length >= classScheduleUtils.WEEKDAY_CODES.length;
+}
+
+function renderClassScheduleInputs(schedules) {
+  const container = classForm.querySelector("#class-schedule-list");
+  if (!schedules.length) {
+    container.innerHTML = `<p class="class-schedule-empty">${t("No saved sessions.")}</p>`;
+    updateClassScheduleControls();
+    return;
+  }
+
+  container.innerHTML = schedules.map((schedule, index) => {
+    const weekday = Number(schedule.weekday);
+    const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
+    const duration = Number(schedule.duration_minutes);
+    const weekdayOptions = classScheduleUtils.WEEKDAY_CODES.map((day, dayIndex) =>
+      `<option value="${dayIndex + 1}" ${dayIndex + 1 === weekday ? "selected" : ""}>${t(day)}</option>`
+    ).join("");
+    const durationOptions = [60, 90, 120].map(minutes =>
+      `<option value="${minutes}" ${minutes === duration ? "selected" : ""}>${t(`${minutes} minutes`)}</option>`
+    ).join("");
+
+    return `<div class="class-schedule-row" role="group" aria-label="${t("Session")} ${index + 1}">
+      <label>${t("Day")}
+        <select data-schedule-field="weekday" aria-label="${t("Day")} ${index + 1}">
+          ${weekdayOptions}
+        </select>
+      </label>
+      <label>${t("Start time")}
+        <input type="time" required value="${escapeHtml(startTime)}" data-schedule-field="start_time" aria-label="${t("Start time")} ${index + 1}">
+      </label>
+      <label>${t("Duration")}
+        <select data-schedule-field="duration_minutes" aria-label="${t("Duration")} ${index + 1}">
+          ${durationOptions}
+        </select>
+      </label>
+      <button type="button" class="secondary class-schedule-remove" data-remove-class-schedule aria-label="${t("Remove session")} ${index + 1}">${t("Remove session")}</button>
+    </div>`;
+  }).join("");
+
+  updateClassScheduleControls();
+}
+
+classForm.addEventListener("click", event => {
+  const addButton = event.target.closest("[data-add-class-schedule]");
+  if (addButton) {
+    const schedules = readClassScheduleRows(classForm);
+    if (schedules.length >= classScheduleUtils.WEEKDAY_CODES.length) return;
+
+    const usedWeekdays = new Set(schedules.map(schedule => Number(schedule.weekday)));
+    const nextWeekday = classScheduleUtils.WEEKDAY_CODES.findIndex(
+      (_, index) => !usedWeekdays.has(index + 1)
+    ) + 1;
+    schedules.push({
+      weekday: nextWeekday,
+      start_time: "18:00",
+      duration_minutes: 60
+    });
+    renderClassScheduleInputs(schedules);
+    return;
+  }
+
+  const removeButton = event.target.closest("[data-remove-class-schedule]");
+  if (!removeButton || removeButton.disabled) return;
+  const rows = readClassScheduleRows(classForm);
+  const rowIndex = Array.from(classForm.querySelectorAll(".class-schedule-row"))
+    .indexOf(removeButton.closest(".class-schedule-row"));
+  if (rows.length <= 1 || rowIndex < 0) return;
+  rows.splice(rowIndex, 1);
+  renderClassScheduleInputs(rows);
+});
+
+classForm.addEventListener("change", event => {
+  if (!event.target.matches('[data-schedule-field="weekday"]')) return;
+
+  const select = event.target;
+  const duplicate = Array.from(classForm.querySelectorAll('[data-schedule-field="weekday"]'))
+    .some(other => other !== select && other.value === select.value);
+  if (duplicate) {
+    select.value = select.dataset.previousValue;
+    showToast(t("A class can only have one session per weekday."), "error");
+  }
+  updateClassScheduleControls();
+});
 
 function openClassDialog(id = "") {
   const classItem = id ? getClass(id) : null;
   const title = document.getElementById("class-dialog-title");
   title.dataset.i18n = classItem ? "Edit class" : "Add class";
   title.textContent = t(title.dataset.i18n);
-  const form = document.getElementById("class-form");
-  form.reset();
-  form.elements.id.value = classItem?.id || "";
-  form.elements.name.value = classItem?.name || "";
-  form.elements.coach.value = classItem?.coach || "";
-  form.elements.day.value = classItem?.day || "Mon";
-  form.elements.time.value = classItem?.time || "18:00";
-  form.elements.duration.value = String(classItem?.duration || 60);
-  form.elements.capacity.value = classItem?.capacity || 12;
+  classForm.reset();
+  classForm.elements.id.value = classItem?.id || "";
+  classForm.elements.name.value = classItem?.name || "";
+  classForm.elements.coach.value = classItem?.coach || "";
+  classForm.elements.capacity.value = classItem?.capacity || 12;
+  classForm.dataset.isNewClass = String(!classItem);
+
+  const schedules = classItem
+    ? classScheduleUtils.sortSchedules(
+        data.classSchedules.filter(schedule => schedule.class_id === classItem.id)
+      )
+    : [{ weekday: 1, start_time: "18:00", duration_minutes: 60 }];
+  renderClassScheduleInputs(schedules);
   document.getElementById("class-dialog").showModal();
 }
 
@@ -1308,8 +1987,9 @@ document.getElementById("student-form").addEventListener("submit", async event =
   const record = {
     id: form.elements.id.value || uid("s"),
     name: form.elements.name.value.trim(),
-    level: form.elements.level.value,
-    classId: form.elements.classId.value
+    phone: form.elements.phone.value,
+    classId: form.elements.classId.value,
+    learningStatus: form.elements.learningStatus.value
   };
   if (!record.name) return;
   const editing = Boolean(form.elements.id.value);
@@ -1319,36 +1999,52 @@ document.getElementById("student-form").addEventListener("submit", async event =
     "Could not save student:",
     "Saved successfully in Supabase.",
     () => editing
-      ? supabaseClient.from("students").update(record).eq("id", record.id).select("*").single()
-      : supabaseClient.from("students").insert(record).select("*").single(),
+      ? supabaseClient.from("students").update(record).eq("id", record.id).select(STUDENT_COLUMNS).single()
+      : supabaseClient.from("students").insert(record).select(STUDENT_COLUMNS).single(),
     result => upsertLoadedRecord("students", result)
   );
   if (saved) document.getElementById("student-dialog").close();
 });
 
-document.getElementById("class-form").addEventListener("submit", async event => {
+classForm.addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
+  let schedules;
+  try {
+    schedules = classScheduleUtils.normalizeScheduleList(readClassScheduleRows(form));
+  } catch (error) {
+    showToast(t(error.message), "error");
+    return;
+  }
+
+  const isNew = form.dataset.isNewClass === "true";
   const record = {
     id: form.elements.id.value || uid("c"),
     name: form.elements.name.value.trim(),
     coach: form.elements.coach.value.trim(),
-    day: form.elements.day.value,
-    time: form.elements.time.value,
-    duration: Number(form.elements.duration.value),
     capacity: Number(form.elements.capacity.value)
   };
   if (!record.name || !record.coach || record.capacity < 1) return;
-  const editing = Boolean(form.elements.id.value);
+  form.elements.id.value = record.id;
   const button = form.querySelector('button[type="submit"]');
   const saved = await runCoreMutation(
     button,
     "Could not save class:",
     "Saved successfully in Supabase.",
-    () => editing
-      ? supabaseClient.from("classes").update(record).eq("id", record.id).select("*").single()
-      : supabaseClient.from("classes").insert(record).select("*").single(),
-    result => upsertLoadedRecord("classes", result)
+    () => supabaseClient.rpc("save_class_with_schedules", {
+      p_class_id: record.id,
+      p_name: record.name,
+      p_coach: record.coach,
+      p_capacity: record.capacity,
+      p_schedules: schedules,
+      p_is_new: isNew
+    }),
+    result => {
+      if (!result || typeof result !== "object" || result.id !== record.id) {
+        throw new Error(t("Supabase returned an invalid class response."));
+      }
+      upsertLoadedRecord("classes", result);
+    }
   );
   if (saved) document.getElementById("class-dialog").close();
 });
@@ -1361,7 +2057,7 @@ document.addEventListener("submit", async event => {
   const feeId = form.elements.id.value;
   const existingFee = feeId ? data.fees.find(fee => fee.id === feeId) : null;
   if (feeId && !existingFee) {
-    showConnectionMessage(t("Fee to edit no longer exists."), "error");
+    showToast(t("Fee to edit no longer exists."), "error");
     renderFees();
     return;
   }
@@ -1372,19 +2068,19 @@ document.addEventListener("submit", async event => {
   const status = form.elements.status.value;
 
   if (!data.students.some(student => student.id === studentId)) {
-    showConnectionMessage(t("Please choose a student."), "error");
+    showToast(t("Please choose a student."), "error");
     return;
   }
   if (!isValidFeePeriod(period)) {
-    showConnectionMessage(t("Fee period must use YYYY-MM format."), "error");
+    showToast(t("Fee period must use YYYY-MM format."), "error");
     return;
   }
   if (!Number.isFinite(amount) || amount < 0) {
-    showConnectionMessage(t("Fee amount must be a non-negative number."), "error");
+    showToast(t("Fee amount must be a non-negative number."), "error");
     return;
   }
   if (status !== "Due" && status !== "Paid" && status !== "Overdue") {
-    showConnectionMessage(t("Fee status must be Due, Paid, or Overdue."), "error");
+    showToast(t("Fee status must be Due, Paid, or Overdue."), "error");
     return;
   }
 
@@ -1392,7 +2088,7 @@ document.addEventListener("submit", async event => {
     fee.id !== feeId && fee.studentId === studentId && fee.period === period
   );
   if (duplicate) {
-    showConnectionMessage(t("A fee already exists for this student and period."), "error");
+    showToast(t("A fee already exists for this student and period."), "error");
     return;
   }
 
@@ -1479,6 +2175,14 @@ document.addEventListener("change", async event => {
 document.getElementById("language-toggle").addEventListener("click", () => {
   language = language === "en" ? "vi" : "en";
   applyTranslations();
+  if (currentSupabaseSession && location.hash.replace("#", "") === "classes") {
+    renderClasses();
+    const classDetailsDialog = document.getElementById("class-details-dialog");
+    if (classDetailsDialog.open) openClassDetailsDialog(classDetailsDialog.dataset.classId);
+  }
+  if (document.getElementById("class-dialog").open) {
+    renderClassScheduleInputs(readClassScheduleRows(classForm));
+  }
   try {
     localStorage.setItem(LANGUAGE_KEY, language);
   } catch (error) {
@@ -1488,9 +2192,36 @@ document.getElementById("language-toggle").addEventListener("click", () => {
   navigate();
 });
 
+const settingsMenu = document.getElementById("settings-menu");
+settingsMenu.addEventListener("click", event => {
+  const menuLink = event.target.closest("a");
+  if (!menuLink) return;
+  if (menuLink.hash === "#calendar") {
+    calendarWeekStart = classScheduleUtils.getWeekDays(new Date())[0].date;
+  }
+  closeSettingsMenu();
+});
+
+document.addEventListener("click", event => {
+  const settingsButton = document.getElementById("settings-toggle");
+  if (settingsMenu.hidden || settingsMenu.contains(event.target) || settingsButton.contains(event.target)) return;
+  closeSettingsMenu();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || settingsMenu.hidden) return;
+  event.preventDefault();
+  closeSettingsMenu(true);
+});
+
+window.addEventListener("resize", positionSettingsMenu);
+window.addEventListener("scroll", () => {
+  if (!settingsMenu.hidden) closeSettingsMenu();
+}, { passive: true });
+
 document.getElementById("settings-toggle").addEventListener("click", () => {
   if (!currentSupabaseSession) return;
-  location.hash = "#settings";
+  setSettingsMenuOpen(settingsMenu.hidden);
 });
 
 applyTranslations();

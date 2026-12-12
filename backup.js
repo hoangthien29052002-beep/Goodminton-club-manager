@@ -3,7 +3,7 @@
   if (typeof module !== "undefined" && module.exports) module.exports = backup;
   else root.GoodmintonBackup = backup;
 })(typeof window !== "undefined" ? window : globalThis, function () {
-  const TABLE_NAMES = ["students", "classes", "attendance", "fees"];
+  const TABLE_NAMES = ["students", "classes", "class_schedules", "attendance", "fees"];
 
   function backupError(tableName, operation, code, source, message, category = "validation") {
     const error = new Error(`${tableName}: ${message}`);
@@ -139,9 +139,23 @@
       }
     }
 
+    const classIds = new Set(tables.classes.map(classRecord => classRecord.id));
+    for (const schedule of tables.class_schedules) {
+      if (!schedule || typeof schedule.class_id !== "string" || !classIds.has(schedule.class_id)) {
+        throw backupError(
+          "class_schedules",
+          "VERIFY_RELATIONSHIP",
+          "ORPHAN_CLASS_REFERENCE",
+          "validation",
+          "A class schedule references a class that was not included in the backup.",
+          "integrity"
+        );
+      }
+    }
+
     return {
       format: "goodminton-club-manager-backup",
-      formatVersion: 1,
+      formatVersion: 2,
       backedUpAt: backedUpAt.toISOString(),
       counts,
       tables

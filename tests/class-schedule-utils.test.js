@@ -1,0 +1,156 @@
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const {
+  formatStoredTime,
+  filterClasses,
+  getWeekDays,
+  normalizeSearchText,
+  normalizeScheduleList,
+  shiftWeek,
+  sortSchedules,
+  validateStoredSchedules
+} = require("../class-schedule-utils.js");
+
+test("normalizes a single session for the RPC", () => {
+  assert.deepEqual(normalizeScheduleList([
+    { weekday: "1", start_time: "18:00", duration_minutes: "60" }
+  ]), [
+    { weekday: 1, start_time: "18:00", duration_minutes: 60 }
+  ]);
+});
+
+test("normalizes three sessions with distinct weekdays", () => {
+  assert.deepEqual(normalizeScheduleList([
+    { weekday: "5", start_time: "19:30", duration_minutes: "90" },
+    { weekday: "1", start_time: "18:00", duration_minutes: "60" },
+    { weekday: "3", start_time: "17:15", duration_minutes: "120" }
+  ]).map(session => session.weekday), [5, 1, 3]);
+});
+
+test("rejects an empty schedule list and duplicate weekdays", () => {
+  assert.throws(() => normalizeScheduleList([]), /At least one session/);
+  assert.throws(() => normalizeScheduleList([
+    { weekday: "2", start_time: "18:00", duration_minutes: "60" },
+    { weekday: "2", start_time: "19:00", duration_minutes: "90" }
+  ]), /one session per weekday/);
+});
+
+test("rejects invalid time and duration values", () => {
+  assert.throws(() => normalizeScheduleList([
+    { weekday: "1", start_time: "24:00", duration_minutes: "60" }
+  ]), /invalid weekday, time, or duration/);
+  assert.throws(() => normalizeScheduleList([
+    { weekday: "1", start_time: "18:00", duration_minutes: "75" }
+  ]), /invalid weekday, time, or duration/);
+});
+
+test("sorts saved schedules by weekday without mutating the input", () => {
+  const schedules = [
+    { class_id: "class-a", weekday: 6, start_time: "09:00:00", duration_minutes: 60 },
+    { class_id: "class-a", weekday: 2, start_time: "18:00:00", duration_minutes: 90 },
+    { class_id: "class-a", weekday: 1, start_time: "17:00:00", duration_minutes: 120 }
+  ];
+
+  assert.deepEqual(
+    sortSchedules(schedules).map(schedule => schedule.weekday),
+    [1, 2, 6]
+  );
+  assert.equal(schedules[0].weekday, 6);
+});
+
+test("validates linked class IDs, saved time format, and unique class weekdays", () => {
+  const classIds = new Set(["class-a"]);
+  assert.equal(validateStoredSchedules([
+    { class_id: "class-a", weekday: 1, start_time: "18:00:00", duration_minutes: 60 }
+  ], classIds).length, 1);
+  assert.equal(formatStoredTime("18:00:00"), "18:00");
+
+  assert.throws(() => validateStoredSchedules([
+    { class_id: "unknown", weekday: 1, start_time: "18:00:00", duration_minutes: 60 }
+  ], classIds), /invalid class schedule/);
+  assert.throws(() => validateStoredSchedules([
+    { class_id: "class-a", weekday: 1, start_time: "18:00:00", duration_minutes: 60 },
+    { class_id: "class-a", weekday: 1, start_time: "19:00:00", duration_minutes: 90 }
+  ], classIds), /duplicate class schedules/);
+});
+
+test("normalizes Vietnamese accents and searches class names and coaches", () => {
+  const classes = [
+    { id: "class-a", name: "Lớp Cầu lông", coach: "Đặng Thị Ánh" },
+    { id: "class-b", name: "Thiếu niên", coach: "Trần Minh" }
+  ];
+
+  assert.equal(normalizeSearchText("Đặng Thị Ánh"), "dang thi anh");
+  assert.deepEqual(filterClasses(classes, [], "dang"), [classes[0]]);
+  assert.deepEqual(filterClasses(classes, [], "Đặng Thị Ánh"), [classes[0]]);
+  assert.deepEqual(filterClasses(classes, [], "lop cau long"), [classes[0]]);
+});
+
+test("filters classes by class_schedules weekday and combines with search", () => {
+  const classes = [
+    { id: "class-a", name: "Cầu lông căn bản", coach: "Huấn luyện viên Mai", day: "Mon" },
+    { id: "class-b", name: "Thiếu niên", coach: "Huấn luyện viên An", day: "Wed" }
+  ];
+  const schedules = [
+    { class_id: "class-a", weekday: 1 },
+    { class_id: "class-a", weekday: 4 },
+    { class_id: "class-b", weekday: 3 }
+  ];
+
+  assert.deepEqual(filterClasses(classes, schedules, "", "4"), [classes[0]]);
+  assert.deepEqual(filterClasses(classes, schedules, "mai", "4"), [classes[0]]);
+  assert.deepEqual(filterClasses(classes, schedules, "mai", "3"), []);
+});
+
+test("supports each weekday from Monday through Sunday", () => {
+  const classes = Array.from({ length: 7 }, (_, index) => ({
+    id: `class-${index + 1}`,
+    name: `Class ${index + 1}`,
+    day: "Mon"
+  }));
+  const schedules = classes.map((item, index) => ({
+    class_id: item.id,
+    weekday: index + 1
+  }));
+
+  for (let weekday = 1; weekday <= 7; weekday += 1) {
+    assert.deepEqual(
+      filterClasses(classes, schedules, "", String(weekday)),
+      [classes[weekday - 1]]
+    );
+  }
+});
+
+test("builds a Monday-to-Sunday week across month boundaries", () => {
+  const days = getWeekDays(new Date(2026, 11, 12, 9));
+
+  assert.deepEqual(days.map(day => day.weekday), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(
+    days.map(day => [day.date.getFullYear(), day.date.getMonth(), day.date.getDate()]),
+    [
+      [2026, 11, 7],
+      [2026, 11, 8],
+      [2026, 11, 9],
+      [2026, 11, 10],
+      [2026, 11, 11],
+      [2026, 11, 12],
+      [2026, 11, 13]
+    ]
+  );
+});
+
+test("shifts to previous and next weeks without mutating its input", () => {
+  const saturday = new Date(2026, 11, 12, 9);
+  const previousMonday = shiftWeek(saturday, -1);
+  const nextMonday = shiftWeek(saturday, 1);
+
+  assert.deepEqual(
+    [previousMonday.getFullYear(), previousMonday.getMonth(), previousMonday.getDate()],
+    [2026, 10, 30]
+  );
+  assert.deepEqual(
+    [nextMonday.getFullYear(), nextMonday.getMonth(), nextMonday.getDate()],
+    [2026, 11, 14]
+  );
+  assert.equal(saturday.getDate(), 12);
+});

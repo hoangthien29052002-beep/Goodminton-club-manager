@@ -27,10 +27,26 @@
       <button id="supabase-signout" class="language-toggle" type="button" data-i18n="Sign out">Sign out</button>
     </div>
     <button id="language-toggle" class="language-toggle" type="button">Tiếng Việt</button>
-    <button id="settings-toggle" class="settings-toggle" type="button" aria-label="Settings" data-i18n-aria-label="Settings" aria-pressed="false" hidden>
+    <button id="settings-toggle" class="settings-toggle" type="button" aria-label="Settings" data-i18n-aria-label="Settings" aria-haspopup="true" aria-controls="settings-menu" aria-expanded="false" hidden>
       <span aria-hidden="true">⚙️</span>
     </button>
   </header>
+
+  <nav id="settings-menu" class="settings-menu" aria-label="Settings menu" data-i18n-aria-label="Settings menu" hidden>
+    <a href="#calendar" class="settings-menu-item">
+      <span class="settings-menu-icon" aria-hidden="true">📅</span>
+      <span>My Calendar</span>
+    </a>
+    <a href="#backup" class="settings-menu-item">
+      <span class="settings-menu-icon" aria-hidden="true">💾</span>
+      <span data-i18n="Data backup">Data backup</span>
+    </a>
+    <div class="settings-menu-divider" aria-hidden="true"></div>
+    <button type="button" class="settings-menu-item settings-menu-signout" data-settings-signout>
+      <span class="settings-menu-icon" aria-hidden="true">🚪</span>
+      <span data-i18n="Sign out">Sign out</span>
+    </button>
+  </nav>
 
   <nav id="app-nav" class="app-nav" aria-label="Main navigation" data-i18n-aria-label="Main navigation" hidden>
     <a href="#overview" data-route="overview" data-i18n="Overview">Overview</a>
@@ -60,11 +76,10 @@
       </div>
     </section>
     <aside id="connection-status" class="connection-status" role="status" aria-live="polite" hidden></aside>
-    <aside class="local-warning" role="status" hidden>
-      <strong data-i18n="Supabase is the source of truth. Management data is stored online.">Supabase is the source of truth. Management data is stored online.</strong>
-    </aside>
     <div id="app" hidden></div>
   </main>
+
+  <div id="toast-notification" class="toast-notification" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
   <dialog id="student-dialog">
     <article>
@@ -74,24 +89,44 @@
       </header>
       <form id="student-form">
         <input type="hidden" name="id">
-        <label><span data-i18n="Student name">Student name</span>
+        <label><span data-i18n="Full name">Full name</span>
           <input name="name" required placeholder="e.g. Linh Nguyen" data-i18n-placeholder="e.g. Linh Nguyen">
         </label>
-        <label><span data-i18n="Level">Level</span>
-          <select name="level">
-            <option value="Beginner" data-i18n="Beginner">Beginner</option>
-            <option value="Intermediate" data-i18n="Intermediate">Intermediate</option>
-            <option value="Advanced" data-i18n="Advanced">Advanced</option>
-          </select>
+        <label><span data-i18n="Phone number">Phone number</span>
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel">
         </label>
         <label><span data-i18n="Enrolled class">Enrolled class</span>
           <select name="classId" id="student-class-options" required></select>
+        </label>
+        <label><span data-i18n="Learning status">Learning status</span>
+          <select name="learningStatus" required>
+            <option value="Active" selected data-i18n="Active">Active</option>
+            <option value="Paused" data-i18n="Paused">Paused</option>
+            <option value="Inactive" data-i18n="Inactive">Inactive</option>
+          </select>
         </label>
         <footer>
           <button type="button" class="secondary" data-close-dialog data-i18n="Cancel">Cancel</button>
           <button type="submit" data-i18n="Save student">Save student</button>
         </footer>
       </form>
+    </article>
+  </dialog>
+
+  <dialog id="student-delete-dialog" aria-labelledby="student-delete-title" aria-describedby="student-delete-warning">
+    <article>
+      <header>
+        <strong id="student-delete-title" data-i18n="Confirm student deletion">Confirm student deletion</strong>
+      </header>
+      <div class="student-delete-content">
+        <p><span data-i18n="Student to delete">Student to delete</span>: <strong id="student-delete-name"></strong></p>
+        <p id="student-delete-warning" class="student-delete-warning" data-i18n="Deleting a student may also delete related attendance and fee records because of database foreign-key rules.">Deleting a student may also delete related attendance and fee records because of database foreign-key rules.</p>
+        <p data-i18n="If this student no longer attends, change their learning status to Inactive instead of deleting them.">If this student no longer attends, change their learning status to Inactive instead of deleting them.</p>
+      </div>
+      <footer>
+        <button type="button" class="secondary" data-cancel-student-delete data-i18n="Cancel">Cancel</button>
+        <button type="button" class="contrast student-delete-confirm" data-confirm-student-delete data-i18n="Confirm delete">Confirm delete</button>
+      </footer>
     </article>
   </dialog>
 
@@ -109,24 +144,14 @@
         <label><span data-i18n="Coach">Coach</span>
           <input name="coach" required placeholder="e.g. Coach Mai" data-i18n-placeholder="e.g. Coach Mai">
         </label>
-        <div class="grid">
-          <label><span data-i18n="Day">Day</span>
-            <select name="day">
-              <option value="Mon" data-i18n="Mon">Mon</option><option value="Tue" data-i18n="Tue">Tue</option><option value="Wed" data-i18n="Wed">Wed</option>
-              <option value="Thu" data-i18n="Thu">Thu</option><option value="Fri" data-i18n="Fri">Fri</option><option value="Sat" data-i18n="Sat">Sat</option><option value="Sun" data-i18n="Sun">Sun</option>
-            </select>
-          </label>
-          <label><span data-i18n="Start time">Start time</span>
-            <input name="time" type="time" value="18:00" required>
-          </label>
-        </div>
-        <label><span data-i18n="Duration">Duration</span>
-          <select name="duration">
-            <option value="60" data-i18n="60 minutes">60 minutes</option>
-            <option value="90" data-i18n="90 minutes">90 minutes</option>
-            <option value="120" data-i18n="120 minutes">120 minutes</option>
-          </select>
-        </label>
+        <fieldset class="class-schedule-fieldset">
+          <legend data-i18n="Class sessions">Class sessions</legend>
+          <div id="class-schedule-list" class="class-schedule-editor"></div>
+          <button type="button" class="secondary class-schedule-add" data-add-class-schedule>
+            <span aria-hidden="true">+</span>
+            <span data-i18n="Add session">Add session</span>
+          </button>
+        </fieldset>
         <label><span data-i18n="Capacity">Capacity</span>
           <input name="capacity" type="number" min="1" max="100" value="12" required>
         </label>
@@ -138,9 +163,23 @@
     </article>
   </dialog>
 
+  <dialog id="class-details-dialog" aria-labelledby="class-details-title">
+    <article class="class-details-article">
+      <header>
+        <button class="close-dialog" aria-label="Close" data-i18n-aria-label="Close" type="button" data-close-dialog>×</button>
+        <strong id="class-details-title" data-i18n="Class details">Class details</strong>
+      </header>
+      <div id="class-details-content" class="class-details-content"></div>
+      <footer>
+        <button type="button" class="secondary" data-close-dialog data-i18n="Close">Close</button>
+      </footer>
+    </article>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="backup.js"></script>
+  <script src="class-schedule-utils.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ The site includes basic PWA metadata. It does not use a Service Worker or offlin
 3. Make sure your email/password account already exists in **Supabase Authentication → Users**. This website does not create accounts.
 4. Open the project with VS Code **Live Server** (recommended) at a local address, or open `index.html` in Microsoft Edge or Google Chrome for ordinary local testing. The Supabase JavaScript client is loaded from a CDN, so an internet connection is required.
 5. Sign in with your Supabase email and password. The website loads `students` and `classes`; Overview and Fees load `fees` and its related students from Supabase.
-6. Use Overview, Students, Classes, Attendance, and Fees. Open **Settings** with the gear button beside the language toggle to access Data backup. Click **Tiếng Việt** to switch language; click **Sign out** to end the Supabase session.
+6. Use Overview, Students, Classes, Attendance, and Fees. Open the gear menu beside the language toggle to choose **My Calendar**, **Data backup**, or **Sign out**. Click **Tiếng Việt** to switch language.
 
 If the lists are empty, the database may be empty or RLS may be filtering rows. Check the owner User ID in the RLS policies if you expect existing records.
 
@@ -25,7 +25,7 @@ Students, classes, attendance, and fees are stored in Supabase and are available
 - PWA icons are generated from the supplied `app-icon.png` without cropping or changing the artwork: `apple-touch-icon.png` (180×180), `icon-192.png`, and `icon-512.png`.
 - There is no Service Worker. The app does not cache private data, API responses, or login information, and is not designed to work offline.
 - Keep appropriate backups of your Supabase project.
-- **Data backup** downloads a JSON file containing every row visible to the signed-in account under RLS from `students`, `classes`, `attendance`, and `fees`. It uses exact counts and pagination, and does not upload data or store a copy in the app. Keep downloaded backup files in a secure location; `.gitignore` excludes files named `goodminton-backup-*.json`.
+- **Data backup** downloads a JSON file (`formatVersion: 2`) containing every row visible to the signed-in account under RLS from `students`, `classes`, `class_schedules`, `attendance`, and `fees`. It uses exact counts and pagination, verifies schedule-to-class references, and does not upload data or store a copy in the app. Keep downloaded backup files in a secure location; `.gitignore` excludes files named `goodminton-backup-*.json`.
 - A backup file is not an automatic restore mechanism. Before any restore, keep the original file unchanged, verify its format/version, record IDs, row counts, and foreign-key relationships, and take a fresh Supabase backup. Have a database administrator review and test an import plan on a separate environment first; only proceed with an explicitly approved recovery plan. Do not execute unreviewed replacement/deletion SQL on production.
 - Do not enter sensitive personal information.
 
@@ -67,15 +67,22 @@ Before publishing, review `supabase-config.js`: the Project URL and Publishable 
 
 1. Open **Students**.
 2. Click **Add student**.
-3. Enter the name, choose a level, and choose a class.
+3. Enter the student's name and optional phone number, then choose a class and learning status.
 4. Click **Save student**.
 
 ### Add or edit a class
 
 1. Open **Classes**.
 2. Click **Add class** or edit an existing class.
-3. Enter the name, coach, day, time, duration, and capacity.
+3. Enter the name, coach, capacity, and at least one weekly session. Each session has its own weekday, start time, and duration; a class can meet once per weekday.
 4. Click **Save class**.
+5. Search by class name or coach, filter by a scheduled weekday, or click a class name to view its sessions and enrolled students.
+
+## My Calendar
+
+1. Open the gear menu, then choose **My Calendar**.
+2. The current Monday-to-Sunday week is shown from the already loaded `classes` and `class_schedules` data. Use **Previous week**, **Next week**, and **Today** to navigate.
+3. Click any session card to open that class's existing details dialog. The calendar is read-only and does not create calendar records.
 
 ### Record attendance
 
@@ -117,4 +124,4 @@ The old `shuttle-club-manager-v1` data is not used by the new application and is
 5. Create one fee for a student/month you choose, edit its amount and status, reload, and confirm the record remains.
 6. Try creating another fee for the same student/month; it should be rejected. Confirm the Dashboard outstanding amount and fee reminders change.
 7. Check the displayed error if Supabase is unavailable or RLS denies an operation. These checks should use only records you approve on your own project.
-8. Open **Settings** with the gear button, download the JSON, and check its `formatVersion`, `backedUpAt`, four `tables`, and matching `counts`. On iPhone, use Safari's download controls to save the JSON to Files and confirm it can be opened.
+8. Open the gear menu and choose **Data backup**, then download the JSON. Check `formatVersion: 2`, `backedUpAt`, all five `tables` (including `class_schedules`), matching `counts`, and that each schedule's `class_id` exists in `classes`. On iPhone, use Safari's download controls to save the JSON to Files and confirm it can be opened.
