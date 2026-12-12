@@ -60,7 +60,7 @@
     <section id="auth-panel" class="auth-panel" aria-labelledby="auth-title">
       <h1 id="auth-title" data-i18n="Admin sign in">Admin sign in</h1>
       <p data-i18n="Sign in with your Supabase account to check the connection.">Sign in with your Supabase account to check the connection.</p>
-      <form id="auth-form">
+      <form id="auth-form" method="dialog" data-supabase-ready="false">
         <label><span data-i18n="Email">Email</span>
           <input name="email" type="email" autocomplete="username" required>
         </label>
@@ -75,6 +75,30 @@
         <button id="auth-signout" class="secondary" type="button" data-i18n="Sign out">Sign out</button>
       </div>
     </section>
+    <script>
+      (() => {
+        const form = document.getElementById("auth-form");
+        const message = document.getElementById("auth-message");
+
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          if (form.dataset.supabaseReady === "true") return;
+
+          message.textContent = document.documentElement.lang === "vi"
+            ? "Chưa thể đăng nhập vì ứng dụng chưa khởi tạo xong. Hãy tải lại trang rồi thử lại."
+            : "Sign-in is unavailable because the app has not finished initializing. Reload the page and try again.";
+          message.className = "auth-message error";
+        });
+
+        const url = new URL(window.location.href);
+        const hadAuthParams = url.searchParams.has("email") || url.searchParams.has("password");
+        if (hadAuthParams) {
+          url.searchParams.delete("email");
+          url.searchParams.delete("password");
+          window.history.replaceState(window.history.state, "", url);
+        }
+      })();
+    </script>
     <aside id="connection-status" class="connection-status" role="status" aria-live="polite" hidden></aside>
     <div id="app" hidden></div>
   </main>

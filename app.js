@@ -17,6 +17,7 @@ const vietnameseText = {
   "Enter your Supabase Project URL and publishable key in supabase-config.js.": "Nhập Project URL và publishable key của Supabase vào tệp supabase-config.js.",
   "Supabase client library did not load. Check your internet connection and reload.": "Không tải được thư viện Supabase. Hãy kiểm tra kết nối internet rồi tải lại trang.",
   "Supabase configuration is invalid. Check supabase-config.js.": "Cấu hình Supabase không hợp lệ. Hãy kiểm tra tệp supabase-config.js.",
+  "Sign-in is unavailable because the app has not finished initializing. Reload the page and try again.": "Chưa thể đăng nhập vì ứng dụng chưa khởi tạo xong. Hãy tải lại trang rồi thử lại.",
   "Could not initialize Supabase:": "Không khởi tạo được Supabase:",
   "Could not restore the Supabase session:": "Không khôi phục được phiên Supabase:",
   "Checking the Supabase connection...": "Đang kiểm tra kết nối Supabase...",
@@ -692,6 +693,7 @@ function initializeSupabaseAuth() {
   const authForm = document.getElementById("auth-form");
   const authSubmit = document.getElementById("auth-submit");
   const authSessionActions = document.getElementById("auth-session-actions");
+  authForm.dataset.supabaseReady = "false";
   const connection = config && typeof config.url === "string" && typeof config.publishableKey === "string"
     ? { url: config.url.trim(), key: config.publishableKey.trim() }
     : null;
@@ -771,6 +773,7 @@ function initializeSupabaseAuth() {
       authSubmit.removeAttribute("aria-busy");
     }
   });
+  authForm.dataset.supabaseReady = "true";
 
   document.getElementById("auth-retry").addEventListener("click", async () => {
     const { data: sessionData, error } = await supabaseClient.auth.getSession();
