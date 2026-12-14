@@ -3,7 +3,9 @@ const test = require("node:test");
 const {
   formatStoredTime,
   filterClasses,
+  getClassesScheduledOnDate,
   getWeekDays,
+  isScheduledOnDate,
   normalizeSearchText,
   normalizeScheduleList,
   shiftWeek,
@@ -100,6 +102,49 @@ test("filters classes by class_schedules weekday and combines with search", () =
   assert.deepEqual(filterClasses(classes, schedules, "", "4"), [classes[0]]);
   assert.deepEqual(filterClasses(classes, schedules, "mai", "4"), [classes[0]]);
   assert.deepEqual(filterClasses(classes, schedules, "mai", "3"), []);
+});
+
+test("checks exact dates against every scheduled weekday", () => {
+  const schedules = [
+    { class_id: "class-a", weekday: 1 },
+    { class_id: "class-a", weekday: 4 },
+    { class_id: "class-b", weekday: 2 }
+  ];
+
+  assert.equal(isScheduledOnDate(schedules, "class-a", "2026-12-07"), true);
+  assert.equal(isScheduledOnDate(schedules, "class-a", "2026-12-10"), true);
+  assert.equal(isScheduledOnDate(schedules, "class-a", "2026-12-08"), false);
+  assert.equal(isScheduledOnDate(schedules, "class-b", "2026-12-08"), true);
+  assert.equal(isScheduledOnDate(schedules, "class-a", "2026-02-30"), false);
+  assert.equal(isScheduledOnDate(schedules, "class-a", ""), false);
+});
+
+test("lists the selected day's classes by session time then class name", () => {
+  const classes = [
+    { id: "class-late", name: "Evening" },
+    { id: "class-z", name: "Zeta" },
+    { id: "class-a", name: "Alpha" },
+    { id: "class-c", name: "Charlie" },
+    { id: "class-other-day", name: "Monday only" }
+  ];
+  const schedules = [
+    { class_id: "class-late", weekday: 4, start_time: "19:00:00" },
+    { class_id: "class-z", weekday: 4, start_time: "18:00:00" },
+    { class_id: "class-a", weekday: 4, start_time: "18:00:00" },
+    { class_id: "class-a", weekday: 5, start_time: "19:00:00" },
+    { class_id: "class-c", weekday: 5, start_time: "18:00:00" },
+    { class_id: "class-other-day", weekday: 1, start_time: "17:00:00" }
+  ];
+
+  assert.deepEqual(
+    getClassesScheduledOnDate(classes, schedules, "2026-12-10").map(item => item.id),
+    ["class-a", "class-z", "class-late"]
+  );
+  assert.deepEqual(
+    getClassesScheduledOnDate(classes, schedules, "2026-12-11").map(item => item.id),
+    ["class-c", "class-a"]
+  );
+  assert.deepEqual(getClassesScheduledOnDate(classes, schedules, "2026-12-12"), []);
 });
 
 test("supports each weekday from Monday through Sunday", () => {

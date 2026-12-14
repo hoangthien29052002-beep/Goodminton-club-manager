@@ -52,7 +52,7 @@
     <a href="#overview" data-route="overview" data-i18n="Overview">Overview</a>
     <a href="#students" data-route="students" data-i18n="Students">Students</a>
     <a href="#classes" data-route="classes" data-i18n="Classes">Classes</a>
-    <a href="#attendance" data-route="attendance" data-i18n="Attendance">Attendance</a>
+    <a href="#attendance" data-route="attendance" data-i18n="Absence">Absence</a>
     <a href="#fees" data-route="fees" data-i18n="Fees">Fees</a>
   </nav>
 
@@ -168,6 +168,12 @@
         <label><span data-i18n="Coach">Coach</span>
           <input name="coach" required placeholder="e.g. Coach Mai" data-i18n-placeholder="e.g. Coach Mai">
         </label>
+        <label><span data-i18n="Fee type">Fee type</span>
+          <select name="fee_type" required>
+            <option value="monthly_fixed" data-i18n="monthly_fixed">Fixed monthly</option>
+            <option value="per_session" data-i18n="per_session">Per session</option>
+          </select>
+        </label>
         <fieldset class="class-schedule-fieldset">
           <legend data-i18n="Class sessions">Class sessions</legend>
           <div id="class-schedule-list" class="class-schedule-editor"></div>
@@ -204,6 +210,8 @@
   <script src="supabase-config.js"></script>
   <script src="backup.js"></script>
   <script src="class-schedule-utils.js"></script>
+  <script src="attendance-utils.js"></script>
+  <script src="fees-utils.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

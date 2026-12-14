@@ -1,6 +1,8 @@
 const LANGUAGE_KEY = "shuttle-club-language";
 const STUDENT_COLUMNS = "id,name,phone,classId,learningStatus";
 const classScheduleUtils = window.GoodmintonClassSchedules;
+const attendanceUtils = window.GoodmintonAttendance;
+const feeUtils = window.GoodmintonFees;
 
 const vietnameseText = {
   "Shuttle Club": "Goodminton",
@@ -25,16 +27,128 @@ const vietnameseText = {
   "Could not load students and classes:": "Không thể tải dữ liệu học viên và lớp học:",
   "Could not load students, classes, and class schedules:": "Không thể tải dữ liệu học viên, lớp học và lịch học:",
   "Could not refresh data:": "Không thể tải lại dữ liệu:",
-  "Manage attendance": "Quản lý điểm danh",
+  "Manage absences": "Quản lý nghỉ học",
   "Loading fees from Supabase...": "Đang tải học phí từ Supabase...",
   "Could not load fees:": "Không thể tải học phí:",
   "Could not save fee:": "Không thể lưu học phí:",
+  "Could not save fees:": "Không thể lưu học phí:",
+  "Fee was not updated; it may already be Paid.": "Không cập nhật được khoản này; có thể đã được thanh toán.",
+  "Supabase returned an invalid fee response.": "Supabase trả về kết quả học phí không hợp lệ.",
   "Fee saved successfully in Supabase.": "Đã lưu khoản học phí vào Supabase.",
   "Fee updated successfully in Supabase.": "Đã cập nhật khoản học phí vào Supabase.",
   "Fee details": "Thông tin học phí",
+  "Manual fee entry": "Nhập học phí thủ công",
+  "Calculate this month's fees": "Tính học phí tháng này",
+  "A new fee period is ready. Calculation starts only when you choose the button.": "Đã đến kỳ học phí mới. Chỉ bắt đầu tính khi bạn nhấn nút.",
+  "A new fee period is available. Calculate it when you are ready.": "Đã đến kỳ học phí mới. Hãy tính khi bạn sẵn sàng.",
+  "Calculate fees": "Tính học phí",
+  "Fee calculation": "Tính học phí",
+  "Calculation period": "Tháng tính học phí",
+  "Calculation scope": "Phạm vi tính",
+  "Whole class": "Cả lớp",
+  "One student": "Một học viên",
+  "Suggested rates from {period}.": "Mức thu tham khảo từ {period}.",
+  "No prior Automatic fee exists for this class before the selected period. Enter a rate manually.": "Không có học phí Automatic trước kỳ đã chọn. Vui lòng nhập mức thu.",
+  "Automatic rates from {period} differ between students. Enter a suitable rate manually.": "Mức thu Automatic từ {period} khác nhau giữa các học viên. Vui lòng nhập mức phù hợp.",
+  "Automatic rates from {period} are incomplete. Enter rates manually.": "Mức thu Automatic từ {period} chưa đầy đủ. Vui lòng nhập mức thu.",
+  "Choose a student": "Chọn học viên",
+  "Preview fees": "Tính thử",
+  "Confirm save": "Xác nhận lưu",
+  "Fee preview": "Xem trước học phí",
+  "Fee calculation results": "Kết quả tính học phí",
+  "Fee status": "Trạng thái học phí",
+  "This fee is already paid and will not be changed.": "Khoản này đã thanh toán và sẽ không bị thay đổi.",
+  "Not applied in Manual": "Không trừ ở Manual",
+  "Not calculated in Manual": "Không tính ở Manual",
+  "Enter final amount": "Nhập số tiền cuối cùng",
+  "Amount due (VND)": "Số tiền cần thu (VNĐ)",
+  "This amount is used for each student. You can adjust individual amounts in the preview.": "Mức này áp dụng cho từng học viên; bạn có thể chỉnh riêng từng người trong bản xem trước.",
+  "Manual fee amount is required.": "Vui lòng nhập số tiền học phí thủ công.",
+  "Manual fee amount must be a non-negative whole number of VND.": "Số tiền học phí thủ công phải là số nguyên VND không âm.",
+  "Enter a manual amount for every Manual row before saving.": "Nhập số tiền cho tất cả dòng Manual trước khi lưu.",
+  "Confirm replacing existing unpaid fees?": "Xác nhận thay thế các khoản chưa thanh toán hiện có?",
+  "Unsettled carried credits require confirmation before they can be reset. Continue?": "Cần xác nhận số dư hoàn chưa chuyển tiếp trước khi đặt lại. Tiếp tục?",
+  "Saving fee records...": "Đang lưu học phí...",
+  "Saved {saved}; failed {failed}; unchanged Paid {paid}.": "Đã lưu {saved}; lỗi {failed}; giữ nguyên Paid {paid}.",
+  "Some fee records failed to save. Review each result before retrying.": "Một số khoản không lưu được. Hãy xem kết quả từng học viên trước khi thử lại.",
+  "All eligible fee records were saved. Paid records were left unchanged.": "Đã lưu các khoản đủ điều kiện. Các khoản Paid được giữ nguyên.",
+  "Fee data saved, but the latest list could not be refreshed:": "Đã lưu học phí nhưng không thể tải lại danh sách:",
+  "Fee data changed since preview. Calculate again before saving.": "Dữ liệu học phí đã thay đổi kể từ lúc tính thử. Vui lòng tính thử lại trước khi lưu.",
+  "Could not verify fee data before saving:": "Không thể kiểm tra dữ liệu học phí trước khi lưu:",
+  "Save results": "Kết quả lưu",
+  "Already saved; will not be retried.": "Đã lưu; sẽ không tự động lưu lại.",
+  "All time": "Tất cả thời gian",
+  "Total to collect": "Tổng phải thu",
+  "Collected": "Đã thu",
+  "Uncollected": "Chưa thu",
+  "Fee totals": "Thống kê học phí",
+  "Confirm received": "Xác nhận đã đóng",
+  "Confirm this fee has been paid?": "Xác nhận khoản học phí này đã được đóng?",
+  "Payment marked as Paid.": "Đã xác nhận đóng học phí.",
+  "Could not confirm payment:": "Không thể xác nhận thanh toán:",
+  "Fee record no longer exists.": "Khoản học phí không còn tồn tại.",
+  "Fee status could not be updated; it may already be Paid.": "Không cập nhật được trạng thái; khoản này có thể đã Paid.",
+  "Saving": "Đang lưu",
+  "Saved": "Đã lưu",
+  "Failed": "Thất bại",
+  "Skipped - Paid": "Bỏ qua - Paid",
+  "No fee preview is ready to save.": "Chưa có kết quả tính thử để lưu.",
+  "Automatic": "Tự động",
+  "Manual": "Thủ công",
+  "Monthly fixed": "Cố định theo tháng",
+  "Per session": "Theo buổi",
+  "Mode": "Chế độ",
+  "Refund this month": "Hoàn tháng này",
+  "Amount due": "Tổng cần thu",
+  "Filter fee records": "Lọc khoản học phí",
+  "Unpaid": "Chưa đóng",
+  "Choose a class": "Chọn lớp",
+  "Please choose a class.": "Vui lòng chọn lớp.",
+  "No class recorded": "Chưa có lớp",
+  "View details": "Xem chi tiết",
+  "Fee details for {student}": "Chi tiết học phí của {student}",
+  "Calculation mode": "Hình thức tính",
+  "Manual entry": "Nhập thủ công",
+  "Automatic calculation": "Tính tự động",
+  "Automatic fee calculation": "Tính học phí tự động",
+  "Fee type": "Loại học phí",
+  "manual": "Nhập thủ công",
+  "automatic": "Tự động",
+  "monthly_fixed": "Cố định theo tháng",
+  "per_session": "Theo buổi",
+  "package": "Theo gói",
+  "Select fee type": "Chọn hình thức học phí",
+  "Monthly fee": "Học phí tháng",
+  "This estimate uses the class's current weekly schedule; schedule changes during the selected month are not historically tracked.": "Ước tính dùng lịch lặp hiện tại của lớp; hệ thống chưa lưu lịch sử thay đổi lịch trong tháng được chọn.",
+  "Calculate preview": "Tính thử",
+  "Final amount": "Số tiền cuối cùng",
+  "Calculation preview": "Kết quả tính thử",
+  "Absence days": "Số ngày nghỉ hợp lệ",
+  "Credit brought forward": "Số dư chuyển từ kỳ trước",
+  "Prior carried credits are not applied in this preview:": "Khoản hoàn chuyển kỳ trước chưa được áp dụng trong bản xem trước:",
+  "Refund generated": "Tiền hoàn phát sinh trong kỳ",
+  "Calculated amount due": "Số tiền cần thu theo tính toán",
+  "Could not calculate automatic fee:": "Không thể tính học phí tự động:",
+  "Could not verify prior credit balance:": "Không thể xác minh số dư kỳ trước:",
+  "The selected student is not enrolled in this class.": "Học viên được chọn không thuộc lớp này.",
+  "A fee already exists for this student and period. Edit that record and confirm automatic conversion first.": "Học viên đã có khoản phí trong kỳ này. Hãy mở khoản đó và xác nhận chuyển sang tính tự động trước.",
+  "This existing December 2026 fee must be confirmed before conversion to automatic mode. The preview will not change saved data.": "Cần xác nhận trước khi chuyển khoản học phí 2026-12 hiện có sang chế độ tự động. Bản xem trước không thay đổi dữ liệu đã lưu.",
+  "The existing December 2026 fee will not be overwritten unless you confirm.": "Khoản học phí 2026-12 hiện có sẽ không bị ghi đè nếu chưa xác nhận.",
+  "This fee has already been paid. Automatic saving is not available.": "Khoản này đã được thanh toán; không thể lưu lại bằng chế độ tự động.",
+  "A later paid fee may be affected. Automatic recalculation cannot change paid or later periods.": "Có thể ảnh hưởng đến khoản đã đóng ở kỳ sau. Tính lại tự động không được thay đổi khoản đã đóng hoặc các kỳ sau.",
+  "Later unpaid fee periods need to be reviewed after changing this period.": "Cần rà soát các kỳ chưa đóng phía sau nếu thay đổi kỳ này.",
+  "Scheduled sessions": "Số buổi có lịch",
+  "Coach rate": "Tiền công/buổi",
+  "Court rate": "Tiền sân/buổi",
+  "Base fee": "Học phí gốc",
+  "Credit applied": "Khoản hoàn được áp dụng",
+  "Credit carried forward": "Khoản hoàn chuyển kỳ sau",
+  "Total due": "Tổng tiền cần thu",
+  "Calculation details": "Chi tiết tính toán",
+  "This fee has already been paid. Are you sure you want to change the amount?": "Khoản học phí này đã được thanh toán. Bạn có chắc muốn thay đổi số tiền không?",
+  "No fee records match these filters.": "Không có khoản học phí phù hợp với bộ lọc.",
   "Add fee": "Thêm học phí",
   "Save fee": "Lưu học phí",
-  "Choose a student": "Chọn học viên",
   "Please choose a student.": "Vui lòng chọn học viên.",
   "Fee records": "Danh sách học phí",
   "Fee to edit no longer exists.": "Khoản học phí cần sửa không còn tồn tại.",
@@ -56,13 +170,48 @@ const vietnameseText = {
   "Fee record {id} has an invalid amount ({amount}).": "Khoản học phí {id} có số tiền không hợp lệ ({amount}).",
   "Fee record {id} has an unsupported status ({status}).": "Khoản học phí {id} có trạng thái không được hỗ trợ ({status}).",
   "Duplicate fees exist for student {studentId}, period {period}.": "Có khoản học phí trùng cho học viên {studentId}, kỳ thu {period}.",
-  "Loading attendance from Supabase...": "Đang tải điểm danh từ Supabase...",
-  "Could not load attendance:": "Không thể tải điểm danh:",
-  "Could not save attendance:": "Không thể lưu điểm danh:",
-  "Could not remove attendance:": "Không thể bỏ điểm danh:",
-  "Attendance saved in Supabase.": "Đã lưu điểm danh vào Supabase.",
-  "Attendance mark removed from Supabase.": "Đã bỏ điểm danh trên Supabase.",
-  "Attendance query succeeded but returned no visible records. The table may be empty or RLS may be filtering rows.": "Đã truy vấn thành công nhưng không có bản ghi điểm danh nào được hiển thị. Bảng có thể đang trống hoặc RLS đang lọc dữ liệu.",
+  "Loading absences from Supabase...": "Đang tải dữ liệu nghỉ học từ Supabase...",
+  "Could not load absences:": "Không thể tải dữ liệu nghỉ học:",
+  "Absence summary": "Tổng hợp nghỉ học",
+  "Monthly absence summary": "Tổng hợp nghỉ học theo tháng",
+  "Back to absences": "Quay lại Nghỉ học",
+  "Loading absence summary...": "Đang tải tổng hợp nghỉ học...",
+  "Could not load absence summary:": "Không thể tải tổng hợp nghỉ học:",
+  "Month": "Tháng",
+  "Year": "Năm",
+  "Students with absences": "Học viên có nghỉ",
+  "Total absence days": "Tổng lượt nghỉ",
+  "Day absent": "ngày nghỉ",
+  "Days absent": "ngày nghỉ",
+  "Absence dates": "Ngày nghỉ",
+  "No absences recorded for this month.": "Không có học viên nghỉ trong tháng này.",
+  "Enter a valid year between 1 and 9999.": "Vui lòng nhập năm hợp lệ từ 1 đến 9999.",
+  "A valid month and year are required.": "Vui lòng chọn tháng và năm hợp lệ.",
+  "Supabase returned an unexpected absence report response.": "Supabase trả về dữ liệu tổng hợp nghỉ học không đúng định dạng.",
+  "Supabase did not return an exact absence count.": "Supabase không trả về tổng số bản ghi nghỉ học chính xác.",
+  "The absence count changed while the report was being read.": "Số bản ghi nghỉ học đã thay đổi trong khi tải báo cáo.",
+  "Supabase returned more absences than its exact count.": "Supabase trả về nhiều bản ghi nghỉ học hơn tổng số đã xác nhận.",
+  "Supabase returned an incomplete absence report page.": "Supabase trả về một trang dữ liệu tổng hợp nghỉ học chưa đầy đủ.",
+  "The absence report does not match the exact row count.": "Dữ liệu tổng hợp nghỉ học không khớp tổng số bản ghi.",
+  "Absence records, students, and classes must be arrays.": "Dữ liệu nghỉ học, học viên và lớp học không đúng định dạng.",
+  "Supabase returned an invalid absence record.": "Supabase trả về một bản ghi nghỉ học không hợp lệ.",
+  "A valid absence date is required.": "Ngày nghỉ học không hợp lệ.",
+  "Could not save absence:": "Không thể ghi nhận nghỉ:",
+  "Could not cancel absence:": "Không thể hủy ghi nhận nghỉ:",
+  "Absence saved in Supabase.": "Đã ghi nhận nghỉ trên Supabase.",
+  "Absence record removed from Supabase.": "Đã hủy ghi nhận nghỉ trên Supabase.",
+  "An attendance record already exists for this student, class, and date.": "Đã có dữ liệu điểm danh cho học viên, lớp và ngày này. Hãy tải lại trang trước khi thử lại.",
+  "Only absence records can be created here.": "Chỉ có thể tạo bản ghi nghỉ học tại đây.",
+  "Supabase did not confirm the saved absence record.": "Supabase chưa xác nhận bản ghi nghỉ học đã lưu.",
+  "The absence record was not found or has changed.": "Không tìm thấy bản ghi nghỉ học hoặc bản ghi đã thay đổi.",
+  "Could not save absence because the class is not scheduled on this date.": "Không thể ghi nhận nghỉ vì lớp không có lịch học vào ngày này.",
+  "The class is not scheduled on this date. Saved absence history remains available.": "Lớp không có lịch học vào ngày này. Lịch sử nghỉ đã lưu vẫn được hiển thị.",
+  "No classes on selected date.": "Không có lớp học vào ngày đã chọn.",
+  "No absence recorded": "Chưa ghi nhận nghỉ",
+  "Record absence": "Ghi nhận nghỉ",
+  "Cancel record": "Hủy ghi nhận",
+  "Existing attendance record preserved": "Giữ nguyên dữ liệu điểm danh cũ",
+  "Only scheduled class days can be marked absent.": "Chỉ có thể ghi nhận nghỉ vào ngày có lịch học của lớp.",
   "Retry": "Thử lại",
   "Could not save student:": "Không thể lưu học viên:",
   "Could not save class:": "Không thể lưu lớp học:",
@@ -86,7 +235,7 @@ const vietnameseText = {
   "Overview": "Tổng quan",
   "Students": "Học viên",
   "Classes": "Lớp học",
-  "Attendance": "Điểm danh",
+  "Absence": "Nghỉ học",
   "Fees": "Học phí",
   "Settings": "Cài đặt",
   "Settings menu": "Menu cài đặt",
@@ -178,7 +327,7 @@ const vietnameseText = {
   "Student": "Học viên",
   "Period": "Kỳ thu phí",
   "Full classes": "Lớp đã đủ chỗ",
-  "Attendance & fees": "Điểm danh & học phí",
+  "Absence & fees": "Nghỉ học & học phí",
   "Next phase": "Giai đoạn sau",
   "Next implementation phase": "Giai đoạn triển khai tiếp theo",
   "Fee reminders": "Nhắc đóng học phí",
@@ -198,6 +347,7 @@ const vietnameseText = {
   "Enrolled / capacity": "Số học viên / Sức chứa",
   "No students": "Chưa có học viên",
   "Unknown student": "Học viên không xác định",
+  "Unknown class": "Lớp học không xác định",
   "Select a class": "Chọn lớp",
   "No fee reminders. Everyone is paid.": "Không có khoản phí cần nhắc. Tất cả học viên đã đóng phí.",
   "No classes yet.": "Chưa có lớp học.",
@@ -229,15 +379,13 @@ const vietnameseText = {
   "Weekly schedule and class capacity": "Lịch học hàng tuần và sức chứa lớp",
   "Add class": "Thêm lớp",
   "No students are enrolled in this class.": "Chưa có học viên đăng ký lớp này.",
-  "Mark who came to class": "Đánh dấu học viên có mặt",
+  "Record student absences": "Ghi nhận học viên nghỉ học",
   "Date": "Ngày",
-  "Attendance status for": "Trạng thái điểm danh của",
   "Fee status for": "Trạng thái học phí của",
   "Saved status": "Trạng thái đã lưu",
   "Change status": "Đổi trạng thái",
-  "Not marked": "Chưa điểm danh",
   "Present": "Có mặt",
-  "Absent": "Vắng mặt",
+  "Absent": "Đã nghỉ",
   "Review monthly payments": "Theo dõi học phí hàng tháng",
   "Payment month": "Tháng thu phí",
   "Amount": "Số tiền",
@@ -291,7 +439,9 @@ function applyTranslations() {
   document.getElementById("language-toggle").textContent = language === "en" ? "Tiếng Việt" : "English";
 }
 
-let data = { students: [], classes: [], classSchedules: [], attendance: [], fees: [] };
+let data = { students: [], classes: [], classSchedules: [], classFeePolicies: [], attendance: [], fees: [] };
+let attendanceSelectedDate = "";
+let attendanceSelectedClassId = "";
 const UNASSIGNED_CLASS_FILTER = "__unassigned__";
 let studentSearch = "";
 let studentClassFilter = "";
@@ -308,6 +458,11 @@ let feesLoaded = false;
 let feesLoading = false;
 let feesLoadError = "";
 let feesLoadVersion = 0;
+let feePeriodFilter = getCurrentFeePeriod();
+let feeClassFilter = "";
+let feeStatusFilter = "";
+let feeCalculatorOpen = false;
+let absenceSummaryLoadVersion = 0;
 let lastBackupAt = null;
 let toastTimeout = null;
 let toastExitTimeout = null;
@@ -394,12 +549,13 @@ function showConnectedApp(session) {
 }
 
 async function refreshCoreData() {
-  const [studentsResult, classesResult, schedulesResult] = await Promise.all([
+  const [studentsResult, classesResult, schedulesResult, classFeePolicies] = await Promise.all([
     supabaseClient.from("students").select(STUDENT_COLUMNS),
     supabaseClient.from("classes").select("*"),
     supabaseClient
       .from("class_schedules")
-      .select("id,class_id,weekday,start_time,duration_minutes")
+      .select("id,class_id,weekday,start_time,duration_minutes"),
+    feeUtils.fetchClassFeePolicies(supabaseClient)
   ]);
   if (studentsResult.error) throw new Error(`students: ${studentsResult.error.message}`);
   if (classesResult.error) throw new Error(`classes: ${classesResult.error.message}`);
@@ -418,6 +574,7 @@ async function refreshCoreData() {
   data.students = studentsResult.data;
   data.classes = classesResult.data;
   data.classSchedules = schedules;
+  data.classFeePolicies = classFeePolicies;
 }
 
 function formatFeeMessage(template, values) {
@@ -493,22 +650,23 @@ async function refreshFeeData(requestVersion = ++feesLoadVersion) {
   }
 
   try {
-    const [studentsResult, feesResult] = await Promise.all([
+    const [studentsResult, feeRecords, classFeePolicies] = await Promise.all([
       supabaseClient.from("students").select(STUDENT_COLUMNS),
-      supabaseClient.from("fees").select("*")
+      feeUtils.fetchFeeRecords(supabaseClient),
+      feeUtils.fetchClassFeePolicies(supabaseClient)
     ]);
     if (studentsResult.error) throw new Error(`students: ${studentsResult.error.message}`);
-    if (feesResult.error) throw new Error(`fees: ${feesResult.error.message}`);
     if (!Array.isArray(studentsResult.data)) throw new Error("students: Supabase returned an unexpected response.");
-    if (!Array.isArray(feesResult.data)) throw new Error("fees: Supabase returned an unexpected response.");
+    if (!Array.isArray(feeRecords)) throw new Error("fees: Supabase returned an unexpected response.");
 
-    validateFeeSnapshot(studentsResult.data, feesResult.data);
+    validateFeeSnapshot(studentsResult.data, feeRecords);
     if (requestVersion === feesLoadVersion) {
       data.students = studentsResult.data;
-      data.fees = feesResult.data;
+      data.fees = feeRecords;
+      data.classFeePolicies = classFeePolicies;
       feesLoaded = true;
     }
-    return feesResult.data;
+    return feeRecords;
   } catch (error) {
     if (requestVersion === feesLoadVersion) feesLoadError = error.message || String(error);
     throw error;
@@ -662,7 +820,7 @@ async function runCoreMutation(
     }
     return true;
   } catch (error) {
-    const message = `${t(errorLabel)} ${error.message || String(error)}`;
+    const message = `${t(errorLabel)} ${t(error.message || String(error))}`;
     if (isCriticalDataError(error)) showPersistentMessage(message, "error", "operation");
     else showToast(message, "error");
     return false;
@@ -830,8 +988,11 @@ function endTime(time, duration) {
 
 function todayISO() {
   const now = new Date();
-  const offset = now.getTimezoneOffset();
-  return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 10);
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
 }
 
 function navigate() {
@@ -846,7 +1007,10 @@ function navigate() {
     feesLoading = false;
   }
   document.querySelectorAll(".app-nav a").forEach(link => {
-    link.classList.toggle("active", link.dataset.route === route);
+    link.classList.toggle(
+      "active",
+      link.dataset.route === route || (route === "absence-summary" && link.dataset.route === "attendance")
+    );
   });
   const settingsButton = document.getElementById("settings-toggle");
   settingsButton.setAttribute("aria-expanded", String(!document.getElementById("settings-menu").hidden));
@@ -855,6 +1019,16 @@ function navigate() {
     students: renderStudents,
     classes: renderClasses,
     attendance: renderAttendance,
+    "absence-summary": () => {
+      const month = document.getElementById("absence-summary-month");
+      const year = document.getElementById("absence-summary-year");
+      const classFilter = document.getElementById("absence-summary-class");
+      renderAbsenceSummary(month && year && classFilter ? {
+        month: month.value,
+        year: year.value,
+        classId: classFilter.value
+      } : {});
+    },
     fees: renderFees,
     backup: renderBackup,
     calendar: renderCalendar
@@ -983,6 +1157,77 @@ function formatFeePeriod(period) {
   }).format(new Date(`${period}-01T00:00:00.000Z`));
 }
 
+function getCurrentFeePeriod() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function renderFeeDetailItem(label, value, isAmount = false) {
+  if (value === undefined || value === null || value === "") return "";
+  const displayValue = isAmount ? formatFeeAmount(value) : String(value);
+  return `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(displayValue)}</dd></div>`;
+}
+
+function renderFeeDetailContent(fee) {
+  const student = data.students.find(item => item.id === fee.studentId);
+  const classItem = data.classes.find(item => String(item.id) === String(fee.class_id));
+  const items = [
+    renderFeeDetailItem(t("Student"), student?.name || fee.studentId),
+    fee.class_id
+      ? renderFeeDetailItem(t("Class"), classItem?.name || fee.class_id)
+      : "",
+    renderFeeDetailItem(t("Period"), formatFeePeriod(fee.period)),
+    renderFeeDetailItem(t("Calculation mode"), fee.calculation_mode),
+    renderFeeDetailItem(t("Fee type"), fee.fee_type),
+    renderFeeDetailItem(t("Scheduled sessions"), fee.session_count),
+    renderFeeDetailItem(t("Coach rate"), fee.coach_rate, true),
+    renderFeeDetailItem(t("Court rate"), fee.court_rate, true),
+    renderFeeDetailItem(t("Base fee"), fee.base_amount, true),
+    renderFeeDetailItem(t("Credit applied"), fee.credit_applied, true),
+    renderFeeDetailItem(t("Credit carried forward"), fee.credit_carried_forward, true),
+    renderFeeDetailItem(t("Total due"), fee.amount, true),
+    renderFeeDetailItem(t("Status"), t(fee.status))
+  ].filter(Boolean).join("");
+  const details = fee.calculation_details;
+  const detailsText = details === undefined || details === null || details === ""
+    ? ""
+    : typeof details === "string" ? details : JSON.stringify(details, null, 2);
+
+  return `
+    <h2>${escapeHtml(formatFeeMessage("Fee details for {student}", {
+      student: student?.name || fee.studentId
+    }))}</h2>
+    <dl class="fee-detail-list">${items}</dl>
+    ${detailsText ? `<section><h3>${t("Calculation details")}</h3><pre>${escapeHtml(detailsText)}</pre></section>` : ""}`;
+}
+
+function applyFeeListFilters() {
+  const period = document.getElementById("fee-period-filter")?.value || "";
+  const classId = document.getElementById("fee-class-filter")?.value || "";
+  const status = document.getElementById("fee-status-filter")?.value || "";
+  const matchingFees = feeUtils.filterFees(data.fees, { period, classId, status });
+  const matchingIds = new Set(matchingFees
+    .map(fee => String(fee.id)));
+  const rows = Array.from(app.querySelectorAll("[data-fee-row]"));
+  rows.forEach(row => {
+    row.hidden = !matchingIds.has(row.dataset.feeRow);
+  });
+  const totals = feeUtils.summarizeFeeTotals(data.fees, { period, classId, status });
+  const totalElement = document.getElementById("fee-stat-total");
+  const paidElement = document.getElementById("fee-stat-collected");
+  const unpaidElement = document.getElementById("fee-stat-uncollected");
+  if (totalElement) totalElement.textContent = formatFeeAmount(totals.total);
+  if (paidElement) paidElement.textContent = formatFeeAmount(totals.paid);
+  if (unpaidElement) unpaidElement.textContent = formatFeeAmount(totals.unpaid);
+  const emptyRow = document.getElementById("fee-empty-row");
+  if (emptyRow) {
+    emptyRow.hidden = matchingIds.size > 0;
+    emptyRow.querySelector("td").textContent = data.fees.length
+      ? t("No fee records match these filters.")
+      : t("No fee records yet.");
+  }
+}
+
 function renderOverview() {
   const requestVersion = ++feesLoadVersion;
   refreshFeeData(requestVersion).then(() => {
@@ -1017,7 +1262,7 @@ function renderOverviewContent() {
       <td><strong>${escapeHtml(t(item.name))}</strong></td>
       <td>${escapeHtml(t(item.day))} ${escapeHtml(item.time)}–${escapeHtml(endTime(item.time, item.duration))}</td>
       <td>${count} / ${item.capacity}</td>
-      <td><a href="#attendance">${t("Manage attendance")}</a></td>
+      <td><a href="#attendance">${t("Manage absences")}</a></td>
     </tr>`;
   }).join("");
 
@@ -1060,7 +1305,7 @@ function renderOverviewContent() {
     <section class="panel">
       <h2>${t("Class schedule")}</h2>
       <div class="table-wrap"><table>
-        <thead><tr><th>${t("Class")}</th><th>${t("Schedule")}</th><th>${t("Enrolled / capacity")}</th><th>${t("Attendance")}</th></tr></thead>
+        <thead><tr><th>${t("Class")}</th><th>${t("Schedule")}</th><th>${t("Enrolled / capacity")}</th><th>${t("Absence")}</th></tr></thead>
         <tbody>${classRows || `<tr><td colspan="4" class="empty-state">${t("No classes yet.")}</td></tr>`}</tbody>
       </table></div>
     </section>
@@ -1323,32 +1568,28 @@ function openClassDetailsDialog(classId) {
   if (!dialog.open) dialog.showModal();
 }
 
-function renderAttendance(selectedClassId = "", selectedDate = todayISO()) {
+function renderAttendance(
+  selectedClassId = attendanceSelectedClassId,
+  selectedDate = attendanceSelectedDate || todayISO()
+) {
+  selectedDate = selectedDate || todayISO();
+  attendanceSelectedDate = selectedDate;
+  attendanceSelectedClassId = selectedClassId || "";
+
   app.innerHTML = `
-    <section class="page-heading">
-      <div><h1>${t("Attendance")}</h1><p>${t("Mark who came to class")}</p></div>
-    </section>
-    <section class="panel"><p class="empty-state">${t("Loading attendance from Supabase...")}</p></section>`;
+    ${renderAttendanceHeading()}
+    <section class="panel"><p class="empty-state">${t("Loading absences from Supabase...")}</p></section>`;
 
   refreshAttendanceData().then(() => {
     if (location.hash.replace("#", "") !== "attendance") return;
     clearPersistentMessage("attendance");
-    if (!data.attendance.length) {
-      showPersistentMessage(
-        t("Attendance query succeeded but returned no visible records. The table may be empty or RLS may be filtering rows."),
-        "warning",
-        "attendance"
-      );
-    }
     renderAttendanceView(selectedClassId, selectedDate);
   }).catch(error => {
     if (location.hash.replace("#", "") !== "attendance") return;
-    const message = `${t("Could not load attendance:")} ${error.message || String(error)}`;
+    const message = `${t("Could not load absences:")} ${error.message || String(error)}`;
     showPersistentMessage(message, "error", "attendance");
     app.innerHTML = `
-      <section class="page-heading">
-        <div><h1>${t("Attendance")}</h1><p>${t("Mark who came to class")}</p></div>
-      </section>
+      ${renderAttendanceHeading()}
       <section class="panel">
         <p class="empty-state">${escapeHtml(message)}</p>
         <div class="actions" style="justify-content:center;padding-bottom:1rem">
@@ -1358,61 +1599,918 @@ function renderAttendance(selectedClassId = "", selectedDate = todayISO()) {
   });
 }
 
-function renderAttendanceView(selectedClassId = "", selectedDate = todayISO()) {
-  if (!data.classes.some(item => item.id === selectedClassId)) {
-    selectedClassId = data.classes[0]?.id || "";
-  }
-  const selectedClass = getClass(selectedClassId);
-  const students = selectedClass
-    ? data.students.filter(student => student.classId === selectedClassId)
-    : [];
-  const rows = students.map(student => {
-    const record = data.attendance.find(item =>
-      item.classId === selectedClassId &&
-      item.date === selectedDate &&
-      item.studentId === student.id
+function renderAttendanceHeading() {
+  return `
+    <section class="page-heading">
+      <div><h1>${t("Absence")}</h1><p>${t("Record student absences")}</p></div>
+      <button type="button" class="secondary" data-open-absence-summary>📊 ${t("Absence summary")}</button>
+    </section>`;
+}
+
+function renderAttendanceView(
+  selectedClassId = attendanceSelectedClassId,
+  selectedDate = attendanceSelectedDate || todayISO()
+) {
+  selectedDate = selectedDate || todayISO();
+  const scheduledClasses = classScheduleUtils.getClassesScheduledOnDate(
+    data.classes,
+    data.classSchedules,
+    selectedDate
+  );
+  if (!scheduledClasses.some(item => item.id === selectedClassId)) selectedClassId = "";
+  attendanceSelectedDate = selectedDate;
+  attendanceSelectedClassId = selectedClassId;
+  const visibleClasses = selectedClassId
+    ? scheduledClasses.filter(item => item.id === selectedClassId)
+    : scheduledClasses;
+  const classSections = visibleClasses.map(classItem => {
+    const schedule = data.classSchedules.find(item =>
+      item.class_id === classItem.id &&
+      classScheduleUtils.isScheduledOnDate([item], classItem.id, selectedDate)
     );
-    const status = record?.status || "Not marked";
-    return `<tr>
-      <td><strong>${escapeHtml(student.name)}</strong></td>
-      <td><span class="status ${status === "Present" ? "present" : status === "Absent" ? "absent" : "not-marked"}">${escapeHtml(t(status))}</span></td>
-      <td>
-        <select aria-label="${t("Attendance status for")} ${escapeHtml(student.name)}" data-attendance-student="${escapeHtml(student.id)}">
-          <option value="Not marked" ${status === "Not marked" ? "selected" : ""}>${t("Not marked")}</option>
-          <option value="Present" ${status === "Present" ? "selected" : ""}>${t("Present")}</option>
-          <option value="Absent" ${status === "Absent" ? "selected" : ""}>${t("Absent")}</option>
-        </select>
-      </td>
-    </tr>`;
+    const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
+    const timeRange = `${startTime}–${endTime(startTime, schedule.duration_minutes)}`;
+    const students = data.students.filter(student => student.classId === classItem.id);
+    const rows = students.map(student =>
+      renderAttendanceStudentRow(student, classItem.id, selectedDate)
+    ).join("");
+
+    return `<section class="panel absence-class-panel">
+      <h2 class="absence-class-heading">
+        <span>${escapeHtml(t(classItem.name))}</span>
+        <small>${escapeHtml(timeRange)}</small>
+      </h2>
+      ${rows
+        ? `<ul class="absence-list">${rows}</ul>`
+        : `<p class="empty-state">${t("No students are enrolled in this class.")}</p>`}
+    </section>`;
   }).join("");
 
   app.innerHTML = `
-    <section class="page-heading">
-      <div><h1>${t("Attendance")}</h1><p>${t("Mark who came to class")}</p></div>
-    </section>
+    ${renderAttendanceHeading()}
     <div class="toolbar">
-      <label>${t("Class")}
-        <select id="attendance-class" ${data.classes.length ? "" : "disabled"}>
-          ${data.classes.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === selectedClassId ? "selected" : ""}>${escapeHtml(t(item.name))}</option>`).join("")}
-        </select>
-      </label>
       <label>${t("Date")}
         <input id="attendance-date" type="date" value="${escapeHtml(selectedDate)}">
       </label>
+      <label>${t("Class")}
+        <select id="attendance-class" ${scheduledClasses.length ? "" : "disabled"}>
+          <option value="" ${selectedClassId ? "" : "selected"}>${t("All classes")}</option>
+          ${scheduledClasses.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === selectedClassId ? "selected" : ""}>${escapeHtml(t(item.name))}</option>`).join("")}
+        </select>
+      </label>
     </div>
-    <section class="panel">
-      <div class="table-wrap"><table>
-        <thead><tr><th>${t("Student")}</th><th>${t("Saved status")}</th><th>${t("Change status")}</th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="3" class="empty-state">${t("No students are enrolled in this class.")}</td></tr>`}</tbody>
-      </table></div>
-    </section>`;
+    ${scheduledClasses.length
+      ? `<div class="absence-class-list">${classSections}</div>`
+      : `<p class="absence-schedule-note" role="status">${t("No classes on selected date.")}</p>`}`;
 
   document.getElementById("attendance-class")?.addEventListener("change", event =>
     renderAttendanceView(event.target.value, document.getElementById("attendance-date").value)
   );
   document.getElementById("attendance-date").addEventListener("change", event =>
-    renderAttendanceView(document.getElementById("attendance-class").value, event.target.value)
+    renderAttendanceView("", event.target.value)
   );
+}
+
+function renderAttendanceStudentRow(student, classId, selectedDate) {
+  const record = attendanceUtils.findAttendanceRecord(
+    data.attendance,
+    classId,
+    selectedDate,
+    student.id
+  );
+  const isAbsent = record?.status === "Absent";
+  const status = record?.status || "No absence recorded";
+  const statusClass = isAbsent ? "absent" : record?.status === "Present" ? "present" : "not-marked";
+  const action = isAbsent
+    ? `<button type="button" class="secondary absence-action" data-absence-action="${escapeHtml(student.id)}" data-class-id="${escapeHtml(classId)}" data-date="${escapeHtml(selectedDate)}" aria-label="${t("Cancel record")} ${escapeHtml(student.name)}">${t("Cancel record")}</button>`
+    : record
+      ? `<button type="button" class="secondary absence-action" disabled>${t("Existing attendance record preserved")}</button>`
+      : `<button type="button" class="absence-action" data-absence-action="${escapeHtml(student.id)}" data-class-id="${escapeHtml(classId)}" data-date="${escapeHtml(selectedDate)}" aria-label="${t("Record absence")} ${escapeHtml(student.name)}">${t("Record absence")}</button>`;
+  return `<li class="absence-row" data-class-id="${escapeHtml(classId)}" data-student-id="${escapeHtml(student.id)}">
+    <div class="absence-student">
+      <strong>${escapeHtml(student.name)}</strong>
+      <span class="status ${statusClass}">${escapeHtml(t(status))}</span>
+    </div>
+    ${action}
+  </li>`;
+}
+
+function redrawAttendanceStudentRow(classId, studentId, selectedDate) {
+  if (location.hash.replace("#", "") !== "attendance" ||
+      document.getElementById("attendance-date")?.value !== selectedDate) return;
+  const row = Array.from(app.querySelectorAll(".absence-row")).find(item =>
+    item.dataset.classId === classId && item.dataset.studentId === studentId
+  );
+  const student = data.students.find(item => item.id === studentId);
+  if (row && student) row.outerHTML = renderAttendanceStudentRow(student, classId, selectedDate);
+}
+
+function renderAbsenceSummary(filters = {}) {
+  const now = new Date();
+  const monthValue = filters.month === undefined
+    ? String(now.getMonth() + 1)
+    : String(filters.month);
+  const yearValue = filters.year === undefined
+    ? String(now.getFullYear())
+    : String(filters.year);
+  const month = Number(monthValue);
+  const year = Number(yearValue);
+  const classId = filters.classId || "";
+  const requestVersion = ++absenceSummaryLoadVersion;
+  clearPersistentMessage("absence-summary");
+  const monthOptions = Array.from({ length: 12 }, (_, index) => {
+    const optionMonth = index + 1;
+    const label = new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", {
+      month: "long",
+      timeZone: "UTC"
+    }).format(new Date(Date.UTC(2020, index, 15, 12)));
+    const value = String(optionMonth).padStart(2, "0");
+    return `<option value="${value}" ${optionMonth === month ? "selected" : ""}>${escapeHtml(label)}</option>`;
+  }).join("");
+
+  app.innerHTML = `
+    <section class="page-heading absence-summary-heading">
+      <div><h1>${t("Monthly absence summary")}</h1></div>
+      <button type="button" class="secondary" data-back-attendance>${t("Back to absences")}</button>
+    </section>
+    <div class="toolbar absence-summary-filters">
+      <label for="absence-summary-month">${t("Month")}
+        <select id="absence-summary-month">${monthOptions}</select>
+      </label>
+      <label for="absence-summary-year">${t("Year")}
+        <input id="absence-summary-year" type="number" min="1" max="9999" step="1" value="${escapeHtml(yearValue)}">
+      </label>
+      <label for="absence-summary-class">${t("Class")}
+        <select id="absence-summary-class">
+          <option value="" ${classId === "" ? "selected" : ""}>${t("All classes")}</option>
+          ${data.classes.map(item =>
+            `<option value="${escapeHtml(item.id)}" ${item.id === classId ? "selected" : ""}>${escapeHtml(t(item.name))}</option>`
+          ).join("")}
+        </select>
+      </label>
+    </div>
+    <div id="absence-summary-results" aria-live="polite">
+      <section class="panel"><p class="empty-state">${t("Loading absence summary...")}</p></section>
+    </div>`;
+
+  const readFilters = () => ({
+    month: document.getElementById("absence-summary-month").value,
+    year: document.getElementById("absence-summary-year").value,
+    classId: document.getElementById("absence-summary-class").value
+  });
+  const onFilterChange = () => renderAbsenceSummary(readFilters());
+  document.getElementById("absence-summary-month").addEventListener("change", onFilterChange);
+  document.getElementById("absence-summary-year").addEventListener("change", onFilterChange);
+  document.getElementById("absence-summary-class").addEventListener("change", onFilterChange);
+
+  const results = document.getElementById("absence-summary-results");
+  if (!Number.isInteger(year) || year < 1 || year > 9999) {
+    results.innerHTML = `<p class="absence-summary-error" role="alert">${t("Enter a valid year between 1 and 9999.")}</p>`;
+    return;
+  }
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    results.innerHTML = `<p class="absence-summary-error" role="alert">${t("A valid month and year are required.")}</p>`;
+    return;
+  }
+
+  attendanceUtils.fetchMonthlyAbsences(supabaseClient, { year, month, classId }).then(records => {
+    if (requestVersion !== absenceSummaryLoadVersion ||
+        location.hash.replace("#", "") !== "absence-summary") return;
+    const summary = attendanceUtils.summarizeAbsences(records, data.students, data.classes);
+    clearPersistentMessage("absence-summary");
+    results.innerHTML = renderAbsenceSummaryResults(summary, classId === "");
+  }).catch(error => {
+    if (requestVersion !== absenceSummaryLoadVersion ||
+        location.hash.replace("#", "") !== "absence-summary") return;
+    const message = `${t("Could not load absence summary:")} ${t(error.message || String(error))}`;
+    showPersistentMessage(message, "error", "absence-summary");
+    results.innerHTML = `
+      <section class="panel absence-summary-error">
+        <p role="alert">${escapeHtml(message)}</p>
+        <button type="button" class="secondary" data-retry-absence-summary
+          data-month="${escapeHtml(monthValue)}"
+          data-year="${escapeHtml(yearValue)}"
+          data-class-id="${escapeHtml(classId)}">${t("Retry")}</button>
+      </section>`;
+  });
+}
+
+function renderAbsenceSummaryResults(summary, showClassName) {
+  const rows = summary.groups.map(group => {
+    const studentName = group.studentName ? t(group.studentName) : t("Unknown student");
+    const className = group.className ? t(group.className) : t("Unknown class");
+    const classLabel = showClassName
+      ? `<span class="absence-summary-class">${t("Class")}: <strong>${escapeHtml(className)}</strong></span>`
+      : "";
+    const dayLabel = t(group.dates.length === 1 ? "Day absent" : "Days absent");
+    const dates = group.dates.map(date =>
+      `<li>${attendanceUtils.formatAbsenceDate(date)}</li>`
+    ).join("");
+
+    return `<li class="absence-summary-row">
+      <div class="absence-summary-row-heading">
+        <div class="absence-summary-person">
+          ${classLabel}
+          <strong>${escapeHtml(studentName)}</strong>
+        </div>
+        <span class="status absent">${group.dates.length} ${dayLabel}</span>
+      </div>
+      <div class="absence-summary-date-group">
+        <span>${t("Absence dates")}</span>
+        <ul class="absence-summary-dates">${dates}</ul>
+      </div>
+    </li>`;
+  }).join("");
+
+  return `
+    <section class="absence-summary-stats" aria-label="${t("Monthly absence summary")}">
+      <div class="metric-card"><span>${t("Students with absences")}</span><strong>${summary.totalStudents}</strong></div>
+      <div class="metric-card"><span>${t("Total absence days")}</span><strong>${summary.totalAbsences}</strong></div>
+    </section>
+    <section class="panel">
+      ${rows
+        ? `<ul class="absence-summary-list">${rows}</ul>`
+        : `<p class="empty-state">${t("No absences recorded for this month.")}</p>`}
+    </section>`;
+}
+
+function getClassFeeType(classId) {
+  return data.classFeePolicies.find(
+    policy => String(policy.class_id) === String(classId)
+  )?.fee_type || "";
+}
+
+function renderFeeBatchCalculator() {
+  const classOptions = data.classes.map(classItem =>
+    `<option value="${escapeHtml(classItem.id)}">${escapeHtml(classItem.name)}</option>`
+  ).join("");
+  return `
+    <section class="panel fee-batch-panel" aria-labelledby="fee-batch-heading">
+      <h2 id="fee-batch-heading">${t("Fee calculation")}</h2>
+      <form id="fee-batch-form">
+        <div class="grid fee-batch-controls">
+          <label>${t("Calculation period")}
+            <input name="period" type="month" value="${escapeHtml(getCurrentFeePeriod())}" required>
+          </label>
+          <label>${t("Class")}
+            <select name="class_id" required>
+              <option value="">${t("Choose a class")}</option>${classOptions}
+            </select>
+          </label>
+          <label>${t("Calculation scope")}
+            <select name="scope">
+              <option value="class" selected>${t("Whole class")}</option>
+              <option value="student">${t("One student")}</option>
+            </select>
+          </label>
+          <label data-fee-batch-student hidden>${t("Choose a student")}
+            <select name="student_id" disabled>
+              <option value="">${t("Choose a student")}</option>
+            </select>
+          </label>
+          <label>${t("Calculation mode")}
+            <select name="calculation_mode">
+              <option value="automatic" selected>${t("Automatic")}</option>
+              <option value="manual">${t("Manual")}</option>
+            </select>
+          </label>
+        </div>
+        <p class="fee-batch-type" data-fee-batch-type>${t("Select fee type")}</p>
+        <section class="fee-batch-rates" data-fee-batch-rates hidden>
+          <div class="grid">
+            <label data-fee-batch-rate="monthly_fixed">${t("Monthly fee")}
+              <input name="monthly_amount" type="number" min="0" step="1" inputmode="numeric">
+            </label>
+            <label data-fee-batch-rate="per_session">${t("Coach rate")}
+              <input name="coach_rate" type="number" min="0" step="1" inputmode="numeric">
+            </label>
+            <label data-fee-batch-rate="per_session">${t("Court rate")}
+              <input name="court_rate" type="number" min="0" step="1" inputmode="numeric">
+            </label>
+          </div>
+          <p class="fee-batch-suggestion" data-fee-batch-suggestion role="status" aria-live="polite"></p>
+        </section>
+        <section class="fee-batch-manual" data-fee-batch-manual hidden>
+          <label>${t("Amount due (VND)")}
+            <input name="manual_amount" type="number" min="0" step="1" inputmode="numeric">
+          </label>
+          <p data-fee-batch-manual-note>${t("This amount is used for each student. You can adjust individual amounts in the preview.")}</p>
+        </section>
+        <div class="actions fee-batch-actions">
+          <button type="button" data-preview-fee-batch>${t("Preview fees")}</button>
+          <button type="button" class="secondary" data-cancel-fee-batch>${t("Cancel")}</button>
+        </div>
+        <div id="fee-batch-preview" class="fee-batch-preview" aria-live="polite"></div>
+      </form>
+    </section>`;
+}
+
+function updateFeeBatchForm(form) {
+  const classId = form.elements.class_id.value;
+  const feeType = getClassFeeType(classId);
+  const calculationMode = form.elements.calculation_mode.value;
+  const scope = form.elements.scope.value;
+  const manualSection = form.querySelector("[data-fee-batch-manual]");
+  manualSection.hidden = calculationMode !== "manual";
+  manualSection.querySelector("[data-fee-batch-manual-note]").hidden = scope !== "class";
+  form.querySelector("[data-fee-batch-student]").hidden = scope !== "student";
+  form.elements.student_id.disabled = scope !== "student";
+  form.elements.student_id.required = scope === "student";
+
+  const studentSelect = form.elements.student_id;
+  const selectedStudentId = studentSelect.value;
+  studentSelect.replaceChildren(new Option(t("Choose a student"), ""));
+  data.students
+    .filter(student => String(student.classId) === String(classId))
+    .forEach(student => studentSelect.add(new Option(student.name, student.id)));
+  if (Array.from(studentSelect.options).some(option => option.value === selectedStudentId)) {
+    studentSelect.value = selectedStudentId;
+  }
+
+  form.querySelector("[data-fee-batch-type]").textContent =
+    feeType ? `${t("Fee type")}: ${t(feeType)}` : t("Select fee type");
+  const rates = form.querySelector("[data-fee-batch-rates]");
+  rates.hidden = calculationMode !== "automatic";
+  rates.querySelectorAll("[data-fee-batch-rate]").forEach(label => {
+    const visible = calculationMode === "automatic" &&
+      label.dataset.feeBatchRate === feeType;
+    label.hidden = !visible;
+    label.querySelector("input").required = visible;
+  });
+  form.querySelector("[data-preview-fee-batch]").disabled =
+    !classId || !feeType || (scope === "student" && !form.elements.student_id.value);
+}
+
+function clearFeeBatchPreview(form) {
+  form.querySelector("#fee-batch-preview").replaceChildren();
+  delete form._feeBatchSource;
+  form._feeBatchModeOverrides = {};
+  form._feeBatchManualAmounts = {};
+  form._feeBatchSaveResults = {};
+}
+
+function updateFeeBatchSaveButton(form) {
+  const button = form.querySelector("[data-save-fee-batch]");
+  if (!button) return;
+  const rows = form._feeBatchSource ? readFeeBatchPreviewRows(form) : [];
+  const valid = rows.length > 0 && rows.every(row =>
+    row.locked || row.status === "Paid" ||
+    (row.status !== "error" && !row.needsManualAmount &&
+      typeof row.amountDue === "number" &&
+      Number.isSafeInteger(row.amountDue) && row.amountDue >= 0)
+  );
+  const pendingRows = feeUtils.getPendingFeePreviewRows(rows, form._feeBatchSaveResults || {});
+  button.disabled = Boolean(form._feeBatchSaving) || !valid || pendingRows.length === 0;
+  button.textContent = t(form._feeBatchSaving ? "Saving" : "Confirm save");
+}
+
+function renderFeeBatchPreview(form) {
+  const source = form._feeBatchSource;
+  if (!source) return;
+  const rows = readFeeBatchPreviewRows(form);
+  const saveResults = form._feeBatchSaveResults || {};
+  const body = rows.map(row => {
+    const student = data.students.find(candidate => candidate.id === row.studentId);
+    const name = escapeHtml(student?.name || row.studentId);
+    const alreadySaved = saveResults[row.studentId]?.status === "saved";
+    const modeMarkup = row.locked
+      ? `<span class="status paid">${t("Paid")}</span>`
+      : `<select data-fee-preview-mode="${escapeHtml(row.studentId)}"
+          aria-label="${escapeHtml(`${t("Mode")}: ${student?.name || row.studentId}`)}"
+          ${source.calculationMode === "manual" || alreadySaved || form._feeBatchSaving ? "disabled" : ""}>
+          <option value="automatic" ${row.mode === "automatic" ? "selected" : ""}>${t("Automatic")}</option>
+          <option value="manual" ${row.mode === "manual" ? "selected" : ""}>${t("Manual")}</option>
+        </select>`;
+    const manualAmount = !row.locked && row.mode === "manual"
+      ? `<input class="fee-batch-manual-amount" type="number" min="0" step="1"
+          inputmode="numeric" data-fee-manual-amount="${escapeHtml(row.studentId)}"
+          aria-label="${escapeHtml(`${t("Enter final amount")}: ${student?.name || row.studentId}`)}"
+          placeholder="${t("Enter final amount")}"
+          ${alreadySaved || form._feeBatchSaving ? "disabled" : ""}
+          value="${row.amountDue === null || row.amountDue === undefined ? "" : escapeHtml(String(row.amountDue))}">`
+      : "";
+    const amountDue = row.needsManualAmount
+      ? t("Enter final amount")
+      : Number.isFinite(Number(row.amountDue))
+        ? formatFeeAmount(row.amountDue)
+        : "—";
+    const status = row.status === "error"
+      ? `<span class="fee-preview-error">${escapeHtml(t(row.error))}</span>`
+      : row.status === "Paid"
+        ? `<span class="status paid">${t("Paid")}</span>`
+        : `<span class="status ${String(row.status || "Due").toLowerCase()}">${t(row.status || "Due")}</span>`;
+    return `<tr class="${row.locked ? "fee-row-paid" : ""}">
+      <td data-label="${t("Student")}"><strong>${name}</strong></td>
+      <td data-label="${t("Mode")}">${modeMarkup}</td>
+      <td data-label="${t("Scheduled sessions")}">${row.sessionCount !== null && row.sessionCount !== undefined && Number.isFinite(Number(row.sessionCount)) ? row.sessionCount : "—"}</td>
+      <td data-label="${t("Base fee")}">${row.baseAmount === null || row.baseAmount === undefined ? "—" : formatFeeAmount(row.baseAmount)}</td>
+      <td data-label="${t("Credit brought forward")}">${row.mode === "manual" ? t("Not applied in Manual") : Number.isFinite(Number(row.creditBroughtForward)) ? formatFeeAmount(row.creditBroughtForward) : "—"}</td>
+      <td data-label="${t("Refund this month")}">${row.mode === "manual" ? t("Not calculated in Manual") : row.creditGenerated === undefined ? "—" : formatFeeAmount(row.creditGenerated)}</td>
+      <td data-label="${t("Amount due")}">${manualAmount}${manualAmount ? "" : escapeHtml(amountDue)}</td>
+      <td data-label="${t("Status")}">${status}</td>
+    </tr>${row.error ? `<tr class="fee-row-error"><td colspan="8">${escapeHtml(t(row.error))}</td></tr>` : ""}`;
+  }).join("");
+  const unsettled = rows.filter(row => row.unsettledCredit?.amount > 0).map(row => {
+    const student = data.students.find(candidate => candidate.id === row.studentId);
+    return `<li>${escapeHtml(student?.name || row.studentId)}: ${escapeHtml(formatFeeAmount(row.unsettledCredit.amount))}
+      (${escapeHtml(formatFeePeriod(row.unsettledCredit.period))})</li>`;
+  }).join("");
+  form.querySelector("#fee-batch-preview").innerHTML = `
+    <h3>${t("Fee preview")}</h3>
+    ${unsettled ? `<div class="fee-preview-warning">
+      <p>${t("Prior carried credits are not applied in this preview:")}</p><ul>${unsettled}</ul>
+    </div>` : ""}
+    <div class="fee-batch-table-wrap">
+      <table class="fee-batch-preview-table">
+        <thead><tr>
+          <th>${t("Student")}</th><th>${t("Mode")}</th>
+          <th>${t("Scheduled sessions")}</th><th>${t("Base fee")}</th>
+          <th>${t("Credit brought forward")}</th><th>${t("Refund this month")}</th>
+          <th>${t("Amount due")}</th><th>${t("Status")}</th>
+        </tr></thead><tbody>${body}</tbody>
+      </table>
+    </div>
+    ${rows.some(row => saveResults[row.studentId])
+      ? `<section class="fee-save-results" aria-live="polite">
+          <h4>${t("Save results")}</h4>
+          <ul>${rows.filter(row => saveResults[row.studentId]).map(row => {
+            const student = data.students.find(candidate => candidate.id === row.studentId);
+            const result = saveResults[row.studentId];
+            const status = result.status === "saved" ? t("Saved")
+              : result.status === "paid" ? t("Skipped - Paid") : t("Failed");
+            const message = result.error
+              ? ` — ${escapeHtml(t(result.error))}`
+              : result.status === "saved" ? ` — ${t("Already saved; will not be retried.")}` : "";
+            return `<li><strong>${escapeHtml(student?.name || row.studentId)}</strong>: ${status}${message}</li>`;
+          }).join("")}</ul>
+        </section>`
+      : ""}
+    <div class="actions fee-batch-save-actions">
+      <button type="button" data-save-fee-batch>${t("Confirm save")}</button>
+    </div>`;
+  updateFeeBatchSaveButton(form);
+}
+
+function readFeeBatchPreviewRows(form) {
+  return feeUtils.buildFeePreviews({
+    ...form._feeBatchSource,
+    manualAmounts: form._feeBatchManualAmounts || {},
+    modeOverrides: form._feeBatchModeOverrides || {}
+  });
+}
+
+function refreshFeeBatchPreviewFromRows(form) {
+  const modes = {};
+  const amounts = {};
+  form.querySelectorAll("[data-fee-preview-mode]").forEach(select => {
+    modes[select.dataset.feePreviewMode] = select.value;
+  });
+  form.querySelectorAll("[data-fee-manual-amount]").forEach(input => {
+    amounts[input.dataset.feeManualAmount] = input.value;
+  });
+  form._feeBatchModeOverrides = modes;
+  form._feeBatchManualAmounts = amounts;
+  renderFeeBatchPreview(form);
+}
+
+function stableFeeSnapshot(value) {
+  if (Array.isArray(value)) {
+    return `[${value.map(stableFeeSnapshot).join(",")}]`;
+  }
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map(key =>
+      `${JSON.stringify(key)}:${stableFeeSnapshot(value[key])}`
+    ).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function feeHistorySnapshot(fees, studentId) {
+  const fields = [
+    "id", "studentId", "period", "amount", "status", "class_id",
+    "calculation_mode", "fee_type", "session_count", "coach_rate",
+    "court_rate", "base_amount", "credit_brought_forward", "credit_applied",
+    "credit_generated", "credit_carried_forward", "calculation_details"
+  ];
+  return stableFeeSnapshot(fees
+    .filter(fee => fee.studentId === studentId)
+    .slice()
+    .sort((left, right) =>
+      left.period.localeCompare(right.period) || String(left.id).localeCompare(String(right.id))
+    )
+    .map(fee => fields.map(field => fee[field])));
+}
+
+function scheduleBatchSnapshot(schedules) {
+  return stableFeeSnapshot(schedules
+    .map(schedule => [
+      schedule.id,
+      schedule.class_id,
+      schedule.weekday,
+      schedule.start_time,
+      schedule.duration_minutes
+    ])
+    .sort((left, right) =>
+      Number(left[2]) - Number(right[2]) || String(left[0]).localeCompare(String(right[0]))
+    ));
+}
+
+function attendanceBatchSnapshot(records, studentIds) {
+  const selectedIds = new Set(studentIds);
+  return stableFeeSnapshot(records
+    .filter(record => selectedIds.has(record.studentId))
+    .map(record => [record.id, record.classId, record.studentId, record.date, record.status])
+    .sort((left, right) =>
+      String(left[3]).localeCompare(String(right[3])) ||
+      String(left[2]).localeCompare(String(right[2])) ||
+      String(left[0]).localeCompare(String(right[0]))
+    ));
+}
+
+function feePreviewStaleError() {
+  const error = new Error(t("Fee data changed since preview. Calculate again before saving."));
+  error.code = "FEE_PREVIEW_STALE";
+  return error;
+}
+
+async function verifyFeeBatchPreview(form, pendingRows) {
+  const source = form._feeBatchSource;
+  const [classResult, studentsResult, roster, feeRecords, policies, storedSchedules, attendance] =
+    await Promise.all([
+      supabaseClient.from("classes").select("id").eq("id", source.classId).maybeSingle(),
+      supabaseClient.from("students").select(STUDENT_COLUMNS),
+      feeUtils.fetchClassStudentIds(supabaseClient, source.classId),
+      feeUtils.fetchFeeRecords(supabaseClient),
+      feeUtils.fetchClassFeePolicies(supabaseClient),
+      source.calculationMode === "automatic"
+        ? feeUtils.fetchClassSchedules(supabaseClient, source.classId)
+        : Promise.resolve([]),
+      source.feeType === "per_session" && source.calculationMode === "automatic"
+        ? attendanceUtils.fetchMonthlyAbsences(supabaseClient, {
+            year: Number(source.period.slice(0, 4)),
+            month: Number(source.period.slice(5, 7)),
+            classId: source.classId
+          })
+        : Promise.resolve([])
+    ]);
+
+  if (classResult.error) throw new Error(`classes: ${classResult.error.message}`);
+  if (studentsResult.error) throw new Error(`students: ${studentsResult.error.message}`);
+  if (!classResult.data || !Array.isArray(studentsResult.data)) {
+    throw feePreviewStaleError();
+  }
+  validateFeeSnapshot(studentsResult.data, feeRecords);
+
+  const currentFeeType = policies.find(policy =>
+    String(policy.class_id) === String(source.classId)
+  )?.fee_type;
+  if (currentFeeType !== source.feeType) throw feePreviewStaleError();
+
+  const currentRoster = roster.slice().sort();
+  const previewRoster = source.studentIds.slice().sort();
+  if (source.scope === "class"
+      ? stableFeeSnapshot(currentRoster) !== stableFeeSnapshot(previewRoster)
+      : !currentRoster.includes(source.studentIds[0])) {
+    throw feePreviewStaleError();
+  }
+
+  if (source.calculationMode === "automatic") {
+    const schedules = classScheduleUtils.validateStoredSchedules(
+      storedSchedules,
+      new Set([source.classId])
+    );
+    if (scheduleBatchSnapshot(schedules) !== scheduleBatchSnapshot(source.schedules)) {
+      throw feePreviewStaleError();
+    }
+  }
+  if (source.feeType === "per_session" && source.calculationMode === "automatic" &&
+      attendanceBatchSnapshot(
+        attendance,
+        pendingRows.filter(row => row.mode === "automatic").map(row => row.studentId)
+      ) !== attendanceBatchSnapshot(
+        source.attendance,
+        pendingRows.filter(row => row.mode === "automatic").map(row => row.studentId)
+      )) {
+    throw feePreviewStaleError();
+  }
+  for (const row of pendingRows) {
+    if (feeHistorySnapshot(feeRecords, row.studentId) !==
+        feeHistorySnapshot(source.feeRecords, row.studentId)) {
+      throw feePreviewStaleError();
+    }
+  }
+}
+
+function setFeeBatchSaving(form, saving) {
+  form._feeBatchSaving = saving;
+  form.querySelectorAll("input, select, button").forEach(control => {
+    if (saving) {
+      control.dataset.feeBatchWasDisabled = String(control.disabled);
+      control.disabled = true;
+    } else if (control.dataset.feeBatchWasDisabled !== undefined) {
+      control.disabled = control.dataset.feeBatchWasDisabled === "true";
+      delete control.dataset.feeBatchWasDisabled;
+    }
+  });
+  updateFeeBatchSaveButton(form);
+}
+
+async function saveFeeBatchPreview(button) {
+  const form = button.closest("#fee-batch-form");
+  if (!form || form._feeBatchSaving || !form._feeBatchSource) return;
+  const rows = readFeeBatchPreviewRows(form);
+  const saveResults = form._feeBatchSaveResults || (form._feeBatchSaveResults = {});
+  const pendingRows = feeUtils.getPendingFeePreviewRows(rows, saveResults);
+  if (!pendingRows.length || rows.some(row =>
+    row.status === "error" || row.needsManualAmount ||
+    (!row.locked && (!Number.isSafeInteger(row.amountDue) || row.amountDue < 0))
+  )) return;
+
+  setFeeBatchSaving(form, true);
+  let savedThisRun = 0;
+  try {
+    await verifyFeeBatchPreview(form, pendingRows);
+    const unpaidRows = pendingRows.filter(row =>
+      !row.locked && row.status !== "Paid" && row.existingFee &&
+      row.existingFee.status !== "Paid"
+    );
+    if (unpaidRows.length &&
+        !window.confirm(t("Confirm replacing existing unpaid fees?"))) return;
+
+    const unsettledRows = pendingRows.filter(row =>
+      !row.locked && row.mode === "automatic" && row.unsettledCredit?.amount > 0
+    );
+    if (unsettledRows.length &&
+        !window.confirm(t("Unsettled carried credits require confirmation before they can be reset. Continue?"))) {
+      return;
+    }
+
+    const outcomes = await feeUtils.saveFeePreviewRows(supabaseClient, pendingRows, {
+      classId: form._feeBatchSource.classId,
+      period: form._feeBatchSource.period,
+      feeType: form._feeBatchSource.feeType,
+      coachRate: form._feeBatchSource.coachRate,
+      courtRate: form._feeBatchSource.courtRate,
+      confirmExisting: unpaidRows.length > 0,
+      confirmCreditReset: unsettledRows.length > 0,
+      createFeeId: () => uid("f")
+    });
+    outcomes.forEach(outcome => {
+      form._feeBatchSaveResults[outcome.studentId] = outcome;
+    });
+    savedThisRun = outcomes.filter(outcome => outcome.status === "saved").length;
+    renderFeeBatchPreview(form);
+
+    let refreshError = null;
+    if (savedThisRun > 0) {
+      try {
+        const requestVersion = ++feesLoadVersion;
+        await refreshFeeData(requestVersion);
+        clearPersistentMessage("fees");
+        updateFeeRecordRows();
+      } catch (error) {
+        refreshError = error;
+      }
+    }
+
+    const completeResults = Object.values(form._feeBatchSaveResults);
+    const counts = {
+      saved: completeResults.filter(result => result.status === "saved").length,
+      failed: completeResults.filter(result => result.status === "failed").length,
+      paid: completeResults.filter(result => result.status === "paid").length
+    };
+    if (refreshError) {
+      showToast(
+        `${t("Fee data saved, but the latest list could not be refreshed:")} ${refreshError.message || String(refreshError)}`,
+        "error"
+      );
+    } else {
+      showToast(
+        formatFeeMessage("Saved {saved}; failed {failed}; unchanged Paid {paid}.", counts),
+        counts.failed ? "error" : "success"
+      );
+    }
+  } catch (error) {
+    if (error.code === "FEE_PREVIEW_STALE") {
+      clearFeeBatchPreview(form);
+      form.querySelector("#fee-batch-preview").innerHTML =
+        `<p class="fee-preview-error" role="alert">${escapeHtml(error.message)}</p>`;
+      showToast(error.message, "error");
+    } else {
+      showToast(
+        `${t("Could not verify fee data before saving:")} ${error.message || String(error)}`,
+        "error"
+      );
+    }
+  } finally {
+    setFeeBatchSaving(form, false);
+    if (form._feeBatchSource) renderFeeBatchPreview(form);
+  }
+}
+
+async function calculateFeeBatchPreview(button) {
+  const form = button.closest("#fee-batch-form");
+  const preview = form.querySelector("#fee-batch-preview");
+  clearFeeBatchPreview(form);
+  button.disabled = true;
+  preview.textContent = t("Loading...");
+  try {
+    const classId = form.elements.class_id.value;
+    const period = form.elements.period.value;
+    const scope = form.elements.scope.value;
+    const calculationMode = form.elements.calculation_mode.value;
+    const feeType = getClassFeeType(classId);
+    if (!isValidFeePeriod(period)) throw new Error(t("Fee period must use YYYY-MM format."));
+    if (!data.classes.some(classItem => String(classItem.id) === String(classId))) {
+      throw new Error(t("Please choose a class."));
+    }
+    if (!feeUtils.FEE_TYPES.includes(feeType)) throw new Error(t("Select fee type"));
+
+    const [storedSchedules, attendance, roster, feeRecords] = await Promise.all([
+      calculationMode === "automatic"
+        ? feeUtils.fetchClassSchedules(supabaseClient, classId)
+        : Promise.resolve([]),
+      feeType === "per_session" && calculationMode === "automatic"
+        ? attendanceUtils.fetchMonthlyAbsences(supabaseClient, {
+            year: Number(period.slice(0, 4)),
+            month: Number(period.slice(5, 7)),
+            classId
+          })
+        : Promise.resolve([]),
+      feeUtils.fetchClassStudentIds(supabaseClient, classId),
+      feeUtils.fetchFeeRecords(supabaseClient)
+    ]);
+    const studentIds = scope === "student"
+      ? [form.elements.student_id.value]
+      : roster;
+    if (!studentIds.length || studentIds.some(id => !roster.includes(id))) {
+      throw new Error(t("The selected student is not enrolled in this class."));
+    }
+    validateFeeSnapshot(data.students, feeRecords);
+    const schedules = calculationMode === "automatic"
+      ? classScheduleUtils.validateStoredSchedules(storedSchedules, new Set([classId]))
+      : [];
+    const manualAmount = form.elements.manual_amount.value;
+    data.fees = feeRecords;
+    form._feeBatchSource = {
+      attendance,
+      attendanceComplete: feeType === "per_session" && calculationMode === "automatic",
+      calculationMode,
+      classId,
+      feeRecords,
+      feeType,
+      scope,
+      monthlyAmount: form.elements.monthly_amount.value,
+      coachRate: form.elements.coach_rate.value,
+      courtRate: form.elements.court_rate.value,
+      period,
+      schedules,
+      schedulesComplete: calculationMode === "automatic",
+      studentIds
+    };
+    form._feeBatchModeOverrides = {};
+    form._feeBatchManualAmounts = calculationMode === "manual" && manualAmount !== ""
+      ? Object.fromEntries(studentIds.map(studentId => [studentId, manualAmount]))
+      : {};
+    preview.replaceChildren();
+    renderFeeBatchPreview(form);
+  } catch (error) {
+    preview.innerHTML = `<p class="fee-preview-error" role="alert">${escapeHtml(
+      `${t("Could not calculate automatic fee:")} ${t(error.message || String(error))}`
+    )}</p>`;
+  } finally {
+    button.disabled = false;
+    updateFeeBatchForm(form);
+  }
+}
+
+function suggestAutomaticFeeRates(form) {
+  const message = form.querySelector("[data-fee-batch-suggestion]");
+  const classId = form.elements.class_id.value;
+  const period = form.elements.period.value;
+  const feeType = getClassFeeType(classId);
+  form.elements.monthly_amount.value = "";
+  form.elements.coach_rate.value = "";
+  form.elements.court_rate.value = "";
+  message.textContent = "";
+  if (!classId || !isValidFeePeriod(period) || !feeUtils.FEE_TYPES.includes(feeType)) {
+    return;
+  }
+
+  let suggestion;
+  try {
+    suggestion = feeUtils.findLatestAutomaticRates(data.fees, classId, feeType, period);
+  } catch (error) {
+    message.textContent = t(error.message || String(error));
+    return;
+  }
+  if (suggestion.status === "none") {
+    message.textContent = t("No prior Automatic fee exists for this class before the selected period. Enter a rate manually.");
+    return;
+  }
+  const previousPeriod = formatFeePeriod(suggestion.period);
+  if (suggestion.status === "ambiguous") {
+    message.textContent = formatFeeMessage(
+      "Automatic rates from {period} differ between students. Enter a suitable rate manually.",
+      { period: previousPeriod }
+    );
+    return;
+  }
+  if (suggestion.status === "invalid") {
+    message.textContent = formatFeeMessage(
+      "Automatic rates from {period} are incomplete. Enter rates manually.",
+      { period: previousPeriod }
+    );
+    return;
+  }
+  if (feeType === "monthly_fixed") {
+    form.elements.monthly_amount.value = String(suggestion.monthlyAmount);
+  } else {
+    form.elements.coach_rate.value = String(suggestion.coachRate);
+    form.elements.court_rate.value = String(suggestion.courtRate);
+  }
+  message.textContent = formatFeeMessage("Suggested rates from {period}.", {
+    period: previousPeriod
+  });
+}
+
+function renderFeeRecordRows() {
+  return data.fees.slice()
+    .sort((left, right) => right.period.localeCompare(left.period))
+    .map(fee => {
+      const student = getStudent(fee.studentId);
+      const paymentAction = fee.status === "Due" || fee.status === "Overdue"
+        ? `<button type="button" class="secondary" data-confirm-fee-paid="${escapeHtml(fee.id)}">${t("Confirm received")}</button>`
+        : "";
+      return `<tr data-fee-row="${escapeHtml(fee.id)}">
+        <td><strong>${escapeHtml(student.name)}</strong></td>
+        <td>${escapeHtml(formatFeePeriod(fee.period))}</td>
+        <td>${escapeHtml(formatFeeAmount(fee.amount))}</td>
+        <td><span class="status ${fee.status.toLowerCase()}">${t(fee.status)}</span></td>
+        <td><div class="actions">
+          <button type="button" class="secondary" data-fee-details="${escapeHtml(fee.id)}">${t("View details")}</button>
+          ${paymentAction}
+        </div></td>
+      </tr>`;
+    }).join("");
+}
+
+function renderFeePeriodOptions() {
+  const periods = new Set([getCurrentFeePeriod()]);
+  if (isValidFeePeriod(feePeriodFilter)) periods.add(feePeriodFilter);
+  data.fees.forEach(fee => {
+    if (isValidFeePeriod(fee.period)) periods.add(fee.period);
+  });
+  return `<option value="" ${feePeriodFilter === "" ? "selected" : ""}>${t("All time")}</option>${
+    Array.from(periods).sort((left, right) => right.localeCompare(left)).map(period =>
+      `<option value="${period}" ${period === feePeriodFilter ? "selected" : ""}>${escapeHtml(formatFeePeriod(period))}</option>`
+    ).join("")
+  }`;
+}
+
+function updateFeeRecordRows() {
+  const body = document.getElementById("fee-records-body");
+  if (!body) return;
+  const periodFilter = document.getElementById("fee-period-filter");
+  if (periodFilter) {
+    feePeriodFilter = periodFilter.value;
+    periodFilter.innerHTML = renderFeePeriodOptions();
+    periodFilter.value = feePeriodFilter;
+  }
+  const rows = renderFeeRecordRows();
+  body.innerHTML = `${rows}<tr id="fee-empty-row" ${rows ? "hidden" : ""}><td colspan="5" class="empty-state">${rows ? t("No fee records match these filters.") : t("No fee records yet.")}</td></tr>`;
+  applyFeeListFilters();
+}
+
+async function confirmFeePaymentFromList(button) {
+  const fee = data.fees.find(item => item.id === button.dataset.confirmFeePaid);
+  if (!fee) {
+    showToast(t("Fee record no longer exists."), "error");
+    return;
+  }
+  try {
+    const result = await feeUtils.confirmFeePayment(supabaseClient, fee, () => {
+      const confirmed = window.confirm(t("Confirm this fee has been paid?"));
+      if (confirmed) button.disabled = true;
+      return confirmed;
+    });
+    if (result.status === "cancelled") return;
+    if (result.status === "already-paid") {
+      updateFeeRecordRows();
+      return;
+    }
+
+    fee.status = "Paid";
+    updateFeeRecordRows();
+    showToast(t("Payment marked as Paid."), "success");
+  } catch (error) {
+    showToast(
+      `${t("Could not confirm payment:")} ${error.message || String(error)}`,
+      "error"
+    );
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function renderFees() {
@@ -1444,80 +2542,90 @@ function renderFees() {
   });
 }
 
-function renderFeesView(editingFeeId = "", showForm = false) {
-  const editingFee = editingFeeId ? data.fees.find(fee => fee.id === editingFeeId) : null;
-  if (editingFeeId && !editingFee) {
-    showToast(t("Fee to edit no longer exists."), "error");
-    renderFeesView();
-    return;
-  }
-
-  const formMarkup = showForm ? `
-    <section class="panel">
-      <h2>${t("Fee details")}</h2>
-      <form id="fee-form">
-        <input type="hidden" name="id" value="${escapeHtml(editingFee?.id || "")}">
-        <div class="grid">
-          <label>${t("Student")}
-            <select name="studentId" required ${editingFee ? "disabled" : ""}>
-              <option value="">${t("Choose a student")}</option>
-              ${data.students.map(student =>
-                `<option value="${escapeHtml(student.id)}" ${student.id === editingFee?.studentId ? "selected" : ""}>${escapeHtml(student.name)}</option>`
-              ).join("")}
-            </select>
-          </label>
-          <label>${t("Payment month")}
-            <input name="period" type="month" value="${escapeHtml(editingFee?.period || "")}" required ${editingFee ? "disabled" : ""}>
-          </label>
-          <label>${t("Amount")}
-            <input name="amount" type="number" min="0" step="1" value="${editingFee ? escapeHtml(String(editingFee.amount)) : ""}" required>
-          </label>
-          <label>${t("Status")}
-            <select name="status" required>
-              ${["Due", "Paid", "Overdue"].map(status =>
-                `<option value="${status}" ${status === (editingFee?.status || "Due") ? "selected" : ""}>${t(status)}</option>`
-              ).join("")}
-            </select>
-          </label>
-        </div>
-        <div class="actions">
-          <button type="submit" ${!editingFee && !data.students.length ? "disabled" : ""}>${t("Save fee")}</button>
-          <button type="button" class="secondary" data-cancel-fee>${t("Cancel")}</button>
-        </div>
-      </form>
-    </section>` : "";
-
-  const rows = data.fees.slice()
-    .sort((left, right) => right.period.localeCompare(left.period))
-    .map(fee => {
-      const student = getStudent(fee.studentId);
-      return `<tr>
-        <td><strong>${escapeHtml(student.name)}</strong></td>
-        <td>${escapeHtml(formatFeePeriod(fee.period))}</td>
-        <td>${escapeHtml(formatFeeAmount(fee.amount))}</td>
-        <td><span class="status ${fee.status.toLowerCase()}">${t(fee.status)}</span></td>
-        <td><div class="actions">
-          <button type="button" class="secondary" data-edit-fee="${escapeHtml(fee.id)}">${t("Edit")}</button>
-        </div></td>
-      </tr>`;
-    }).join("");
+function renderFeesView() {
+  const rows = renderFeeRecordRows();
+  const isNewMonth = new Date().getDate() === 1;
 
   app.innerHTML = `
     <section class="page-heading">
       <div><h1>${t("Fees")}</h1><p>${t("Review monthly payments")}</p></div>
-      <button type="button" data-add-fee>${t("Add fee")}</button>
+      <div class="actions fee-page-actions">
+        <button type="button" data-open-fee-calculator>${t("Calculate this month's fees")}</button>
+      </div>
     </section>
-    ${formMarkup}
+    ${isNewMonth ? `<p class="fee-period-reminder" role="status">${t("A new fee period is available. Calculate it when you are ready.")}</p>` : ""}
+    ${feeCalculatorOpen ? renderFeeBatchCalculator() : ""}
+    <section class="panel fee-filter-panel" aria-label="${t("Filter fee records")}">
+      <h2>${t("Filter fee records")}</h2>
+      <div class="fee-filters">
+        <label>${t("Payment month")}
+          <select id="fee-period-filter">${renderFeePeriodOptions()}</select>
+        </label>
+        <label>${t("Class")}
+          <select id="fee-class-filter">
+            <option value="">${t("All classes")}</option>
+            ${data.classes.map(classItem =>
+              `<option value="${escapeHtml(classItem.id)}" ${String(classItem.id) === feeClassFilter ? "selected" : ""}>${escapeHtml(classItem.name)}</option>`
+            ).join("")}
+          </select>
+        </label>
+        <label>${t("Status")}
+          <select id="fee-status-filter">
+            <option value="">${t("All statuses")}</option>
+            <option value="paid" ${feeStatusFilter === "paid" ? "selected" : ""}>${t("Paid")}</option>
+            <option value="unpaid" ${feeStatusFilter === "unpaid" ? "selected" : ""}>${t("Unpaid")}</option>
+          </select>
+        </label>
+        <button type="button" class="secondary fee-filter-reset" data-reset-fee-filters>${t("Reset filters")}</button>
+      </div>
+    </section>
+    <section class="metric-grid fee-statistics" aria-label="${t("Fee totals")}">
+      <div class="metric-card"><span>${t("Total to collect")}</span><strong id="fee-stat-total">${formatFeeAmount(0)}</strong></div>
+      <div class="metric-card"><span>${t("Collected")}</span><strong id="fee-stat-collected">${formatFeeAmount(0)}</strong></div>
+      <div class="metric-card"><span>${t("Uncollected")}</span><strong id="fee-stat-uncollected">${formatFeeAmount(0)}</strong></div>
+    </section>
     <section class="panel">
       <h2>${t("Fee records")}</h2>
       <div class="table-wrap"><table>
         <thead><tr><th>${t("Student")}</th><th>${t("Period")}</th><th>${t("Amount")}</th><th>${t("Status")}</th><th>${t("Actions")}</th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="5" class="empty-state">${t("No fee records yet.")}</td></tr>`}</tbody>
+        <tbody id="fee-records-body">${rows}<tr id="fee-empty-row" ${rows ? "hidden" : ""}><td colspan="5" class="empty-state">${rows ? t("No fee records match these filters.") : t("No fee records yet.")}</td></tr></tbody>
       </table></div>
-    </section>`;
+    </section>
+    <dialog id="fee-details-dialog" aria-label="${t("Fee details")}">
+      <article class="fee-details-article">
+        <header><strong>${t("Fee details")}</strong></header>
+        <div id="fee-details-content"></div>
+        <footer><button type="button" class="secondary" data-close-dialog>${t("Close")}</button></footer>
+      </article>
+    </dialog>`;
+  const feeBatchForm = document.getElementById("fee-batch-form");
+  if (feeBatchForm) updateFeeBatchForm(feeBatchForm);
+  applyFeeListFilters();
 }
 
 document.addEventListener("click", async event => {
+  const openFeeCalculatorButton = event.target.closest("[data-open-fee-calculator]");
+  if (openFeeCalculatorButton) {
+    feeCalculatorOpen = true;
+    renderFeesView();
+    return;
+  }
+  const previewFeeBatchButton = event.target.closest("[data-preview-fee-batch]");
+  if (previewFeeBatchButton) {
+    await calculateFeeBatchPreview(previewFeeBatchButton);
+    return;
+  }
+  const saveFeeBatchButton = event.target.closest("[data-save-fee-batch]");
+  if (saveFeeBatchButton) {
+    await saveFeeBatchPreview(saveFeeBatchButton);
+    return;
+  }
+  if (event.target.closest("[data-cancel-fee-batch]")) {
+    feeCalculatorOpen = false;
+    renderFeesView();
+    return;
+  }
+
   const settingsSignOut = event.target.closest("[data-settings-signout]");
   if (settingsSignOut) {
     closeSettingsMenu();
@@ -1527,6 +2635,103 @@ document.addEventListener("click", async event => {
 
   if (event.target.closest("[data-back-overview]")) {
     location.hash = "#overview";
+    return;
+  }
+
+  if (event.target.closest("[data-open-absence-summary]")) {
+    location.hash = "#absence-summary";
+    return;
+  }
+  if (event.target.closest("[data-back-attendance]")) {
+    location.hash = "#attendance";
+    return;
+  }
+  const retryAbsenceSummaryButton = event.target.closest("[data-retry-absence-summary]");
+  if (retryAbsenceSummaryButton) {
+    renderAbsenceSummary({
+      month: retryAbsenceSummaryButton.dataset.month,
+      year: retryAbsenceSummaryButton.dataset.year,
+      classId: retryAbsenceSummaryButton.dataset.classId
+    });
+    return;
+  }
+
+  const absenceButton = event.target.closest("[data-absence-action]");
+  if (absenceButton) {
+    const classId = absenceButton.dataset.classId;
+    const date = absenceButton.dataset.date;
+    const studentId = absenceButton.dataset.absenceAction;
+    const existing = attendanceUtils.findAttendanceRecord(
+      data.attendance,
+      classId,
+      date,
+      studentId
+    );
+
+    if (existing?.status === "Absent") {
+      await runCoreMutation(
+        absenceButton,
+        "Could not cancel absence:",
+        "Absence record removed from Supabase.",
+        () => attendanceUtils.deleteAbsence(supabaseClient, existing)
+          .then(result => ({ data: result, error: null })),
+        result => {
+          data.attendance = data.attendance.filter(item => item.id !== result.id);
+        },
+        refreshAttendanceData,
+        () => redrawAttendanceStudentRow(classId, studentId, date)
+      );
+      return;
+    }
+
+    if (existing) return;
+    if (!classScheduleUtils.isScheduledOnDate(data.classSchedules, classId, date)) {
+      showToast(t("Could not save absence because the class is not scheduled on this date."), "error");
+      return;
+    }
+
+    const record = {
+      id: uid("a"),
+      classId,
+      date,
+      studentId,
+      status: "Absent"
+    };
+    await runCoreMutation(
+      absenceButton,
+      "Could not save absence:",
+      "Absence saved in Supabase.",
+      async () => {
+        const { data: schedules, error } = await supabaseClient
+          .from("class_schedules")
+          .select("id,class_id,weekday,start_time,duration_minutes")
+          .eq("class_id", classId);
+        if (error) throw error;
+        if (!Array.isArray(schedules)) {
+          throw new Error(t("Supabase returned an unexpected class schedule response."));
+        }
+
+        const currentSchedules = classScheduleUtils.validateStoredSchedules(
+          schedules,
+          new Set(data.classes.map(item => item.id))
+        );
+        data.classSchedules = [
+          ...data.classSchedules.filter(item => item.class_id !== classId),
+          ...currentSchedules
+        ];
+        if (!classScheduleUtils.isScheduledOnDate(currentSchedules, classId, date)) {
+          throw new Error(t("Could not save absence because the class is not scheduled on this date."));
+        }
+
+        return {
+          data: await attendanceUtils.insertAbsence(supabaseClient, record),
+          error: null
+        };
+      },
+      result => upsertLoadedRecord("attendance", result),
+      refreshAttendanceData,
+      () => redrawAttendanceStudentRow(classId, studentId, date)
+    );
     return;
   }
 
@@ -1594,20 +2799,34 @@ document.addEventListener("click", async event => {
     renderFees();
     return;
   }
-  if (event.target.closest("[data-add-fee]")) {
-    renderFeesView("", true);
+  if (event.target.closest("[data-reset-fee-filters]")) {
+    feePeriodFilter = getCurrentFeePeriod();
+    feeClassFilter = "";
+    feeStatusFilter = "";
+    document.getElementById("fee-period-filter").value = feePeriodFilter;
+    document.getElementById("fee-class-filter").value = "";
+    document.getElementById("fee-status-filter").value = "";
+    applyFeeListFilters();
     return;
   }
-  const editFeeButton = event.target.closest("[data-edit-fee]");
-  if (editFeeButton) {
-    renderFeesView(editFeeButton.dataset.editFee, true);
+  const confirmPaidButton = event.target.closest("[data-confirm-fee-paid]");
+  if (confirmPaidButton) {
+    if (confirmPaidButton.disabled) return;
+    await confirmFeePaymentFromList(confirmPaidButton);
     return;
   }
-  if (event.target.closest("[data-cancel-fee]")) {
-    renderFeesView();
+  const feeDetailsButton = event.target.closest("[data-fee-details]");
+  if (feeDetailsButton) {
+    const fee = data.fees.find(item => item.id === feeDetailsButton.dataset.feeDetails);
+    if (!fee) {
+      showToast(t("Fee to edit no longer exists."), "error");
+      renderFeesView();
+      return;
+    }
+    document.getElementById("fee-details-content").innerHTML = renderFeeDetailContent(fee);
+    document.getElementById("fee-details-dialog").showModal();
     return;
   }
-
   const target = event.target.closest("[data-close-dialog]");
   if (target) {
     target.closest("dialog").close();
@@ -1969,6 +3188,10 @@ function openClassDialog(id = "") {
   classForm.elements.name.value = classItem?.name || "";
   classForm.elements.coach.value = classItem?.coach || "";
   classForm.elements.capacity.value = classItem?.capacity || 12;
+  const feeConfiguration = data.classFeePolicies.find(
+    item => String(item.class_id) === String(classItem?.id)
+  );
+  classForm.elements.fee_type.value = feeConfiguration?.fee_type || "monthly_fixed";
   classForm.dataset.isNewClass = String(!classItem);
 
   const schedules = classItem
@@ -1979,6 +3202,54 @@ function openClassDialog(id = "") {
   renderClassScheduleInputs(schedules);
   document.getElementById("class-dialog").showModal();
 }
+
+document.addEventListener("change", event => {
+  if (event.target.matches("#fee-period-filter, #fee-class-filter, #fee-status-filter")) {
+    feePeriodFilter = document.getElementById("fee-period-filter").value;
+    feeClassFilter = document.getElementById("fee-class-filter").value;
+    feeStatusFilter = document.getElementById("fee-status-filter").value;
+    applyFeeListFilters();
+    return;
+  }
+
+  const feeBatchForm = event.target.closest("#fee-batch-form");
+  if (feeBatchForm) {
+    if (event.target.matches("[data-fee-preview-mode]")) {
+      refreshFeeBatchPreviewFromRows(feeBatchForm);
+      return;
+    }
+    if (["class_id", "period", "scope", "student_id", "calculation_mode"].includes(event.target.name)) {
+      clearFeeBatchPreview(feeBatchForm);
+      if (["class_id", "period", "scope", "student_id"].includes(event.target.name)) {
+        feeBatchForm.elements.manual_amount.value = "";
+      }
+      updateFeeBatchForm(feeBatchForm);
+      if (event.target.name === "class_id" || event.target.name === "period") {
+        suggestAutomaticFeeRates(feeBatchForm);
+      }
+      return;
+    }
+  }
+
+});
+
+document.addEventListener("input", event => {
+  const feeBatchForm = event.target.closest("#fee-batch-form");
+  if (feeBatchForm) {
+    if (event.target.matches("[data-fee-manual-amount]")) {
+      feeBatchForm._feeBatchManualAmounts = feeBatchForm._feeBatchManualAmounts || {};
+      feeBatchForm._feeBatchManualAmounts[event.target.dataset.feeManualAmount] = event.target.value;
+      updateFeeBatchSaveButton(feeBatchForm);
+      return;
+    }
+    if (["monthly_amount", "coach_rate", "court_rate", "manual_amount"].includes(event.target.name)) {
+      clearFeeBatchPreview(feeBatchForm);
+      updateFeeBatchForm(feeBatchForm);
+      return;
+    }
+  }
+
+});
 
 document.getElementById("student-form").addEventListener("submit", async event => {
   event.preventDefault();
@@ -2034,11 +3305,12 @@ classForm.addEventListener("submit", async event => {
     button,
     "Could not save class:",
     "Saved successfully in Supabase.",
-    () => supabaseClient.rpc("save_class_with_schedules", {
+    () => supabaseClient.rpc("save_class_with_fee_type", {
       p_class_id: record.id,
       p_name: record.name,
       p_coach: record.coach,
       p_capacity: record.capacity,
+      p_fee_type: form.elements.fee_type.value,
       p_schedules: schedules,
       p_is_new: isNew
     }),
@@ -2047,132 +3319,16 @@ classForm.addEventListener("submit", async event => {
         throw new Error(t("Supabase returned an invalid class response."));
       }
       upsertLoadedRecord("classes", result);
+      data.classFeePolicies = data.classFeePolicies.filter(
+        item => String(item.class_id) !== String(record.id)
+      );
+      data.classFeePolicies.push({
+        class_id: record.id,
+        fee_type: form.elements.fee_type.value
+      });
     }
   );
   if (saved) document.getElementById("class-dialog").close();
-});
-
-document.addEventListener("submit", async event => {
-  const form = event.target;
-  if (!form.matches("#fee-form")) return;
-  event.preventDefault();
-
-  const feeId = form.elements.id.value;
-  const existingFee = feeId ? data.fees.find(fee => fee.id === feeId) : null;
-  if (feeId && !existingFee) {
-    showToast(t("Fee to edit no longer exists."), "error");
-    renderFees();
-    return;
-  }
-
-  const studentId = existingFee ? existingFee.studentId : form.elements.studentId.value;
-  const period = existingFee ? existingFee.period : form.elements.period.value;
-  const amount = Number(form.elements.amount.value);
-  const status = form.elements.status.value;
-
-  if (!data.students.some(student => student.id === studentId)) {
-    showToast(t("Please choose a student."), "error");
-    return;
-  }
-  if (!isValidFeePeriod(period)) {
-    showToast(t("Fee period must use YYYY-MM format."), "error");
-    return;
-  }
-  if (!Number.isFinite(amount) || amount < 0) {
-    showToast(t("Fee amount must be a non-negative number."), "error");
-    return;
-  }
-  if (status !== "Due" && status !== "Paid" && status !== "Overdue") {
-    showToast(t("Fee status must be Due, Paid, or Overdue."), "error");
-    return;
-  }
-
-  const duplicate = data.fees.find(fee =>
-    fee.id !== feeId && fee.studentId === studentId && fee.period === period
-  );
-  if (duplicate) {
-    showToast(t("A fee already exists for this student and period."), "error");
-    return;
-  }
-
-  const feeRecord = existingFee
-    ? { amount, status }
-    : { id: uid("f"), studentId, period, amount, status };
-  const button = form.querySelector('button[type="submit"]');
-  await runCoreMutation(
-    button,
-    "Could not save fee:",
-    existingFee ? "Fee updated successfully in Supabase." : "Fee saved successfully in Supabase.",
-    async () => {
-      if (!existingFee) {
-        const { data: existingRows, error } = await supabaseClient
-          .from("fees")
-          .select("id")
-          .eq("studentId", studentId)
-          .eq("period", period);
-        if (error) throw error;
-        if (!Array.isArray(existingRows)) throw new Error("fees: Supabase returned an unexpected response.");
-        if (existingRows.length) throw new Error(t("A fee already exists for this student and period."));
-        return supabaseClient.from("fees").insert(feeRecord).select("*").single();
-      }
-      return supabaseClient.from("fees")
-        .update(feeRecord)
-        .eq("id", feeId)
-        .select("*")
-        .single();
-    },
-    result => upsertLoadedRecord("fees", result),
-    refreshFeeData,
-    () => {
-      const route = location.hash.replace("#", "");
-      if (route === "fees") renderFeesView();
-      else if (route === "overview") renderOverviewContent();
-    }
-  );
-});
-
-document.addEventListener("change", async event => {
-  const select = event.target;
-  if (!select.matches("[data-attendance-student]")) return;
-
-  const classId = document.getElementById("attendance-class").value;
-  const date = document.getElementById("attendance-date").value;
-  const studentId = select.dataset.attendanceStudent;
-  const requestedStatus = select.value;
-  const existing = data.attendance.find(item =>
-    item.classId === classId && item.date === date && item.studentId === studentId
-  );
-  const currentStatus = existing?.status || "Not marked";
-
-  if (requestedStatus === currentStatus) return;
-  select.value = currentStatus;
-  if (requestedStatus === "Not marked" && !existing) {
-    renderAttendanceView(classId, date);
-    return;
-  }
-
-  const removeMark = requestedStatus === "Not marked";
-  const record = existing
-    ? { ...existing, status: requestedStatus }
-    : { id: uid("a"), classId, date, studentId, status: requestedStatus };
-  const saved = await runCoreMutation(
-    select,
-    removeMark ? "Could not remove attendance:" : "Could not save attendance:",
-    removeMark ? "Attendance mark removed from Supabase." : "Attendance saved in Supabase.",
-    () => removeMark
-      ? supabaseClient.from("attendance").delete().eq("id", existing.id).select("id").single()
-      : existing
-        ? supabaseClient.from("attendance").update({ status: requestedStatus }).eq("id", existing.id).select("*").single()
-        : supabaseClient.from("attendance").insert(record).select("*").single(),
-    result => {
-      if (removeMark) data.attendance = data.attendance.filter(item => item.id !== result.id);
-      else upsertLoadedRecord("attendance", result);
-    },
-    refreshAttendanceData,
-    () => renderAttendanceView(classId, date)
-  );
-
-  if (!saved) renderAttendanceView(classId, date);
 });
 
 document.getElementById("language-toggle").addEventListener("click", () => {
@@ -2182,6 +3338,12 @@ document.getElementById("language-toggle").addEventListener("click", () => {
     renderClasses();
     const classDetailsDialog = document.getElementById("class-details-dialog");
     if (classDetailsDialog.open) openClassDetailsDialog(classDetailsDialog.dataset.classId);
+  }
+  if (currentSupabaseSession && location.hash.replace("#", "") === "attendance") {
+    renderAttendanceView(
+      document.getElementById("attendance-class")?.value || "",
+      document.getElementById("attendance-date")?.value || todayISO()
+    );
   }
   if (document.getElementById("class-dialog").open) {
     renderClassScheduleInputs(readClassScheduleRows(classForm));

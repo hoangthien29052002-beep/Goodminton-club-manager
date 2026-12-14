@@ -1,6 +1,6 @@
 # Goodminton Club Manager
 
-A small static website for organizing badminton classes. It uses HTML, CSS, JavaScript, and Supabase. Students, classes, attendance, and fees are loaded from and saved to Supabase. The old management data in this browser's `localStorage` is not read, changed, or uploaded.
+A small static website for organizing badminton classes. It uses HTML, CSS, JavaScript, and Supabase. Students, classes, and attendance are loaded from and saved to Supabase. Existing fee records are loaded for viewing; the fee calculator is currently preview-only and does not write fee data. The old management data in this browser's `localStorage` is not read, changed, or uploaded.
 
 The site includes basic PWA metadata. It does not use a Service Worker or offline caching; an Internet connection is required for Supabase and the CDN libraries.
 
@@ -11,7 +11,7 @@ The site includes basic PWA metadata. It does not use a Service Worker or offlin
 3. Make sure your email/password account already exists in **Supabase Authentication → Users**. This website does not create accounts.
 4. Open the project with VS Code **Live Server** (recommended) at a local address, or open `index.html` in Microsoft Edge or Google Chrome for ordinary local testing. The Supabase JavaScript client is loaded from a CDN, so an internet connection is required.
 5. Sign in with your Supabase email and password. The website loads `students` and `classes`; Overview and Fees load `fees` and its related students from Supabase.
-6. Use Overview, Students, Classes, Attendance, and Fees. Open the gear menu beside the language toggle to choose **My Calendar**, **Data backup**, or **Sign out**. Click **Tiếng Việt** to switch language.
+6. Use Overview, Students, Classes, Absence, and Fees. Open the gear menu beside the language toggle to choose **My Calendar**, **Data backup**, or **Sign out**. Click **Tiếng Việt** to switch language.
 
 If the lists are empty, the database may be empty or RLS may be filtering rows. Check the owner User ID in the RLS policies if you expect existing records.
 
@@ -20,8 +20,13 @@ If the lists are empty, the database may be empty or RLS may be filtering rows. 
 Students, classes, attendance, and fees are stored in Supabase and are available across devices after signing in. The previous `shuttle-club-manager-v1` localStorage data is deliberately left untouched and is not imported.
 
 - The language choice remains in this browser's `localStorage`.
-- Fees are created only when you submit the fee form; adding a student does not create a fee automatically.
-- Each fee uses a `studentId` reference and a `period` in `YYYY-MM` format. The database should have a unique constraint on (`studentId`, `period`) and owner-only RLS policies.
+- The Fees page reads existing fee records and offers calculation previews only. No fee records are created or changed from the current calculator.
+- Each fee uses a `studentId` reference and a `period` in `YYYY-MM` format. The Supabase project has the confirmed `fees_studentId_period_key` unique index on (`studentId`, `period`) and should retain owner-only RLS policies.
+- The Fees page filters the current month by default and can combine month, class, and payment-status filters. Existing fees without `class_id` remain visible under **All classes**.
+- Fee details show only values stored on that fee record. Fee records are read-only in the current preview phase.
+- Automatic mode is the default. Each class stores one of two fee types: `monthly_fixed` or `per_session`; class names do not determine fee behavior. A monthly-fixed fee uses the entered monthly amount and creates no absence refund. A per-session fee uses the class schedule count times the coach and court rates, then carries coach-rate refunds for recorded absences into the next automatic period.
+- Manual mode previews the entered final amount without applying or recalculating automatic credits. Automatic and Manual previews do not write data; a separate save implementation will be considered after preview behavior is validated.
+- `fees-utils.js` contains independently tested schedule, fee, absence-refund, credit-chain, and prior-rate suggestion logic. Paid fee records are shown unchanged in previews.
 - PWA icons are generated from the supplied `app-icon.png` without cropping or changing the artwork: `apple-touch-icon.png` (180×180), `icon-192.png`, and `icon-512.png`.
 - There is no Service Worker. The app does not cache private data, API responses, or login information, and is not designed to work offline.
 - Keep appropriate backups of your Supabase project.
@@ -84,20 +89,29 @@ Before publishing, review `supabase-config.js`: the Project URL and Publishable 
 2. The current Monday-to-Sunday week is shown from the already loaded `classes` and `class_schedules` data. Use **Previous week**, **Next week**, and **Today** to navigate.
 3. Click any session card to open that class's existing details dialog. The calendar is read-only and does not create calendar records.
 
-### Record attendance
+### Record an absence
 
-1. Open **Attendance**.
-2. Choose a class and date.
-3. Change a student's status to Present or Absent; the website confirms the change with Supabase before updating the list.
-4. Choose **Not marked** to remove that student's attendance record for that class and date.
+1. Open **Absence** and choose a date. The class filter starts at **All classes** and shows each class scheduled for that weekday, ordered by start time and class name. Choose one class to show only that class.
+2. Each scheduled class appears in its own group with its session time and enrolled students. Changing the date resets the class filter to **All classes**; the selected date is retained while navigating during the current page session.
+3. The app enables **Record absence** only for classes with a session on the chosen weekday in `class_schedules`. Classes with multiple weekly sessions are supported.
+4. Click **Record absence** for an absent student. Only that student's row changes after Supabase confirms the `Absent` row.
+5. Click **Cancel record** to remove that matching `Absent` row. Existing `Present` rows are preserved and are never changed by this screen.
+6. You can view saved absence history on past dates, including dates that are no longer scheduled. On an unscheduled date, new absence records are disabled.
+
+### Monthly absence summary
+
+1. On **Absence**, click **📊 Absence summary**.
+2. Select a month, year, and either all classes or one class. The initial filters use the current month/year and all classes.
+3. The summary shows students with absences, total distinct student-days absent, and the dates in ascending order. Dates use `DD/MM/YYYY`.
+4. Click **Back to absences** to return. The summary reads only `Absent` rows from `attendance`; it does not save local state or change attendance or fees.
 
 ### Manage fees
 
-1. Open **Fees** and click **Add fee**.
-2. Choose a student, month, amount in VND, and a status (`Due`, `Paid`, or `Overdue`).
-3. Click **Save fee**. The page displays the student name, month/year, amount, and saved status.
-4. Click **Edit** to change the amount or status. Student and period remain unchanged for an existing fee.
-5. A second fee for the same student and period is rejected.
+1. Open **Fees**. The list initially shows the current month; combine the month, class, and status filters or choose **Reset filters**. Legacy records without a class remain visible when **All classes** is selected.
+2. Click **Calculate this month's fees** to open the calculator. Choose a month, class, whole-class or single-student scope, and Automatic (default) or Manual. Opening the page or calculator does not calculate or save anything; press **Preview fees** to read the schedule, absences, roster, and fee history and inspect every result.
+3. Configure each class as `monthly_fixed` or `per_session` from **Classes**. Automatic monthly fixed uses the entered monthly amount and creates no absence refund. Per session counts `class_schedules`, uses coach and court rates per session, and generates a coach-only credit for each recorded absence; unused credits carry into the next automatic period. Selecting a class and period fills the rates from the nearest earlier Automatic fee records, if available; different rates leave the inputs blank with a warning, and no suggestion is calculated or saved automatically.
+4. The preview allows individual students to switch to Manual and enter a final amount. Manual does not apply existing credits or recalculate the amount. Paid rows remain unchanged.
+5. The calculator is preview-only: it does not create, edit, or overwrite fee records. Review the result on screen; existing fee records and their details remain available below.
 
 ## Existing local data
 
@@ -108,6 +122,8 @@ The old `shuttle-club-manager-v1` data is not used by the new application and is
 - `index.html` — page structure and edit dialogs
 - `styles.css` — colors, layout, tables, and mobile styles
 - `app.js` — navigation, Supabase sign-in, and student/class/attendance/fee operations
+- `attendance-utils.js` — guarded absence writes, paginated monthly reads, and absence aggregation
+- `fees-utils.js` — isolated fee math, schedule counts, filters, and credit-chain validation
 - `supabase-config.js` — Supabase Project URL and publishable key
 - `manifest.webmanifest` — install name, colors, display mode, and relative scope/start URL
 - `app-icon.png` — supplied source artwork for the app icons
@@ -120,8 +136,12 @@ The old `shuttle-club-manager-v1` data is not used by the new application and is
 1. Sign in and confirm students/classes load from Supabase; empty tables should show empty lists, not sample records.
 2. With a record you are prepared to create, add/edit/delete a student and class; confirm the UI changes only after Supabase responds.
 3. Reload and confirm the server data appears again.
-4. Mark, edit, and unmark attendance for a chosen class/date, then reload and confirm it persists.
-5. Create one fee for a student/month you choose, edit its amount and status, reload, and confirm the record remains.
-6. Try creating another fee for the same student/month; it should be rejected. Confirm the Dashboard outstanding amount and fee reminders change.
-7. Check the displayed error if Supabase is unavailable or RLS denies an operation. These checks should use only records you approve on your own project.
-8. Open the gear menu and choose **Data backup**, then download the JSON. Check `formatVersion: 2`, `backedUpAt`, all five `tables` (including `class_schedules`), matching `counts`, and that each schedule's `class_id` exists in `classes`. On iPhone, use Safari's download controls to save the JSON to Files and confirm it can be opened.
+4. Run the fake-data-only automated tests with `node --test tests/*.test.js`.
+5. On an absence date shared by multiple classes, confirm **All classes** shows separate groups in schedule order, then filter each class. Record/cancel an absence in each group and confirm the other groups and existing `Present` rows remain unchanged. Change to a date with no classes, then reload to verify saved results.
+6. Open **Absence summary** and check all classes and one class, another month/year, multiple absences for one student, and the empty state. Confirm duplicate student/date rows count once and `Present` rows are excluded.
+7. Check the Fees page's default current-month filter, combine class and status filters, reset them, and confirm legacy classless fees appear under **All classes**. Open a record's details and confirm absent calculation fields are not fabricated.
+8. Use fake/demo data for the calculator tests: whole class and single student, monthly fixed and per-session, Manual override, prior credit carry-forward, Paid-row protection, nearest prior Automatic rate, missing periods, and differing rates. Confirm opening the calculator, changing the class/month, and previewing do not write data.
+9. On an iPhone-sized viewport, confirm the fee page does not overflow horizontally; the preview table should scroll inside its own container. Verify the day-one reminder is shown without starting a calculation.
+10. Check the displayed error if Supabase is unavailable or RLS denies a read. Automated tests use fake records; manual checks should use only records you approve on your own project.
+11. Open the gear menu and choose **Data backup**, then download the JSON. Check `formatVersion: 2`, `backedUpAt`, all five `tables` (including `class_schedules`), matching `counts`, and that each schedule's `class_id` exists in `classes`. On iPhone, use Safari's download controls to save the JSON to Files and confirm it can be opened.
+12. On iPhone, open the app in Safari using Live Server's network URL, verify the fee filters and list fit the screen, and check that the table can scroll horizontally without overflowing the page.

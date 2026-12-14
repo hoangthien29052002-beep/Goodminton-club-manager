@@ -77,6 +77,45 @@
     );
   }
 
+  function getWeekdayForDate(dateValue) {
+    if (typeof dateValue !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return null;
+    const date = new Date(`${dateValue}T00:00:00.000Z`);
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== dateValue) {
+      return null;
+    }
+    return date.getUTCDay() || 7;
+  }
+
+  function isScheduledOnDate(schedules, classId, dateValue) {
+    if (!Array.isArray(schedules) || typeof classId !== "string") return false;
+    const weekday = getWeekdayForDate(dateValue);
+    if (weekday === null) return false;
+    return schedules.some(schedule =>
+      schedule.class_id === classId && schedule.weekday === weekday
+    );
+  }
+
+  function getClassesScheduledOnDate(classes, schedules, dateValue) {
+    if (!Array.isArray(classes) || !Array.isArray(schedules)) return [];
+    const weekday = getWeekdayForDate(dateValue);
+    if (weekday === null) return [];
+
+    const schedulesByClass = new Map(schedules
+      .filter(schedule => schedule.weekday === weekday)
+      .map(schedule => [schedule.class_id, schedule]));
+
+    return classes
+      .filter(classItem => schedulesByClass.has(classItem.id))
+      .slice()
+      .sort((left, right) => {
+        const leftSchedule = schedulesByClass.get(left.id);
+        const rightSchedule = schedulesByClass.get(right.id);
+        return formatStoredTime(leftSchedule.start_time).localeCompare(formatStoredTime(rightSchedule.start_time)) ||
+          String(left.name || "").localeCompare(String(right.name || "")) ||
+          String(left.id).localeCompare(String(right.id));
+      });
+  }
+
   function normalizeSearchText(value) {
     return String(value || "")
       .toLocaleLowerCase("vi")
@@ -130,7 +169,9 @@
 
   return {
     filterClasses,
+    getClassesScheduledOnDate,
     getWeekDays,
+    isScheduledOnDate,
     WEEKDAY_CODES,
     formatStoredTime,
     normalizeSearchText,
