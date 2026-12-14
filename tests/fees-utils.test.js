@@ -6,17 +6,21 @@ const {
   buildFeePreviews,
   countScheduledSessions,
   confirmFeePayment,
+  deleteFeeRecord,
   fetchClassFeePolicies,
   fetchFeeRecords,
   fetchClassSchedules,
   fetchClassStudentIds,
+  fetchFeeCreditSettlements,
   filterFees,
   FEE_TYPES,
   findLatestAutomaticRates,
   getPendingFeePreviewRows,
+  getFeeMutationBlockers,
   getPreviousPeriod,
   saveFeePreviewRows,
   summarizeFeeTotals,
+  updateFeeRecord,
   validateCreditChain
 } = require("../fees-utils.js");
 
@@ -128,12 +132,40 @@ function createFeeSaveClient(options = {}) {
               call.filters.push(["in", column, values]);
               return query;
             },
+            is(column, value) {
+              call.filters.push(["is", column, value]);
+              return query;
+            },
             select() {
               return query;
             },
             async maybeSingle() {
               if (options.updateBehavior) return options.updateBehavior(record, call);
               return { data: record, error: null };
+            }
+          };
+          return query;
+        },
+        delete() {
+          calls.delete = calls.delete || [];
+          const call = { filters: [] };
+          calls.delete.push(call);
+          const query = {
+            eq(column, value) {
+              call.filters.push(["eq", column, value]);
+              return query;
+            },
+            is(column, value) {
+              call.filters.push(["is", column, value]);
+              return query;
+            },
+            select() {
+              return query;
+            },
+            async maybeSingle() {
+              if (options.deleteBehavior) return options.deleteBehavior(call);
+              const id = call.filters.find(filter => filter[1] === "id")?.[2];
+              return { data: { id }, error: null };
             }
           };
           return query;
@@ -941,6 +973,184 @@ test("payment confirmation writes only Paid, handles cancel and preserves old st
   assert.equal(paidClient.calls.update.length, 0);
 });
 
+test("blocks Automatic fee changes when later fees, unsettled credits, or settlements exist", () => {
+  const fee = {
+    id: "fee-1",
+    studentId: "s1",
+    period: "2026-01",
+    calculation_mode: "automatic",
+    credit_carried_forward: 0
+  };
+  assert.deepEqual(getFeeMutationBlockers([fee], [], fee), []);
+  assert.match(
+    getFeeMutationBlockers([
+      fee,
+      { id: "fee-2", studentId: "s1", period: "2026-02", calculation_mode: "manual" }
+    ], [], fee).join(" "),
+    /later fee/
+  );
+  assert.match(
+    getFeeMutationBlockers([{ ...fee, credit_carried_forward: 100 }], [], {
+      ...fee,
+      credit_carried_forward: 100
+    }).join(" "),
+    /unsettled carried credit/
+  );
+  assert.match(
+    getFeeMutationBlockers([fee], [{
+      student_id: "s1",
+      source_period: "2026-01",
+      settlement_period: "2026-02",
+      amount: 100
+    }], fee).join(" "),
+    /recorded credit settlement/
+  );
+  assert.match(
+    getFeeMutationBlockers([fee], [{
+      student_id: "s1",
+      source_period: "2025-12",
+      settlement_period: "2026-01",
+      amount: 100
+    }], fee).join(" "),
+    /recorded credit settlement/
+  );
+  assert.deepEqual(getFeeMutationBlockers([
+    fee,
+    { id: "fee-other", studentId: "s2", period: "2026-02", calculation_mode: "automatic" }
+  ], [], fee), []);
+  assert.deepEqual(getFeeMutationBlockers([{
+    ...fee,
+    calculation_mode: "manual",
+    credit_carried_forward: 500
+  }], [], {
+    ...fee,
+    calculation_mode: "manual",
+    credit_carried_forward: 500
+  }), []);
+  assert.match(getFeeMutationBlockers([
+    { ...fee, calculation_mode: "manual" },
+    { id: "fee-next", studentId: "s1", period: "2026-02", calculation_mode: "automatic" }
+  ], [], { ...fee, calculation_mode: "manual" }).join(" "), /later Automatic fee/);
+});
+
+test("updates only editable fields and clears stale Automatic calculation details", async () => {
+  const fee = {
+    id: "fee-1",
+    amount: 100000,
+    status: "Paid",
+    calculation_mode: "automatic"
+  };
+  const client = createFeeSaveClient({
+    updateBehavior: async (record, call) => ({
+      data: { ...fee, ...record, id: call.filters.find(filter => filter[1] === "id")[2] },
+      error: null
+    })
+  });
+  const updated = await updateFeeRecord(client, fee, {
+    amount: 125000,
+    status: "Due",
+    calculation_mode: "manual",
+    clearAutomaticDetails: true
+  });
+
+  assert.equal(updated.amount, 125000);
+  assert.equal(updated.status, "Due");
+  assert.equal(updated.calculation_mode, "manual");
+  assert.equal(client.calls.update.length, 1);
+  const update = client.calls.update[0].record;
+  assert.equal(update.calculation_mode, "manual");
+  assert.equal(update.calculation_details, null);
+  assert.equal(update.credit_carried_forward, null);
+  assert.deepEqual(Object.keys(update).sort(), [
+    "amount", "base_amount", "calculation_details", "calculation_mode",
+    "coach_rate", "court_rate", "credit_applied", "credit_brought_forward",
+    "credit_carried_forward", "credit_generated", "session_count", "status"
+  ].sort());
+  assert.deepEqual(client.calls.update[0].filters.slice(0, 3), [
+    ["eq", "id", "fee-1"],
+    ["eq", "amount", 100000],
+    ["eq", "status", "Paid"]
+  ]);
+
+  const statusOnlyClient = createFeeSaveClient({
+    updateBehavior: async (record, call) => ({
+      data: { ...fee, ...record, id: call.filters.find(filter => filter[1] === "id")[2] },
+      error: null
+    })
+  });
+  await updateFeeRecord(statusOnlyClient, fee, {
+    amount: 100000,
+    status: "Due"
+  });
+  assert.deepEqual(statusOnlyClient.calls.update[0].record, {
+    amount: 100000,
+    status: "Due"
+  });
+
+  const rlsClient = createFeeSaveClient({
+    updateBehavior: async () => ({
+      data: null,
+      error: { code: "42501", message: "permission denied" }
+    })
+  });
+  await assert.rejects(updateFeeRecord(rlsClient, fee, {
+    amount: 120000,
+    status: "Due"
+  }), /permission denied/);
+  assert.equal(fee.amount, 100000);
+  assert.equal(fee.status, "Paid");
+
+  const networkClient = createFeeSaveClient({
+    updateBehavior: async () => {
+      throw new Error("Failed to fetch");
+    }
+  });
+  await assert.rejects(updateFeeRecord(networkClient, fee, {
+    amount: 120000,
+    status: "Due"
+  }), /Failed to fetch/);
+});
+
+test("deletes only the selected fee ID and surfaces RLS/network failures", async () => {
+  const fee = {
+    id: "fee-delete",
+    studentId: "s1",
+    period: "2026-03",
+    amount: 90000,
+    status: "Due",
+    calculation_mode: "manual"
+  };
+  const client = createFeeSaveClient();
+  assert.deepEqual(await deleteFeeRecord(client, fee), { id: "fee-delete" });
+  assert.equal(client.calls.delete.length, 1);
+  assert.deepEqual(client.calls.delete[0].filters.slice(0, 4), [
+    ["eq", "id", "fee-delete"],
+    ["eq", "amount", 90000],
+    ["eq", "status", "Due"],
+    ["eq", "calculation_mode", "manual"]
+  ]);
+  assert.equal(client.calls.delete[0].filters.some(
+    filter => filter[0] === "eq" && filter[1] === "studentId" && filter[2] === "s1"
+  ), true);
+  const paidFee = { ...fee, id: "fee-paid", status: "Paid" };
+  assert.deepEqual(await deleteFeeRecord(createFeeSaveClient(), paidFee), { id: "fee-paid" });
+
+  const rlsClient = createFeeSaveClient({
+    deleteBehavior: async () => ({
+      data: null,
+      error: { code: "42501", message: "permission denied" }
+    })
+  });
+  await assert.rejects(deleteFeeRecord(rlsClient, fee), /permission denied/);
+
+  const networkClient = createFeeSaveClient({
+    deleteBehavior: async () => {
+      throw new Error("Failed to fetch");
+    }
+  });
+  await assert.rejects(deleteFeeRecord(networkClient, fee), /Failed to fetch/);
+});
+
 test("fetches fee records in exact-count pages and surfaces incomplete or denied reads", async () => {
   const rows = Array.from({ length: 1002 }, (_, id) => ({ id: `fee-${id}` }));
   const client = createFeeClient(rows);
@@ -963,6 +1173,55 @@ test("fetches fee records in exact-count pages and surfaces incomplete or denied
   await assert.rejects(
     fetchFeeRecords(createFeeClient(rows, { networkError: true })),
     /Failed to fetch/
+  );
+});
+
+test("fetches all settlements linked to the fee period with exact-count pagination", async () => {
+  const rows = Array.from({ length: 1002 }, (_, index) => ({
+    id: index + 1,
+    student_id: "s1",
+    source_period: index === 0 ? "2026-01" : "2025-12",
+    settlement_period: index === 0 ? "2025-12" : "2026-01",
+    amount: 100
+  }));
+  const calls = [];
+  const client = {
+    from(tableName) {
+      assert.equal(tableName, "fee_credit_settlements");
+      return {
+        select(columns, options) {
+          assert.equal(columns, "id,student_id,source_period,settlement_period,amount");
+          assert.equal(options.count, "exact");
+          const query = {
+            eq(column, value) {
+              query.studentId = [column, value];
+              return query;
+            },
+            or(filter) {
+              query.orFilter = filter;
+              return query;
+            },
+            order(column, options) {
+              query.orderBy = [column, options.ascending];
+              return query;
+            },
+            async range(from, to) {
+              calls.push({ from, to, studentId: query.studentId, orFilter: query.orFilter });
+              return { data: rows.slice(from, to + 1), error: null, count: rows.length };
+            }
+          };
+          return query;
+        }
+      };
+    }
+  };
+  const result = await fetchFeeCreditSettlements(client, "s1", "2026-01");
+  assert.equal(result.length, 1002);
+  assert.deepEqual(calls.map(call => [call.from, call.to]), [[0, 999], [1000, 1999]]);
+  assert.deepEqual(calls[0].studentId, ["student_id", "s1"]);
+  assert.equal(
+    calls[0].orFilter,
+    "source_period.eq.2026-01,settlement_period.eq.2026-01"
   );
 });
 

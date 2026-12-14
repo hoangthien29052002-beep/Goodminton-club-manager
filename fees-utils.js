@@ -636,6 +636,144 @@
     return { status: "paid" };
   }
 
+  function getFeeMutationBlockers(fees, settlements, fee) {
+    if (!Array.isArray(fees) || !Array.isArray(settlements)) {
+      throw new Error("Complete fee and credit-settlement records are required.");
+    }
+    if (!fee || typeof fee.studentId !== "string" || !fee.studentId ||
+        typeof fee.period !== "string" || !PERIOD_PATTERN.test(fee.period)) {
+      throw new Error("A valid fee record is required.");
+    }
+    const blockers = [];
+    const laterFees = fees.filter(candidate =>
+      candidate.id !== fee.id &&
+      candidate.studentId === fee.studentId &&
+      typeof candidate.period === "string" &&
+      candidate.period > fee.period
+    );
+    if (fee.calculation_mode === "automatic" && laterFees.length > 0) {
+      blockers.push("A later fee exists for this student; changing this Automatic fee could affect its carried credit.");
+    } else if (fee.calculation_mode !== "automatic" &&
+        laterFees.some(candidate => candidate.calculation_mode === "automatic")) {
+      blockers.push("A later Automatic fee could depend on this fee period's credit history.");
+    }
+
+    const carriedForward = Number(fee.credit_carried_forward);
+    if (fee.calculation_mode === "automatic" &&
+        Number.isFinite(carriedForward) && carriedForward > 0) {
+      blockers.push("This Automatic fee has an unsettled carried credit.");
+    }
+
+    if (settlements.some(settlement =>
+      settlement.student_id === fee.studentId &&
+      (settlement.source_period === fee.period ||
+        settlement.settlement_period === fee.period)
+    )) {
+      blockers.push("This fee period has a recorded credit settlement.");
+    }
+    return blockers;
+  }
+
+  function applyFeeMutationGuards(query, fee) {
+    const fields = [
+      ["studentId", fee.studentId],
+      ["period", fee.period],
+      ["class_id", fee.class_id],
+      ["fee_type", fee.fee_type],
+      ["session_count", fee.session_count],
+      ["coach_rate", fee.coach_rate],
+      ["court_rate", fee.court_rate],
+      ["base_amount", fee.base_amount],
+      ["credit_brought_forward", fee.credit_brought_forward],
+      ["credit_applied", fee.credit_applied],
+      ["credit_generated", fee.credit_generated],
+      ["credit_carried_forward", fee.credit_carried_forward]
+    ];
+    return fields.reduce((current, [column, value]) =>
+      value === null || value === undefined
+        ? current.is(column, null)
+        : current.eq(column, value), query);
+  }
+
+  async function updateFeeRecord(client, fee, changes) {
+    if (!client || typeof client.from !== "function") {
+      throw new Error("A signed-in Supabase client is required.");
+    }
+    if (!fee || typeof fee.id !== "string" || !fee.id) {
+      throw new Error("A valid fee record is required.");
+    }
+    if (!changes || typeof changes !== "object") throw new Error("Fee changes are required.");
+    const amount = requireVndAmount(changes.amount, "Fee amount");
+    if (!["Due", "Overdue", "Paid"].includes(changes.status)) {
+      throw new Error("A valid fee status is required.");
+    }
+
+    const update = { amount, status: changes.status };
+    if (changes.calculation_mode !== undefined) {
+      if (changes.calculation_mode !== "automatic" && changes.calculation_mode !== "manual") {
+        throw new Error("A valid calculation mode is required.");
+      }
+      update.calculation_mode = changes.calculation_mode;
+    }
+    if (changes.clearAutomaticDetails === true) {
+      if (update.calculation_mode !== "manual") {
+        throw new Error("Automatic details can only be cleared when switching to Manual.");
+      }
+      Object.assign(update, {
+        session_count: null,
+        coach_rate: null,
+        court_rate: null,
+        base_amount: null,
+        credit_brought_forward: null,
+        credit_applied: null,
+        credit_generated: null,
+        credit_carried_forward: null,
+        calculation_details: null
+      });
+    }
+
+    let query = client.from("fees")
+      .update(update)
+      .eq("id", fee.id)
+      .eq("amount", fee.amount)
+      .eq("status", fee.status);
+    query = fee.calculation_mode === undefined || fee.calculation_mode === null
+      ? query.is("calculation_mode", null)
+      : query.eq("calculation_mode", fee.calculation_mode);
+    query = applyFeeMutationGuards(query, fee);
+    const response = await query.select("*").maybeSingle();
+    if (response?.error) throw new Error(response.error.message || String(response.error));
+    if (!response?.data || response.data.id !== fee.id ||
+        Number(response.data.amount) !== amount || response.data.status !== changes.status) {
+      throw new Error("Fee was not updated; it may have changed or been deleted.");
+    }
+    return response.data;
+  }
+
+  async function deleteFeeRecord(client, fee) {
+    if (!client || typeof client.from !== "function") {
+      throw new Error("A signed-in Supabase client is required.");
+    }
+    if (!fee || typeof fee.id !== "string" || !fee.id) {
+      throw new Error("A valid fee record is required.");
+    }
+    let query = client.from("fees")
+      .delete()
+      .eq("id", fee.id)
+      .eq("amount", fee.amount)
+      .eq("status", fee.status);
+    query = fee.calculation_mode === undefined || fee.calculation_mode === null
+      ? query.is("calculation_mode", null)
+      : query.eq("calculation_mode", fee.calculation_mode);
+    query = applyFeeMutationGuards(query, fee);
+    const response = await query.select("id").maybeSingle();
+    if (response?.error) throw new Error(response.error.message || String(response.error));
+    if (!response?.data || response.data.id !== fee.id) {
+      throw new Error("Fee was not deleted; it may have changed or already been deleted.");
+    }
+    return response.data;
+  }
+
   async function fetchClassFeePolicies(client, pageSize = 1000) {
     if (!client || typeof client.from !== "function") {
       throw new Error("A signed-in Supabase client is required.");
@@ -645,6 +783,23 @@
       .select("class_id,fee_type", { count: "exact" })
       .order("class_id", { ascending: true })
       .range(from, to), pageSize, "class_fee_policies");
+  }
+
+  async function fetchFeeCreditSettlements(client, studentId, period, pageSize = 1000) {
+    if (!client || typeof client.from !== "function") {
+      throw new Error("A signed-in Supabase client is required.");
+    }
+    if (typeof studentId !== "string" || !studentId) {
+      throw new Error("A valid student ID is required.");
+    }
+    parsePeriod(period);
+    return fetchExactPages((from, to) => client
+      .from("fee_credit_settlements")
+      .select("id,student_id,source_period,settlement_period,amount", { count: "exact" })
+      .eq("student_id", studentId)
+      .or(`source_period.eq.${period},settlement_period.eq.${period}`)
+      .order("id", { ascending: true })
+      .range(from, to), pageSize, "fee_credit_settlements");
   }
 
   async function fetchFeeRecords(client, pageSize = 1000, fromPeriod = "") {
@@ -789,6 +944,7 @@
     FEE_TYPES,
     getPendingFeePreviewRows,
     fetchClassFeePolicies,
+    fetchFeeCreditSettlements,
     fetchFeeRecords,
     findLatestAutomaticRates,
     fetchClassSchedules,
@@ -796,8 +952,11 @@
     filterFees,
     getPreviousPeriod,
     confirmFeePayment,
+    deleteFeeRecord,
+    getFeeMutationBlockers,
     saveFeePreviewRows,
     summarizeFeeTotals,
+    updateFeeRecord,
     validateCreditChain
   };
 });

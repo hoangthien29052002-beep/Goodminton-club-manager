@@ -865,6 +865,9 @@ button.calendar-session-card:hover { border-color: #9ac76b; background: #f5fae9;
 .fee-detail-list dt { color: var(--pico-muted-color); }
 .fee-detail-list dd { margin: 0; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
 .fee-details-article { width: min(42rem, calc(100vw - 2rem)); }
+.fee-edit-form { display: grid; gap: 0.75rem; }
+.fee-detail-actions { flex-wrap: wrap; }
+.fee-detail-actions button { min-width: 0; }
 .fee-details-article pre {
   max-height: 16rem;
   padding: 0.75rem;
@@ -881,6 +884,8 @@ button.calendar-session-card:hover { border-color: #9ac76b; background: #f5fae9;
   .fee-automatic-fields { padding: 0.85rem; }
   .fee-detail-list > div { grid-template-columns: minmax(0, 1fr) minmax(7rem, 1fr); gap: 0.5rem; }
   .fee-details-article { padding: 0.8rem; }
+  .fee-detail-actions { align-items: stretch; }
+  .fee-detail-actions button { width: 100%; margin: 0; }
 }
 
 .fee-page-actions { justify-content: flex-end; flex-wrap: wrap; }

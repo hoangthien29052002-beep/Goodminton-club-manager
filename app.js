@@ -88,6 +88,30 @@ const vietnameseText = {
   "Could not confirm payment:": "Không thể xác nhận thanh toán:",
   "Fee record no longer exists.": "Khoản học phí không còn tồn tại.",
   "Fee status could not be updated; it may already be Paid.": "Không cập nhật được trạng thái; khoản này có thể đã Paid.",
+  "Edit fee": "Sửa học phí",
+  "Delete fee": "Xóa học phí",
+  "Save changes": "Lưu thay đổi",
+  "Cancel": "Hủy",
+  "Fee amount": "Số tiền học phí",
+  "Payment status": "Trạng thái thanh toán",
+  "Confirm editing a Paid fee?": "Xác nhận sửa khoản học phí đã thanh toán?",
+  "Confirm deleting a Paid fee?": "Xác nhận xóa khoản học phí đã thanh toán?",
+  "Delete fee for {student}, period {period}, amount {amount}?": "Xóa học phí của {student}, kỳ {period}, số tiền {amount}?",
+  "Fee data changed. Reload the fee and try again.": "Dữ liệu học phí đã thay đổi. Hãy tải lại khoản học phí rồi thử lại.",
+  "Fee amount must be a non-negative whole number of VND.": "Số tiền học phí phải là số nguyên VND không âm.",
+  "Fee amount is required.": "Vui lòng nhập số tiền học phí.",
+  "Could not update fee:": "Không thể sửa học phí:",
+  "Fee updated.": "Đã cập nhật học phí.",
+  "Could not delete fee:": "Không thể xóa học phí:",
+  "Fee deleted.": "Đã xóa học phí.",
+  "This Automatic fee affects a later fee period or credit settlement. It cannot be changed or deleted safely.": "Khoản Automatic này ảnh hưởng kỳ sau hoặc khoản hoàn đã quyết toán. Không thể sửa hoặc xóa an toàn.",
+  "A later fee exists for this student; changing this Automatic fee could affect its carried credit.": "Đã có học phí ở kỳ sau của học viên này; sửa khoản Automatic có thể ảnh hưởng số dư chuyển kỳ.",
+  "A later Automatic fee could depend on this fee period's credit history.": "Học phí Automatic ở kỳ sau có thể phụ thuộc lịch sử khoản hoàn của kỳ này.",
+  "This Automatic fee has an unsettled carried credit.": "Khoản Automatic này còn số dư hoàn chưa quyết toán.",
+  "This fee period has a recorded credit settlement.": "Kỳ học phí này đã có ghi nhận quyết toán khoản hoàn.",
+  "Complete fee and credit-settlement records are required.": "Cần tải đầy đủ học phí và dữ liệu quyết toán khoản hoàn.",
+  "Fee was not updated; it may have changed or been deleted.": "Không cập nhật được học phí; dữ liệu có thể đã thay đổi hoặc bị xóa.",
+  "Fee was not deleted; it may have changed or already been deleted.": "Không xóa được học phí; dữ liệu có thể đã thay đổi hoặc đã bị xóa.",
   "Saving": "Đang lưu",
   "Saved": "Đã lưu",
   "Failed": "Thất bại",
@@ -1198,7 +1222,33 @@ function renderFeeDetailContent(fee) {
       student: student?.name || fee.studentId
     }))}</h2>
     <dl class="fee-detail-list">${items}</dl>
-    ${detailsText ? `<section><h3>${t("Calculation details")}</h3><pre>${escapeHtml(detailsText)}</pre></section>` : ""}`;
+    ${detailsText ? `<section><h3>${t("Calculation details")}</h3><pre>${escapeHtml(detailsText)}</pre></section>` : ""}
+    <div class="actions fee-detail-actions">
+      <button type="button" class="secondary" data-fee-edit="${escapeHtml(fee.id)}">${t("Edit fee")}</button>
+      <button type="button" class="secondary" data-fee-delete="${escapeHtml(fee.id)}">${t("Delete fee")}</button>
+    </div>`;
+}
+
+function renderFeeEditForm(fee) {
+  return `
+    <h2>${t("Edit fee")}</h2>
+    <form data-fee-edit-form="${escapeHtml(fee.id)}" class="fee-edit-form">
+      <label>${t("Fee amount")}
+        <input name="amount" type="number" min="0" step="1" inputmode="numeric" required
+          value="${escapeHtml(String(fee.amount))}">
+      </label>
+      <label>${t("Payment status")}
+        <select name="status" required>
+          <option value="Due" ${fee.status === "Due" ? "selected" : ""}>${t("Due")}</option>
+          <option value="Overdue" ${fee.status === "Overdue" ? "selected" : ""}>${t("Overdue")}</option>
+          <option value="Paid" ${fee.status === "Paid" ? "selected" : ""}>${t("Paid")}</option>
+        </select>
+      </label>
+      <div class="actions fee-detail-actions">
+        <button type="button" data-fee-edit-save="${escapeHtml(fee.id)}">${t("Save changes")}</button>
+        <button type="button" class="secondary" data-fee-edit-cancel="${escapeHtml(fee.id)}">${t("Cancel")}</button>
+      </div>
+    </form>`;
 }
 
 function applyFeeListFilters() {
@@ -2513,6 +2563,101 @@ async function confirmFeePaymentFromList(button) {
   }
 }
 
+async function loadCurrentFeeForMutation(feeId) {
+  const feeRecords = await feeUtils.fetchFeeRecords(supabaseClient);
+  validateFeeSnapshot(data.students, feeRecords);
+  const matches = feeRecords.filter(fee => fee.id === feeId);
+  if (matches.length !== 1) throw new Error(t("Fee data changed. Reload the fee and try again."));
+  const original = data.fees.find(fee => fee.id === feeId);
+  if (!original || stableFeeSnapshot(matches[0]) !== stableFeeSnapshot(original)) {
+    throw new Error(t("Fee data changed. Reload the fee and try again."));
+  }
+
+  const settlements = await feeUtils.fetchFeeCreditSettlements(
+    supabaseClient,
+    matches[0].studentId,
+    matches[0].period
+  );
+  return { fee: matches[0], feeRecords, settlements };
+}
+
+function assertFeeMutationSafe(feeRecords, settlements, fee) {
+  const blockers = feeUtils.getFeeMutationBlockers(feeRecords, settlements, fee);
+  if (blockers.length) {
+    throw new Error([
+      t("This Automatic fee affects a later fee period or credit settlement. It cannot be changed or deleted safely."),
+      ...blockers.map(message => t(message))
+    ].join(" "));
+  }
+}
+
+async function saveFeeEdit(form) {
+  const feeId = form.dataset.feeEditForm;
+  const original = data.fees.find(fee => fee.id === feeId);
+  if (!original) throw new Error(t("Fee data changed. Reload the fee and try again."));
+  const rawAmount = form.elements.amount.value;
+  if (rawAmount === "") throw new Error(t("Fee amount is required."));
+  const amount = Number(rawAmount);
+  if (!Number.isSafeInteger(amount) || amount < 0) {
+    throw new Error(t("Fee amount must be a non-negative whole number of VND."));
+  }
+  const status = form.elements.status.value;
+  const amountChanged = amount !== Number(original.amount);
+  if (!amountChanged && status === original.status) return;
+
+  if (original.status === "Paid" && !window.confirm(t("Confirm editing a Paid fee?"))) return;
+
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const { fee, feeRecords, settlements } = await loadCurrentFeeForMutation(feeId);
+    if (amountChanged && fee.calculation_mode === "automatic") {
+      assertFeeMutationSafe(feeRecords, settlements, fee);
+    }
+    const changes = { amount, status };
+    if (amountChanged && fee.calculation_mode === "automatic") {
+      changes.calculation_mode = "manual";
+      changes.clearAutomaticDetails = true;
+    }
+    const updated = await feeUtils.updateFeeRecord(supabaseClient, fee, changes);
+    const index = data.fees.findIndex(item => item.id === feeId);
+    if (index === -1) data.fees.push(updated);
+    else data.fees[index] = updated;
+    updateFeeRecordRows();
+    document.getElementById("fee-details-content").innerHTML = renderFeeDetailContent(updated);
+    showToast(t("Fee updated."), "success");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function deleteFeeFromDetails(feeId) {
+  const original = data.fees.find(fee => fee.id === feeId);
+  if (!original) throw new Error(t("Fee data changed. Reload the fee and try again."));
+  const student = data.students.find(item => item.id === original.studentId);
+  const confirmation = formatFeeMessage(
+    "Delete fee for {student}, period {period}, amount {amount}?",
+    {
+      student: student?.name || original.studentId,
+      period: formatFeePeriod(original.period),
+      amount: formatFeeAmount(original.amount)
+    }
+  );
+  if (!window.confirm(confirmation)) return;
+  if (original.status === "Paid" &&
+      !window.confirm(t("Confirm deleting a Paid fee?"))) return;
+
+  const { fee, feeRecords, settlements } = await loadCurrentFeeForMutation(feeId);
+  if (fee.calculation_mode === "automatic") {
+    assertFeeMutationSafe(feeRecords, settlements, fee);
+  }
+  await feeUtils.deleteFeeRecord(supabaseClient, fee);
+  data.fees = data.fees.filter(item => item.id !== feeId);
+  updateFeeRecordRows();
+  document.getElementById("fee-details-dialog").close();
+  showToast(t("Fee deleted."), "success");
+}
+
 function renderFees() {
   const requestVersion = ++feesLoadVersion;
   app.innerHTML = `
@@ -2825,6 +2970,49 @@ document.addEventListener("click", async event => {
     }
     document.getElementById("fee-details-content").innerHTML = renderFeeDetailContent(fee);
     document.getElementById("fee-details-dialog").showModal();
+    return;
+  }
+  const feeEditButton = event.target.closest("[data-fee-edit]");
+  if (feeEditButton) {
+    const fee = data.fees.find(item => item.id === feeEditButton.dataset.feeEdit);
+    if (!fee) {
+      showToast(t("Fee data changed. Reload the fee and try again."), "error");
+      return;
+    }
+    document.getElementById("fee-details-content").innerHTML = renderFeeEditForm(fee);
+    return;
+  }
+  const feeEditCancelButton = event.target.closest("[data-fee-edit-cancel]");
+  if (feeEditCancelButton) {
+    const fee = data.fees.find(item => item.id === feeEditCancelButton.dataset.feeEditCancel);
+    if (fee) {
+      document.getElementById("fee-details-content").innerHTML = renderFeeDetailContent(fee);
+    }
+    return;
+  }
+  const feeEditSaveButton = event.target.closest("[data-fee-edit-save]");
+  if (feeEditSaveButton) {
+    const form = feeEditSaveButton.closest("[data-fee-edit-form]");
+    if (!form || feeEditSaveButton.disabled) return;
+    if (!form.reportValidity()) return;
+    try {
+      await saveFeeEdit(form);
+    } catch (error) {
+      showToast(`${t("Could not update fee:")} ${error.message || String(error)}`, "error");
+    }
+    return;
+  }
+  const feeDeleteButton = event.target.closest("[data-fee-delete]");
+  if (feeDeleteButton) {
+    if (feeDeleteButton.disabled) return;
+    feeDeleteButton.disabled = true;
+    try {
+      await deleteFeeFromDetails(feeDeleteButton.dataset.feeDelete);
+    } catch (error) {
+      showToast(`${t("Could not delete fee:")} ${error.message || String(error)}`, "error");
+    } finally {
+      feeDeleteButton.disabled = false;
+    }
     return;
   }
   const target = event.target.closest("[data-close-dialog]");
@@ -3202,6 +3390,10 @@ function openClassDialog(id = "") {
   renderClassScheduleInputs(schedules);
   document.getElementById("class-dialog").showModal();
 }
+
+document.addEventListener("submit", event => {
+  if (event.target.matches("[data-fee-edit-form]")) event.preventDefault();
+});
 
 document.addEventListener("change", event => {
   if (event.target.matches("#fee-period-filter, #fee-class-filter, #fee-status-filter")) {
