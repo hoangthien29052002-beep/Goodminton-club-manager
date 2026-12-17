@@ -1,8 +1,11 @@
 const LANGUAGE_KEY = "shuttle-club-language";
 const STUDENT_COLUMNS = "id,name,phone,classId,learningStatus";
 const classScheduleUtils = window.GoodmintonClassSchedules;
+const calendarUtils = window.GoodmintonCalendar;
+const calendarDataUtils = window.GoodmintonCalendarData;
 const attendanceUtils = window.GoodmintonAttendance;
 const feeUtils = window.GoodmintonFees;
+const expenseUtils = window.GoodmintonExpenses;
 
 const vietnameseText = {
   "Shuttle Club": "Goodminton",
@@ -261,6 +264,40 @@ const vietnameseText = {
   "Classes": "Lớp học",
   "Absence": "Nghỉ học",
   "Fees": "Học phí",
+  "Income and expenses": "Thu chi",
+  "Expense management": "Quản lý thu chi",
+  "Month": "Tháng",
+  "Income": "Thu",
+  "Expenses": "Chi phí",
+  "Total fees collected": "Tổng học phí đã thu",
+  "Total recorded expenses": "Tổng chi phí đã ghi nhận",
+  "Difference (income - recorded expenses)": "Chênh lệch thu chi",
+  "No expenses recorded": "Chưa ghi nhận chi phí",
+  "Difference reflects recorded expenses only; it is not actual profit.": "Chênh lệch chỉ tính từ các khoản chi đã ghi nhận, không khẳng định lợi nhuận thực tế.",
+  "Expense type": "Loại chi phí",
+  "Court": "Tiền sân",
+  "Shuttlecocks": "Tiền cầu",
+  "Equipment": "Dụng cụ",
+  "Other": "Khác",
+  "Note": "Ghi chú",
+  "Optional note": "Ghi chú không bắt buộc",
+  "Add expense": "Thêm chi phí",
+  "Save expense": "Lưu chi phí",
+  "Edit expense": "Sửa chi phí",
+  "Delete expense": "Xóa chi phí",
+  "Cancel edit": "Hủy sửa",
+  "No expenses this month.": "Tháng này chưa có chi phí.",
+  "Loading expenses...": "Đang tải thu chi...",
+  "Could not load expenses:": "Không thể tải chi phí:",
+  "Could not save expense:": "Không thể lưu chi phí:",
+  "Could not delete expense:": "Không thể xóa chi phí:",
+  "Expense saved.": "Đã lưu chi phí.",
+  "Expense updated.": "Đã cập nhật chi phí.",
+  "Expense deleted.": "Đã xóa chi phí.",
+  "Delete this expense?": "Xóa khoản chi phí này?",
+  "Expense amount is required.": "Vui lòng nhập số tiền chi phí.",
+  "Expense amount must be a non-negative whole number of VND.": "Số tiền chi phí phải là số nguyên VND không âm.",
+  "A valid expense category is required.": "Vui lòng chọn loại chi phí hợp lệ.",
   "Settings": "Cài đặt",
   "Settings menu": "Menu cài đặt",
   "Back to Overview": "Quay lại Tổng quan",
@@ -270,6 +307,73 @@ const vietnameseText = {
   "Next week": "Tuần sau",
   "Today": "Hôm nay",
   "No class scheduled on this day.": "Ngày này không có lớp học.",
+  "Busy and free time": "Thời gian bận và rảnh",
+  "Calendar controls": "Điều khiển lịch",
+  "Week": "Tuần",
+  "Day": "Ngày",
+  "Previous day": "Ngày trước",
+  "Next day": "Ngày sau",
+  "Date": "Ngày",
+  "Show free time": "Hiển thị thời gian rảnh",
+  "Free": "Rảnh",
+  "Add schedule": "Thêm lịch",
+  "+ Add schedule": "+ Thêm lịch",
+  "Quick work schedule": "Lịch đi làm nhanh",
+  "Loading calendar...": "Đang tải lịch...",
+  "Could not load calendar:": "Không thể tải lịch:",
+  "Supabase returned an unexpected calendar response.": "Supabase trả về dữ liệu lịch không đúng định dạng.",
+  "Schedule details": "Chi tiết lịch",
+  "Schedule saved.": "Đã lưu lịch.",
+  "Could not save schedule:": "Không thể lưu lịch:",
+  "Could not cancel this day:": "Không thể hủy ngày này:",
+  "Could not restore exception:": "Không thể hoàn tác ngoại lệ:",
+  "Could not delete schedule:": "Không thể xóa lịch:",
+  "Cancelled": "Đã hủy",
+  "Leave": "Nghỉ phép",
+  "Leave or holiday": "Nghỉ phép hoặc lễ",
+  "Cancelled for this day": "Đã hủy riêng ngày này",
+  "Undo cancellation": "Hoàn tác hủy",
+  "Undo exception": "Hoàn tác ngoại lệ",
+  "Cancel only this day": "Hủy riêng ngày này",
+  "Delete entire series": "Xóa toàn bộ chuỗi",
+  "Choose edit scope": "Chọn phạm vi chỉnh sửa",
+  "This is a repeating schedule. Choose which occurrences to change.": "Đây là lịch lặp lại. Hãy chọn các ngày cần thay đổi.",
+  "Only this day": "Chỉ ngày này",
+  "This day and future days": "Ngày này và các ngày sau",
+  "Stop repeating from this day": "Dừng lặp từ ngày này",
+  "Entire series": "Toàn bộ chuỗi",
+  "Edit the entire series? Existing exceptions will be checked before saving.": "Chỉnh sửa toàn bộ chuỗi? Các ngoại lệ hiện có sẽ được kiểm tra trước khi lưu.",
+  "Delete the entire repeating series? Other schedules will not be affected.": "Xóa toàn bộ chuỗi lặp? Các lịch khác không bị ảnh hưởng.",
+  "Cancelled this day only.": "Đã hủy riêng ngày này.",
+  "Stop from the first day? This deletes the entire series and its exceptions.": "Dừng từ ngày đầu tiên? Thao tác này xóa toàn bộ chuỗi và các ngoại lệ.",
+  "Stop repeating from this day? Future exceptions will be deleted permanently.": "Dừng lặp từ ngày này? Các ngoại lệ tương lai sẽ bị xóa vĩnh viễn.",
+  "Stop repeating from this day? Earlier occurrences will be kept.": "Dừng lặp từ ngày này? Các lần xuất hiện trước đó sẽ được giữ lại.",
+  "Repeating schedule stopped.": "Đã dừng lịch lặp.",
+  "Could not stop repeating schedule:": "Không thể dừng lịch lặp:",
+  "Exception restored.": "Đã hoàn tác ngoại lệ.",
+  "Schedule deleted.": "Đã xóa lịch.",
+  "The schedule series no longer exists.": "Chuỗi lịch không còn tồn tại.",
+  "End time must be later than start time.": "Giờ kết thúc phải sau giờ bắt đầu.",
+  "Title": "Tiêu đề",
+  "Start date": "Ngày bắt đầu",
+  "Start time": "Giờ bắt đầu",
+  "End time": "Giờ kết thúc",
+  "Type": "Loại",
+  "Work": "Đi làm",
+  "Personal": "Cá nhân",
+  "Note": "Ghi chú",
+  "Repeat": "Lặp lại",
+  "Repeat rule": "Quy tắc lặp",
+  "Does not repeat": "Không lặp",
+  "Weekly": "Hằng tuần",
+  "Repeat end": "Kết thúc lặp",
+  "No end date": "Không có ngày kết thúc",
+  "On a specific date": "Đến ngày cụ thể",
+  "Repeat end date": "Ngày kết thúc chuỗi",
+  "Mark as leave or holiday": "Đánh dấu nghỉ phép hoặc nghỉ lễ",
+  "Save schedule": "Lưu lịch",
+  "Edit schedule": "Chỉnh sửa lịch",
+  "Free time is shown only from schedules entered in this app. It does not prove that every personal commitment has been added.": "Thời gian rảnh chỉ được tính từ lịch đã nhập trong ứng dụng này. Không thể chắc chắn mọi việc cá nhân đã được nhập.",
   "Data backup": "Sao lưu dữ liệu",
   "Create and download a JSON copy of the club data visible to your account.": "Tạo và tải tệp JSON chứa dữ liệu câu lạc bộ mà tài khoản của bạn được phép xem.",
   "Backup time": "Thời gian sao lưu",
@@ -463,7 +567,16 @@ function applyTranslations() {
   document.getElementById("language-toggle").textContent = language === "en" ? "Tiếng Việt" : "English";
 }
 
-let data = { students: [], classes: [], classSchedules: [], classFeePolicies: [], attendance: [], fees: [] };
+let data = {
+  students: [],
+  classes: [],
+  classSchedules: [],
+  classFeePolicies: [],
+  attendance: [],
+  fees: [],
+  personalSchedules: [],
+  personalScheduleExceptions: []
+};
 let attendanceSelectedDate = "";
 let attendanceSelectedClassId = "";
 const UNASSIGNED_CLASS_FILTER = "__unassigned__";
@@ -472,7 +585,12 @@ let studentClassFilter = "";
 let studentStatusFilter = "";
 let classSearch = "";
 let classWeekdayFilter = "";
-let calendarWeekStart = null;
+let calendarMode = "";
+let calendarAnchorDate = "";
+let calendarShowFree = false;
+let calendarLoading = false;
+let calendarLoadError = "";
+let calendarEventMap = new Map();
 let pendingStudentDeleteId = "";
 let studentDeleteInProgress = false;
 const app = document.getElementById("app");
@@ -486,6 +604,10 @@ let feePeriodFilter = getCurrentFeePeriod();
 let feeClassFilter = "";
 let feeStatusFilter = "";
 let feeCalculatorOpen = false;
+let expensePeriod = getCurrentFeePeriod();
+let expenseRecords = [];
+let expenseEditingId = "";
+let expensesLoadVersion = 0;
 let absenceSummaryLoadVersion = 0;
 let lastBackupAt = null;
 let toastTimeout = null;
@@ -1026,6 +1148,7 @@ function navigate() {
   }
   closeSettingsMenu();
   const route = location.hash.replace("#", "") || "overview";
+  if (route !== "expenses") expensesLoadVersion += 1;
   if (route !== "overview" && route !== "fees") {
     feesLoadVersion += 1;
     feesLoading = false;
@@ -1054,6 +1177,7 @@ function navigate() {
       } : {});
     },
     fees: renderFees,
+    expenses: renderExpenses,
     backup: renderBackup,
     calendar: renderCalendar
   };
@@ -1103,66 +1227,537 @@ function localDateValue(date) {
   return `${year}-${month}-${day}`;
 }
 
-function renderCalendar() {
-  if (!calendarWeekStart) {
-    calendarWeekStart = classScheduleUtils.getWeekDays(new Date())[0].date;
-  }
-  const days = classScheduleUtils.getWeekDays(calendarWeekStart);
-  const locale = language === "vi" ? "vi-VN" : "en-GB";
-  const weekRange = `${formatCalendarDate(days[0].date, locale)} – ${formatCalendarDate(days[6].date, locale)}`;
-  const today = new Date();
-  const classesById = new Map(data.classes.map(item => [item.id, item]));
-  const dayColumns = days.map(({ date, weekday }) => {
-    const sessions = data.classSchedules
-      .filter(schedule => schedule.weekday === weekday)
-      .map(schedule => {
-        const classItem = classesById.get(schedule.class_id);
-        if (!classItem) return null;
-        const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
-        return {
-          classItem,
-          startTime,
-          endTime: endTime(startTime, schedule.duration_minutes)
-        };
-      })
-      .filter(session => session !== null)
-      .sort((left, right) => left.startTime.localeCompare(right.startTime));
-    const dayName = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][weekday - 1];
-    const sessionCards = sessions.map(session => `
-      <button type="button" class="calendar-session-card" data-calendar-class="${escapeHtml(session.classItem.id)}" aria-label="${t("View class details")}: ${escapeHtml(t(session.classItem.name))}, ${session.startTime}–${session.endTime}">
-        <strong>${escapeHtml(t(session.classItem.name))}</strong>
-        <span class="calendar-session-time">${session.startTime}–${session.endTime}</span>
-        <span class="calendar-session-coach">${escapeHtml(t(session.classItem.coach))}</span>
-      </button>`).join("");
-    const isToday = date.getFullYear() === today.getFullYear() &&
-      date.getMonth() === today.getMonth() &&
-      date.getDate() === today.getDate();
+function currentTimeInTimeZone(timeZone = "Asia/Ho_Chi_Minh", now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, part.value]));
+  return `${values.hour}:${values.minute}`;
+}
 
-    return `<section class="calendar-day${isToday ? " is-today" : ""}">
-      <header class="calendar-day-header">
-        <h2>${t(dayName)}</h2>
-        <time datetime="${localDateValue(date)}">${formatCalendarDate(date, locale, { day: "numeric", month: "short", year: "numeric" })}</time>
+function calendarDateRange() {
+  const anchor = calendarAnchorDate || calendarUtils.todayInTimeZone();
+  if (calendarMode === "day") return [anchor];
+  return calendarUtils.getWeekDates(anchor).map(item => item.date);
+}
+
+function buildCalendarEvents(dateValue) {
+  const events = [];
+  const weekday = calendarUtils.weekdayForDate(dateValue);
+  const classesById = new Map(data.classes.map(item => [item.id, item]));
+  for (const schedule of data.classSchedules.filter(item => item.weekday === weekday)) {
+    const classItem = classesById.get(schedule.class_id);
+    if (!classItem) continue;
+    const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
+    events.push({
+      id: `class:${dateValue}:${schedule.id}`,
+      source: "class",
+      date: dateValue,
+      title: classItem.name,
+      startTime,
+      endTime: endTime(startTime, schedule.duration_minutes),
+      note: classItem.coach || "",
+      eventType: "class",
+      classId: classItem.id
+    });
+  }
+  for (const series of data.personalSchedules) {
+    const occurrences = calendarUtils.generateOccurrences(
+      series,
+      dateValue,
+      dateValue,
+      data.personalScheduleExceptions,
+      true
+    );
+    for (const occurrence of occurrences) {
+      events.push({
+        id: `personal:${occurrence.date}:${series.id}:${occurrence.exceptionId || "base"}`,
+        source: "personal",
+        date: occurrence.date,
+        seriesId: series.id,
+        series,
+        exceptionId: occurrence.exceptionId,
+        cancelled: Boolean(occurrence.cancelled),
+        title: occurrence.title,
+        startTime: occurrence.startTime,
+        endTime: occurrence.endTime,
+        note: occurrence.note,
+        eventType: occurrence.eventType,
+        isLeave: occurrence.isLeave,
+        isException: occurrence.isException
+      });
+    }
+  }
+  return events.sort((left, right) =>
+    left.startTime.localeCompare(right.startTime) ||
+    left.title.localeCompare(right.title)
+  );
+}
+
+function calendarEventStyle(event) {
+  const start = calendarUtils.timeToMinutes(event.startTime);
+  const end = calendarUtils.timeToMinutes(event.endTime);
+  const clippedStart = Math.max(start, 300);
+  const clippedEnd = Math.min(end, 1380);
+  if (clippedEnd <= clippedStart) return "display:none";
+  const top = ((clippedStart - 300) / 60) * 60;
+  const height = ((clippedEnd - clippedStart) / 60) * 60;
+  return `top:${top}px;height:${Math.max(height, 32)}px;left:${event.leftPercent}%;width:${event.widthPercent}%`;
+}
+
+function renderCalendarEvent(event) {
+  const typeClass = event.source === "class"
+    ? "class"
+    : event.eventType === "work" ? "work" : "personal";
+  const overlap = event.columns > 1 ? " is-overlap" : "";
+  const cancelled = event.cancelled ? " is-cancelled" : "";
+  const label = event.cancelled
+    ? `${t("Cancelled")}: ${event.title}`
+    : `${event.title}, ${event.startTime}–${event.endTime}`;
+  return `
+    <button type="button"
+      class="calendar-time-event calendar-event-${typeClass}${overlap}${cancelled}"
+      style="${calendarEventStyle(event)}"
+      data-calendar-event="${escapeHtml(event.id)}"
+      aria-label="${escapeHtml(label)}">
+      <strong>${escapeHtml(event.title)}</strong>
+      <span>${event.startTime}–${event.endTime}</span>
+      ${event.isLeave ? `<small>${t("Leave")}</small>` : ""}
+      ${event.cancelled ? `<small>${t("Cancelled")}</small>` : ""}
+    </button>`;
+}
+
+function renderCalendarDay(dateValue) {
+  const events = buildCalendarEvents(dateValue);
+  const laidOut = calendarUtils.layoutOverlapEvents(events);
+  for (const event of laidOut) calendarEventMap.set(event.id, event);
+  const busy = laidOut.filter(event => !event.cancelled);
+  const freeSlots = calendarShowFree
+    ? calendarUtils.getFreeSlots(busy.map(event => ({ startTime: event.startTime, endTime: event.endTime })))
+    : [];
+  const freeHtml = freeSlots.map(slot => {
+    const start = calendarUtils.timeToMinutes(slot.startTime);
+    const end = calendarUtils.timeToMinutes(slot.endTime);
+    return `<button type="button" class="calendar-free-slot"
+      style="top:${((start - 300) / 60) * 60}px;height:${((end - start) / 60) * 60}px"
+      data-calendar-empty="${escapeHtml(dateValue)}" data-calendar-time="${slot.startTime}"
+      aria-label="${t("Add schedule")}: ${slot.startTime}–${slot.endTime}">
+      ${t("Free")} · ${slot.startTime}–${slot.endTime}
+    </button>`;
+  }).join("");
+  const eventHtml = laidOut.map(renderCalendarEvent).join("");
+  const today = calendarUtils.todayInTimeZone();
+  const isToday = dateValue === today;
+  const current = currentTimeInTimeZone();
+  const currentMinutes = calendarUtils.timeToMinutes(current);
+  const currentLine = isToday && currentMinutes >= 300 && currentMinutes <= 1380
+    ? `<span class="calendar-current-line" style="top:${((currentMinutes - 300) / 60) * 60}px"></span>`
+    : "";
+  const slots = Array.from({ length: 18 }, (_, index) => {
+    const time = `${String(index + 5).padStart(2, "0")}:00`;
+    return `<button type="button" class="calendar-time-slot" data-calendar-empty="${escapeHtml(dateValue)}" data-calendar-time="${time}" aria-label="${t("Add schedule")} ${time}"></button>`;
+  }).join("");
+  const dayName = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][calendarUtils.weekdayForDate(dateValue) - 1];
+  return `
+    <section class="calendar-day-column${isToday ? " is-today" : ""}">
+      <header class="calendar-day-heading">
+        <strong>${t(dayName)}</strong>
+        <time datetime="${dateValue}">${formatCalendarDate(calendarUtils.parseDate(dateValue), language === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "short", timeZone: "Asia/Ho_Chi_Minh" })}</time>
       </header>
-      <div class="calendar-day-sessions">
-        ${sessionCards || `<p class="calendar-empty">${t("No class scheduled on this day.")}</p>`}
+      <div class="calendar-day-track">
+        ${slots}${freeHtml}${eventHtml}${currentLine}
       </div>
     </section>`;
-  }).join("");
+}
 
+function renderCalendarView() {
+  calendarEventMap = new Map();
+  const dates = calendarDateRange();
+  const locale = language === "vi" ? "vi-VN" : "en-GB";
+  const rangeLabel = dates.length === 1
+    ? formatCalendarDate(calendarUtils.parseDate(dates[0]), locale, { dateStyle: "long", timeZone: "Asia/Ho_Chi_Minh" })
+    : `${formatCalendarDate(calendarUtils.parseDate(dates[0]), locale, { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" })} – ${formatCalendarDate(calendarUtils.parseDate(dates[dates.length - 1]), locale, { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" })}`;
+  const timeLabels = Array.from({ length: 18 }, (_, index) =>
+    `<span style="top:${56 + index * 60}px">${String(index + 5).padStart(2, "0")}:00</span>`
+  ).join("");
   app.innerHTML = `
     <section class="page-heading calendar-page-heading">
-      <div><h1>${t("My Calendar")}</h1><p>${t("Weekly class schedule")}</p></div>
-      <button type="button" class="secondary calendar-back-overview" data-back-overview>${t("Back to Overview")}</button>
-    </section>
-    <section class="calendar-controls" aria-label="${t("Weekly class schedule")}">
-      <div class="calendar-week-navigation">
-        <button type="button" class="secondary" data-calendar-previous>${t("Previous week")}</button>
-        <button type="button" class="secondary" data-calendar-today>${t("Today")}</button>
-        <button type="button" class="secondary" data-calendar-next>${t("Next week")}</button>
+      <div><h1>${t("My Calendar")}</h1><p>${t("Busy and free time")}</p></div>
+      <div class="actions calendar-page-actions">
+        <button type="button" data-calendar-add>${t("+ Add schedule")}</button>
+        <button type="button" class="secondary" data-calendar-work>${t("Quick work schedule")}</button>
       </div>
-      <p class="calendar-week-range" aria-live="polite">${weekRange}</p>
     </section>
-    <div class="calendar-week-grid" aria-label="${t("Weekly class schedule")}">${dayColumns}</div>`;
+    <section class="calendar-controls" aria-label="${t("Calendar controls")}">
+      <div class="calendar-mode-switch">
+        <button type="button" class="${calendarMode === "week" ? "active" : "secondary"}" data-calendar-mode="week">${t("Week")}</button>
+        <button type="button" class="${calendarMode === "day" ? "active" : "secondary"}" data-calendar-mode="day">${t("Day")}</button>
+      </div>
+      <div class="calendar-week-navigation">
+        <button type="button" class="secondary" data-calendar-previous>${calendarMode === "week" ? t("Previous week") : t("Previous day")}</button>
+        <button type="button" class="secondary" data-calendar-today>${t("Today")}</button>
+        <button type="button" class="secondary" data-calendar-next>${calendarMode === "week" ? t("Next week") : t("Next day")}</button>
+      </div>
+      <label class="calendar-date-picker">${t("Date")}
+        <input type="date" id="calendar-date-picker" value="${calendarAnchorDate || calendarUtils.todayInTimeZone()}">
+      </label>
+      <label class="calendar-free-toggle">
+        <input type="checkbox" id="calendar-free-toggle" ${calendarShowFree ? "checked" : ""}>
+        ${t("Show free time")}
+      </label>
+      <p class="calendar-week-range" aria-live="polite">${rangeLabel}</p>
+    </section>
+    <section class="calendar-time-grid-shell">
+      <div class="calendar-time-axis">${timeLabels}</div>
+      <div class="calendar-time-grid calendar-${calendarMode}">${dates.map(renderCalendarDay).join("")}</div>
+    </section>
+    <p class="calendar-disclaimer">${t("Free time is shown only from schedules entered in this app. It does not prove that every personal commitment has been added.")}</p>`;
+}
+
+async function refreshCalendarData() {
+  const result = await calendarDataUtils.fetchCalendarData(supabaseClient, calendarUtils);
+  data.personalSchedules = result.schedules;
+  data.personalScheduleExceptions = result.exceptions;
+}
+
+async function renderCalendar() {
+  if (!calendarMode) calendarMode = window.matchMedia("(max-width: 600px)").matches ? "day" : "week";
+  if (!calendarAnchorDate) calendarAnchorDate = calendarUtils.todayInTimeZone();
+  calendarLoading = true;
+  calendarLoadError = "";
+  app.innerHTML = `<section class="panel"><p class="empty-state">${t("Loading calendar...")}</p></section>`;
+  try {
+    await refreshCalendarData();
+    calendarLoading = false;
+    renderCalendarView();
+  } catch (error) {
+    calendarLoading = false;
+    calendarLoadError = error.message || String(error);
+    app.innerHTML = `
+      <section class="page-heading"><div><h1>${t("My Calendar")}</h1></div></section>
+      <section class="panel">
+        <p class="empty-state">${escapeHtml(`${t("Could not load calendar:")} ${calendarLoadError}`)}</p>
+        <div class="actions" style="justify-content:center;padding-bottom:1rem">
+          <button type="button" data-calendar-retry>${t("Retry")}</button>
+        </div>
+      </section>`;
+  }
+}
+
+function setPersonalRecurrenceVisibility(form) {
+  const recurrence = form.elements.recurrence_rule.value;
+  const fieldset = form.querySelector(".calendar-recurrence-fieldset");
+  const isOneDay = form.elements.edit_mode.value === "one";
+  fieldset.hidden = isOneDay;
+  if (isOneDay) return;
+  const weekdays = form.querySelector("#calendar-weekday-options");
+  weekdays.hidden = recurrence !== "weekly";
+  form.elements.recurrence_end_mode.disabled = recurrence !== "weekly";
+  const endMode = form.elements.recurrence_end_mode.value;
+  const showEndDate = recurrence === "weekly" && endMode === "on_date";
+  form.querySelector("#calendar-recurrence-end-date-label").hidden = !showEndDate;
+  form.elements.recurrence_end_date.disabled = !showEndDate;
+  form.elements.recurrence_end_date.required = showEndDate;
+}
+
+function openPersonalCalendarDialog(options = {}) {
+  const form = document.getElementById("personal-calendar-form");
+  form.reset();
+  const event = options.event;
+  const series = options.series || event?.series;
+  const mode = options.mode || "new";
+  const selectedDate = options.date || event?.date || calendarAnchorDate || calendarUtils.todayInTimeZone();
+  form.elements.edit_mode.value = mode;
+  form.elements.original_date.value = options.originalDate || event?.date || selectedDate;
+  form.elements.id.value = mode === "new" ? "" : series?.id || "";
+  form.elements.title.value = options.title || event?.title || series?.title || "";
+  form.elements.start_date.value = mode === "one" || mode === "split"
+    ? selectedDate
+    : series?.start_date || selectedDate;
+  form.elements.start_time.value = calendarUtils.normalizeTime(
+    options.startTime || event?.startTime || series?.start_time || "08:00"
+  );
+  form.elements.end_time.value = calendarUtils.normalizeTime(
+    options.endTime || event?.endTime || series?.end_time || "09:00"
+  );
+  form.elements.event_type.value = options.eventType || event?.eventType || series?.event_type || "personal";
+  form.elements.note.value = options.note || event?.note || series?.note || "";
+  form.elements.recurrence_rule.value = mode === "one" ? "none" : series?.recurrence_rule || options.recurrenceRule || "none";
+  form.elements.recurrence_end_mode.value = series?.recurrence_end_date ? "on_date" : "none";
+  form.elements.recurrence_end_date.value = series?.recurrence_end_date || "";
+  form.elements.is_leave.checked = Boolean(event?.isLeave);
+  const weekdays = series?.recurrence_weekdays || options.weekdays || [];
+  for (const checkbox of form.querySelectorAll('[name="recurrence_weekdays"]')) {
+    checkbox.checked = weekdays.includes(Number(checkbox.value));
+  }
+  setPersonalRecurrenceVisibility(form);
+  document.getElementById("personal-calendar-title").textContent = mode === "new"
+    ? t("Add schedule")
+    : t("Edit schedule");
+  document.getElementById("personal-calendar-dialog").showModal();
+}
+
+function openCalendarScopeDialog(eventId) {
+  const event = calendarEventMap.get(eventId);
+  if (!event || !event.series) return;
+  const dialog = document.getElementById("calendar-scope-dialog");
+  dialog.dataset.calendarEventId = eventId;
+  dialog.showModal();
+}
+
+function openCalendarEventDetails(eventId) {
+  const event = calendarEventMap.get(eventId);
+  if (!event) return;
+  if (event.source === "class") {
+    openClassDetailsDialog(event.classId);
+    return;
+  }
+  const recurring = event.series?.recurrence_rule === "weekly";
+  const actions = event.cancelled
+    ? `<button type="button" class="secondary" data-calendar-detail-restore="${escapeHtml(eventId)}">${t("Undo cancellation")}</button>`
+    : recurring
+      ? `<button type="button" data-calendar-detail-edit="${escapeHtml(eventId)}">${t("Edit")}</button>
+         <button type="button" class="secondary" data-calendar-detail-cancel="${escapeHtml(eventId)}">${t("Cancel only this day")}</button>
+         <button type="button" class="contrast" data-calendar-detail-delete="${escapeHtml(eventId)}">${t("Delete entire series")}</button>`
+      : `<button type="button" data-calendar-detail-edit="${escapeHtml(eventId)}">${t("Edit")}</button>
+         <button type="button" class="contrast" data-calendar-detail-delete="${escapeHtml(eventId)}">${t("Delete")}</button>`;
+  const restore = event.isException && !event.cancelled
+    ? `<button type="button" class="secondary" data-calendar-detail-restore="${escapeHtml(eventId)}">${t("Undo exception")}</button>`
+    : "";
+  document.getElementById("calendar-event-content").innerHTML = `
+    <div class="calendar-event-detail">
+      <h3>${escapeHtml(event.title)}</h3>
+      <p><strong>${event.date}</strong> · ${event.startTime}–${event.endTime}</p>
+      ${event.note ? `<p>${escapeHtml(event.note)}</p>` : ""}
+      ${event.isLeave ? `<p class="calendar-leave-badge">${t("Leave or holiday")}</p>` : ""}
+      ${event.cancelled ? `<p class="calendar-cancelled-badge">${t("Cancelled for this day")}</p>` : ""}
+      <div class="actions calendar-event-actions">${actions}${restore}</div>
+    </div>`;
+  document.getElementById("calendar-event-dialog").showModal();
+}
+
+function readPersonalCalendarForm(form) {
+  const startTime = form.elements.start_time.value;
+  const endTime = form.elements.end_time.value;
+  if (!calendarUtils.validateTimeRange(startTime, endTime)) throw new Error(t("End time must be later than start time."));
+  const recurrenceRule = form.elements.recurrence_rule.value;
+  const recurrenceEndMode = form.elements.recurrence_end_mode.value;
+  const weekdays = recurrenceRule === "weekly"
+    ? Array.from(form.querySelectorAll('[name="recurrence_weekdays"]:checked')).map(input => Number(input.value))
+    : [];
+  if (recurrenceRule === "weekly") calendarUtils.normalizeWeekdays(weekdays);
+  return {
+    id: form.elements.id.value,
+    editMode: form.elements.edit_mode.value,
+    originalDate: form.elements.original_date.value,
+    title: form.elements.title.value.trim(),
+    event_type: form.elements.event_type.value,
+    start_date: form.elements.start_date.value,
+    start_time: startTime,
+    end_time: endTime,
+    recurrence_rule: recurrenceRule,
+    recurrence_weekdays: weekdays,
+    recurrence_end_date: recurrenceRule === "weekly" && recurrenceEndMode === "on_date" && form.elements.recurrence_end_date.value
+      ? form.elements.recurrence_end_date.value
+      : null,
+    note: form.elements.note.value.trim(),
+    status: "busy",
+    is_leave: form.elements.is_leave.checked
+  };
+}
+
+async function savePersonalCalendarForm(form) {
+  const record = readPersonalCalendarForm(form);
+  const now = new Date().toISOString();
+  const existingSeries = data.personalSchedules.find(item => item.id === record.id);
+
+  if (record.editMode === "one") {
+    if (!existingSeries) throw new Error(t("The schedule series no longer exists."));
+    const existingException = data.personalScheduleExceptions.find(item =>
+      item.series_id === record.id && item.original_date === record.originalDate
+    );
+    const exception = {
+      id: existingException?.id || uid("exception"),
+      series_id: record.id,
+      original_date: record.originalDate,
+      exception_type: "modify",
+      replacement_title: record.title,
+      replacement_start_time: record.start_time,
+      replacement_end_time: record.end_time,
+      replacement_note: record.note,
+      is_leave: record.is_leave,
+      updated_at: now
+    };
+    const { error } = await supabaseClient
+      .from("personal_schedule_exceptions")
+      .upsert(exception, { onConflict: "series_id,original_date" });
+    if (error) throw error;
+  } else if (record.editMode === "split") {
+    if (!existingSeries) throw new Error(t("The schedule series no longer exists."));
+    const split = calendarUtils.splitSeries(
+      existingSeries,
+      record.originalDate,
+      {
+        title: record.title,
+        event_type: record.event_type,
+        start_time: record.start_time,
+        end_time: record.end_time,
+        recurrence_rule: record.recurrence_rule,
+        recurrence_weekdays: record.recurrence_weekdays,
+        recurrence_end_date: record.recurrence_end_date,
+        note: record.note
+      },
+      uid("series")
+    );
+    const { error } = await supabaseClient.rpc("split_personal_schedule", {
+      p_series_id: existingSeries.id,
+      p_from_date: record.originalDate,
+      p_new_id: split.newSeries.id,
+      p_title: split.newSeries.title,
+      p_event_type: split.newSeries.event_type,
+      p_start_time: split.newSeries.start_time,
+      p_end_time: split.newSeries.end_time,
+      p_recurrence_rule: split.newSeries.recurrence_rule,
+      p_recurrence_weekdays: split.newSeries.recurrence_weekdays,
+      p_recurrence_end_date: split.newSeries.recurrence_end_date,
+      p_note: split.newSeries.note
+    });
+    if (error) throw error;
+  } else if (record.editMode === "series") {
+    if (!existingSeries) throw new Error(t("The schedule series no longer exists."));
+    const changedSeries = {
+      ...existingSeries,
+      title: record.title,
+      event_type: record.event_type,
+      start_date: record.start_date,
+      start_time: record.start_time,
+      end_time: record.end_time,
+      recurrence_rule: record.recurrence_rule,
+      recurrence_weekdays: record.recurrence_weekdays,
+      recurrence_end_date: record.recurrence_end_date,
+      note: record.note,
+      updated_at: now
+    };
+    calendarUtils.validateExceptionsForSeries(
+      changedSeries,
+      data.personalScheduleExceptions
+    );
+    const { error } = await supabaseClient
+      .from("personal_schedules")
+      .update(changedSeries)
+      .eq("id", existingSeries.id);
+    if (error) throw error;
+  } else {
+    const row = {
+      id: record.id || uid("series"),
+      title: record.title,
+      event_type: record.event_type,
+      start_date: record.start_date,
+      start_time: record.start_time,
+      end_time: record.end_time,
+      recurrence_rule: record.recurrence_rule,
+      recurrence_weekdays: record.recurrence_weekdays,
+      recurrence_end_date: record.recurrence_end_date,
+      note: record.note,
+      status: "busy",
+      updated_at: now
+    };
+    const { error } = record.id
+      ? await supabaseClient.from("personal_schedules").update(row).eq("id", record.id)
+      : await supabaseClient.from("personal_schedules").insert(row);
+    if (error) throw error;
+  }
+  document.getElementById("personal-calendar-dialog").close();
+  await refreshCalendarData();
+  renderCalendarView();
+  showToast(t("Schedule saved."), "success");
+}
+
+async function cancelCalendarOccurrence(eventId) {
+  const event = calendarEventMap.get(eventId);
+  if (!event || event.source !== "personal") return;
+  const existing = data.personalScheduleExceptions.find(item =>
+    item.series_id === event.seriesId && item.original_date === event.date
+  );
+  const row = {
+    id: existing?.id || uid("exception"),
+    series_id: event.seriesId,
+    original_date: event.date,
+    exception_type: "cancel",
+    replacement_title: null,
+    replacement_start_time: null,
+    replacement_end_time: null,
+    replacement_note: null,
+    is_leave: false,
+    updated_at: new Date().toISOString()
+  };
+  const { error } = await supabaseClient
+    .from("personal_schedule_exceptions")
+    .upsert(row, { onConflict: "series_id,original_date" });
+  if (error) throw error;
+  await refreshCalendarData();
+  renderCalendarView();
+  showToast(t("Cancelled this day only."), "success");
+}
+
+async function stopCalendarOccurrence(eventId) {
+  const event = calendarEventMap.get(eventId);
+  if (!event || event.source !== "personal" || !event.series) return;
+  const stopDate = event.date;
+  const futureExceptions = data.personalScheduleExceptions.filter(item =>
+    item.series_id === event.seriesId && item.original_date >= stopDate
+  );
+  const deletingWholeSeries = stopDate === event.series.start_date;
+  const confirmation = deletingWholeSeries
+    ? t("Stop from the first day? This deletes the entire series and its exceptions.")
+    : futureExceptions.length
+      ? t("Stop repeating from this day? Future exceptions will be deleted permanently.")
+      : t("Stop repeating from this day? Earlier occurrences will be kept.");
+  if (!confirm(confirmation)) return;
+  const stop = calendarUtils.stopSeries(event.series, stopDate);
+  await calendarDataUtils.stopSchedule(
+    supabaseClient,
+    event.seriesId,
+    stopDate,
+    stop.deleteSeries || futureExceptions.length > 0
+  );
+  await refreshCalendarData();
+  renderCalendarView();
+  showToast(
+    stop.deleteSeries ? t("Schedule deleted.") : t("Repeating schedule stopped."),
+    "success"
+  );
+}
+
+async function restoreCalendarException(eventId) {
+  const event = calendarEventMap.get(eventId);
+  if (!event || event.source !== "personal" || !event.exceptionId) return;
+  const { error } = await supabaseClient
+    .from("personal_schedule_exceptions")
+    .delete()
+    .eq("id", event.exceptionId);
+  if (error) throw error;
+  await refreshCalendarData();
+  renderCalendarView();
+  showToast(t("Exception restored."), "success");
+}
+
+async function deleteCalendarSeries(eventId) {
+  const event = calendarEventMap.get(eventId);
+  if (!event || event.source !== "personal") return;
+  const confirmation = t("Delete the entire repeating series? Other schedules will not be affected.");
+  if (!confirm(confirmation)) return;
+  const { error } = await supabaseClient
+    .from("personal_schedules")
+    .delete()
+    .eq("id", event.seriesId);
+  if (error) throw error;
+  await refreshCalendarData();
+  renderCalendarView();
+  showToast(t("Schedule deleted."), "success");
 }
 
 function formatFeeAmount(amount) {
@@ -1971,7 +2566,10 @@ function updateFeeBatchForm(form) {
   const selectedStudentId = studentSelect.value;
   studentSelect.replaceChildren(new Option(t("Choose a student"), ""));
   data.students
-    .filter(student => String(student.classId) === String(classId))
+    .filter(student =>
+      String(student.classId) === String(classId) &&
+      student.learningStatus === "Active"
+    )
     .forEach(student => studentSelect.add(new Option(student.name, student.id)));
   if (Array.from(studentSelect.options).some(option => option.value === selectedStudentId)) {
     studentSelect.value = selectedStudentId;
@@ -2748,7 +3346,188 @@ function renderFeesView() {
   applyFeeListFilters();
 }
 
+function renderExpenseForm() {
+  const editing = expenseRecords.find(record => record.id === expenseEditingId) || null;
+  const period = editing?.period || expensePeriod;
+  return `
+    <section class="panel expense-form-panel">
+      <h2>${t(editing ? "Edit expense" : "Add expense")}</h2>
+      <form id="expense-form" data-expense-id="${escapeHtml(editing?.id || "")}">
+        <div class="grid expense-form-grid">
+          <label>${t("Month")}
+            <input name="period" type="month" required value="${escapeHtml(period)}">
+          </label>
+          <label>${t("Expense type")}
+            <select name="category" required>
+              ${expenseUtils.CATEGORIES.map(category =>
+                `<option value="${category}" ${category === (editing?.category || "court") ? "selected" : ""}>${t({
+                  court: "Court",
+                  shuttle: "Shuttlecocks",
+                  equipment: "Equipment",
+                  other: "Other"
+                }[category])}</option>`
+              ).join("")}
+            </select>
+          </label>
+          <label>${t("Amount")}
+            <input name="amount" type="number" min="0" step="1" inputmode="numeric" required
+              value="${editing ? escapeHtml(String(editing.amount)) : ""}">
+          </label>
+          <label>${t("Optional note")}
+            <input name="note" type="text" maxlength="500" value="${escapeHtml(editing?.note || "")}">
+          </label>
+        </div>
+        <div class="actions expense-form-actions">
+          <button type="submit">${t(editing ? "Save changes" : "Save expense")}</button>
+          ${editing ? `<button type="button" class="secondary" data-cancel-expense-edit>${t("Cancel edit")}</button>` : ""}
+        </div>
+      </form>
+    </section>`;
+}
+
+function renderExpensesView() {
+  const summary = expenseUtils.summarizeMonth(data.fees, expenseRecords, expensePeriod);
+  const rows = expenseRecords.slice()
+    .sort((left, right) => left.id.localeCompare(right.id))
+    .map(expense => `
+      <tr data-expense-row="${escapeHtml(expense.id)}">
+        <td data-label="${t("Expense type")}">${t({
+          court: "Court",
+          shuttle: "Shuttlecocks",
+          equipment: "Equipment",
+          other: "Other"
+        }[expense.category])}</td>
+        <td data-label="${t("Note")}">${expense.note ? escapeHtml(expense.note) : "—"}</td>
+        <td data-label="${t("Amount")}">${formatFeeAmount(expense.amount)}</td>
+        <td data-label="${t("Actions")}"><div class="actions expense-row-actions">
+          <button type="button" class="secondary" data-edit-expense="${escapeHtml(expense.id)}">${t("Edit")}</button>
+          <button type="button" class="contrast" data-delete-expense="${escapeHtml(expense.id)}">${t("Delete")}</button>
+        </div></td>
+      </tr>`).join("");
+  app.innerHTML = `
+    <section class="page-heading expense-page-heading">
+      <div><h1>${t("Income and expenses")}</h1><p>${t("Expense management")}</p></div>
+      <label class="expense-period-control">${t("Month")}
+        <input id="expense-period-filter" type="month" required value="${escapeHtml(expensePeriod)}">
+      </label>
+    </section>
+    <section class="metric-grid expense-statistics" aria-label="${t("Income and expenses")}">
+      <div class="metric-card"><span>${t("Total fees collected")}</span><strong>${formatFeeAmount(summary.income)}</strong></div>
+      <div class="metric-card"><span>${t("Total recorded expenses")}</span><strong>${summary.hasExpenses ? formatFeeAmount(summary.expenses) : t("No expenses recorded")}</strong></div>
+      <div class="metric-card"><span>${t("Difference (income - recorded expenses)")}</span><strong>${summary.hasExpenses ? formatFeeAmount(summary.difference) : t("No expenses recorded")}</strong></div>
+    </section>
+    <p class="expense-disclaimer" role="note">${t("Difference reflects recorded expenses only; it is not actual profit.")}</p>
+    ${renderExpenseForm()}
+    <section class="panel expense-records-panel">
+      <h2>${t("Expenses")} — ${escapeHtml(formatFeePeriod(expensePeriod))}</h2>
+      <div class="table-wrap">
+        <table class="expense-table">
+          <thead><tr><th>${t("Expense type")}</th><th>${t("Note")}</th><th>${t("Amount")}</th><th>${t("Actions")}</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="4" class="empty-state">${t("No expenses this month.")}</td></tr>`}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderExpenses() {
+  const requestVersion = ++expensesLoadVersion;
+  const feeRequestVersion = ++feesLoadVersion;
+  app.innerHTML = `
+    <section class="page-heading"><div><h1>${t("Income and expenses")}</h1></div></section>
+    <section class="panel"><p class="empty-state">${t("Loading expenses...")}</p></section>`;
+  Promise.all([
+    expenseUtils.fetchExpenses(supabaseClient, expensePeriod),
+    refreshFeeData(feeRequestVersion)
+  ]).then(([expenses]) => {
+    if (requestVersion !== expensesLoadVersion ||
+        location.hash.replace("#", "") !== "expenses") return;
+    expenseRecords = expenses;
+    expenseEditingId = "";
+    clearPersistentMessage("expenses");
+    renderExpensesView();
+  }).catch(error => {
+    if (requestVersion !== expensesLoadVersion ||
+        location.hash.replace("#", "") !== "expenses") return;
+    const message = `${t("Could not load expenses:")} ${error.message || String(error)}`;
+    app.innerHTML = `
+      <section class="page-heading"><div><h1>${t("Income and expenses")}</h1></div></section>
+      <section class="panel">
+        <p class="empty-state">${escapeHtml(message)}</p>
+        <div class="actions expense-error-actions">
+          <button type="button" data-retry-expenses>${t("Retry")}</button>
+        </div>
+      </section>`;
+    showToast(message, "error");
+  });
+}
+
+async function submitExpenseForm(form) {
+  const button = form.querySelector('button[type="submit"]');
+  if (!form.reportValidity() || button.disabled) return;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  const expense = {
+    id: form.dataset.expenseId || uid("e"),
+    period: form.elements.period.value,
+    category: form.elements.category.value,
+    amount: form.elements.amount.value,
+    note: form.elements.note.value
+  };
+  try {
+    const saved = form.dataset.expenseId
+      ? await expenseUtils.updateExpense(supabaseClient, expense)
+      : await expenseUtils.insertExpense(supabaseClient, expense);
+    expenseRecords = expenseRecords.filter(item => item.id !== saved.id);
+    if (saved.period === expensePeriod) expenseRecords.push(saved);
+    expenseEditingId = "";
+    renderExpensesView();
+    showToast(t(form.dataset.expenseId ? "Expense updated." : "Expense saved."), "success");
+  } catch (error) {
+    showToast(`${t("Could not save expense:")} ${error.message || String(error)}`, "error");
+  } finally {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }
+}
+
+async function deleteExpenseFromList(button) {
+  const expense = expenseRecords.find(item => item.id === button.dataset.deleteExpense);
+  if (!expense || button.disabled) return;
+  if (!window.confirm(t("Delete this expense?"))) return;
+  button.disabled = true;
+  try {
+    await expenseUtils.deleteExpense(supabaseClient, expense.id);
+    expenseRecords = expenseRecords.filter(item => item.id !== expense.id);
+    if (expenseEditingId === expense.id) expenseEditingId = "";
+    renderExpensesView();
+    showToast(t("Expense deleted."), "success");
+  } catch (error) {
+    showToast(`${t("Could not delete expense:")} ${error.message || String(error)}`, "error");
+    button.disabled = false;
+  }
+}
+
 document.addEventListener("click", async event => {
+  if (event.target.closest("[data-retry-expenses]")) {
+    renderExpenses();
+    return;
+  }
+  const editExpenseButton = event.target.closest("[data-edit-expense]");
+  if (editExpenseButton) {
+    expenseEditingId = editExpenseButton.dataset.editExpense;
+    renderExpensesView();
+    return;
+  }
+  if (event.target.closest("[data-cancel-expense-edit]")) {
+    expenseEditingId = "";
+    renderExpensesView();
+    return;
+  }
+  const deleteExpenseButton = event.target.closest("[data-delete-expense]");
+  if (deleteExpenseButton) {
+    await deleteExpenseFromList(deleteExpenseButton);
+    return;
+  }
   const openFeeCalculatorButton = event.target.closest("[data-open-fee-calculator]");
   if (openFeeCalculatorButton) {
     feeCalculatorOpen = true;
@@ -3040,19 +3819,128 @@ document.addEventListener("click", async event => {
     return;
   }
 
+  if (event.target.closest("[data-calendar-retry]")) {
+    await renderCalendar();
+    return;
+  }
+  if (event.target.closest("[data-calendar-add]")) {
+    openPersonalCalendarDialog();
+    return;
+  }
+  if (event.target.closest("[data-calendar-work]")) {
+    openPersonalCalendarDialog({
+      title: t("Work"),
+      eventType: "work",
+      recurrenceRule: "weekly",
+      weekdays: [1, 2, 3, 4, 5],
+      startTime: "08:00",
+      endTime: "17:00"
+    });
+    return;
+  }
+  const calendarModeButton = event.target.closest("[data-calendar-mode]");
+  if (calendarModeButton) {
+    calendarMode = calendarModeButton.dataset.calendarMode;
+    renderCalendarView();
+    return;
+  }
   if (event.target.closest("[data-calendar-previous]")) {
-    calendarWeekStart = classScheduleUtils.shiftWeek(calendarWeekStart || new Date(), -1);
-    renderCalendar();
+    calendarAnchorDate = calendarUtils.addDays(
+      calendarAnchorDate || calendarUtils.todayInTimeZone(),
+      calendarMode === "week" ? -7 : -1
+    );
+    renderCalendarView();
     return;
   }
   if (event.target.closest("[data-calendar-next]")) {
-    calendarWeekStart = classScheduleUtils.shiftWeek(calendarWeekStart || new Date(), 1);
-    renderCalendar();
+    calendarAnchorDate = calendarUtils.addDays(
+      calendarAnchorDate || calendarUtils.todayInTimeZone(),
+      calendarMode === "week" ? 7 : 1
+    );
+    renderCalendarView();
     return;
   }
   if (event.target.closest("[data-calendar-today]")) {
-    calendarWeekStart = classScheduleUtils.getWeekDays(new Date())[0].date;
-    renderCalendar();
+    calendarAnchorDate = calendarUtils.todayInTimeZone();
+    renderCalendarView();
+    return;
+  }
+  const calendarEventButton = event.target.closest("[data-calendar-event]");
+  if (calendarEventButton) {
+    openCalendarEventDetails(calendarEventButton.dataset.calendarEvent);
+    return;
+  }
+  const calendarEmptyButton = event.target.closest("[data-calendar-empty]");
+  if (calendarEmptyButton) {
+    openPersonalCalendarDialog({
+      date: calendarEmptyButton.dataset.calendarEmpty,
+      startTime: calendarEmptyButton.dataset.calendarTime,
+      endTime: calendarUtils.minutesToTime(calendarUtils.timeToMinutes(calendarEmptyButton.dataset.calendarTime) + 60)
+    });
+    return;
+  }
+  const calendarScopeButton = event.target.closest("[data-calendar-scope]");
+  if (calendarScopeButton) {
+    const eventId = calendarScopeButton.closest("#calendar-scope-dialog").dataset.calendarEventId;
+    const calendarEvent = calendarEventMap.get(eventId);
+    if (!calendarEvent) return;
+    const scope = calendarScopeButton.dataset.calendarScope;
+    document.getElementById("calendar-scope-dialog").close();
+    if (scope === "one") {
+      openPersonalCalendarDialog({ mode: "one", event: calendarEvent });
+    } else if (scope === "future") {
+      openPersonalCalendarDialog({ mode: "split", event: calendarEvent });
+    } else if (scope === "stop") {
+      try {
+        await stopCalendarOccurrence(eventId);
+      } catch (error) {
+        showToast(`${t("Could not stop repeating schedule:")} ${error.message || String(error)}`, "error");
+      }
+    } else if (scope === "all" && confirm(t("Edit the entire series? Existing exceptions will be checked before saving."))) {
+      openPersonalCalendarDialog({ mode: "series", series: calendarEvent.series });
+    }
+    return;
+  }
+  const calendarDetailEdit = event.target.closest("[data-calendar-detail-edit]");
+  if (calendarDetailEdit) {
+    const calendarEvent = calendarEventMap.get(calendarDetailEdit.dataset.calendarDetailEdit);
+    if (!calendarEvent) return;
+    document.getElementById("calendar-event-dialog").close();
+    if (calendarEvent.series?.recurrence_rule === "weekly") {
+      openCalendarScopeDialog(calendarDetailEdit.dataset.calendarDetailEdit);
+    } else {
+      openPersonalCalendarDialog({ mode: "edit", event: calendarEvent });
+    }
+    return;
+  }
+  const calendarDetailCancel = event.target.closest("[data-calendar-detail-cancel]");
+  if (calendarDetailCancel) {
+    document.getElementById("calendar-event-dialog").close();
+    try {
+      await cancelCalendarOccurrence(calendarDetailCancel.dataset.calendarDetailCancel);
+    } catch (error) {
+      showToast(`${t("Could not cancel this day:")} ${error.message || String(error)}`, "error");
+    }
+    return;
+  }
+  const calendarDetailRestore = event.target.closest("[data-calendar-detail-restore]");
+  if (calendarDetailRestore) {
+    document.getElementById("calendar-event-dialog").close();
+    try {
+      await restoreCalendarException(calendarDetailRestore.dataset.calendarDetailRestore);
+    } catch (error) {
+      showToast(`${t("Could not restore exception:")} ${error.message || String(error)}`, "error");
+    }
+    return;
+  }
+  const calendarDetailDelete = event.target.closest("[data-calendar-detail-delete]");
+  if (calendarDetailDelete) {
+    document.getElementById("calendar-event-dialog").close();
+    try {
+      await deleteCalendarSeries(calendarDetailDelete.dataset.calendarDetailDelete);
+    } catch (error) {
+      showToast(`${t("Could not delete schedule:")} ${error.message || String(error)}`, "error");
+    }
     return;
   }
 
@@ -3391,11 +4279,43 @@ function openClassDialog(id = "") {
   document.getElementById("class-dialog").showModal();
 }
 
-document.addEventListener("submit", event => {
+document.addEventListener("submit", async event => {
   if (event.target.matches("[data-fee-edit-form]")) event.preventDefault();
+  if (event.target.matches("#expense-form")) {
+    event.preventDefault();
+    await submitExpenseForm(event.target);
+  }
+  if (event.target.matches("#personal-calendar-form")) {
+    event.preventDefault();
+    try {
+      await savePersonalCalendarForm(event.target);
+    } catch (error) {
+      showToast(`${t("Could not save schedule:")} ${error.message || String(error)}`, "error");
+    }
+  }
 });
 
 document.addEventListener("change", event => {
+  if (event.target.matches("#calendar-date-picker")) {
+    calendarAnchorDate = event.target.value;
+    renderCalendarView();
+    return;
+  }
+  if (event.target.matches("#calendar-free-toggle")) {
+    calendarShowFree = event.target.checked;
+    renderCalendarView();
+    return;
+  }
+  if (event.target.matches("#personal-calendar-form [name='recurrence_rule'], #personal-calendar-form [name='recurrence_end_mode']")) {
+    setPersonalRecurrenceVisibility(event.target.form);
+    return;
+  }
+  if (event.target.matches("#expense-period-filter")) {
+    expensePeriod = event.target.value;
+    expenseEditingId = "";
+    renderExpenses();
+    return;
+  }
   if (event.target.matches("#fee-period-filter, #fee-class-filter, #fee-status-filter")) {
     feePeriodFilter = document.getElementById("fee-period-filter").value;
     feeClassFilter = document.getElementById("fee-class-filter").value;
@@ -3554,7 +4474,7 @@ settingsMenu.addEventListener("click", event => {
   const menuLink = event.target.closest("a");
   if (!menuLink) return;
   if (menuLink.hash === "#calendar") {
-    calendarWeekStart = classScheduleUtils.getWeekDays(new Date())[0].date;
+    calendarAnchorDate = calendarUtils.todayInTimeZone();
   }
   closeSettingsMenu();
 });

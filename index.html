@@ -54,6 +54,7 @@
     <a href="#classes" data-route="classes" data-i18n="Classes">Classes</a>
     <a href="#attendance" data-route="attendance" data-i18n="Absence">Absence</a>
     <a href="#fees" data-route="fees" data-i18n="Fees">Fees</a>
+    <a href="#expenses" data-route="expenses" data-i18n="Income and expenses">Income and expenses</a>
   </nav>
 
   <main class="container">
@@ -206,12 +207,118 @@
     </article>
   </dialog>
 
+  <dialog id="personal-calendar-dialog" aria-labelledby="personal-calendar-title">
+    <article>
+      <header>
+        <button class="close-dialog" aria-label="Close" data-i18n-aria-label="Close" type="button" data-close-dialog>×</button>
+        <strong id="personal-calendar-title" data-i18n="Add schedule">Add schedule</strong>
+      </header>
+      <form id="personal-calendar-form">
+        <input type="hidden" name="id">
+        <input type="hidden" name="edit_mode">
+        <input type="hidden" name="original_date">
+        <label><span data-i18n="Title">Title</span>
+          <input name="title" required>
+        </label>
+        <label><span data-i18n="Start date">Start date</span>
+          <input name="start_date" type="date" required>
+        </label>
+        <div class="calendar-form-time">
+          <label><span data-i18n="Start time">Start time</span>
+            <input name="start_time" type="time" required>
+          </label>
+          <label><span data-i18n="End time">End time</span>
+            <input name="end_time" type="time" required>
+          </label>
+        </div>
+        <label><span data-i18n="Type">Type</span>
+          <select name="event_type" required>
+            <option value="work" data-i18n="Work">Work</option>
+            <option value="personal" data-i18n="Personal">Personal</option>
+          </select>
+        </label>
+        <label><span data-i18n="Note">Note</span>
+          <textarea name="note" rows="3"></textarea>
+        </label>
+        <label class="calendar-leave-option">
+          <input type="checkbox" name="is_leave">
+          <span data-i18n="Mark as leave or holiday">Mark as leave or holiday</span>
+        </label>
+        <fieldset class="calendar-recurrence-fieldset">
+          <legend data-i18n="Repeat">Repeat</legend>
+          <label><span data-i18n="Repeat rule">Repeat rule</span>
+            <select name="recurrence_rule">
+              <option value="none" data-i18n="Does not repeat">Does not repeat</option>
+              <option value="weekly" data-i18n="Weekly">Weekly</option>
+            </select>
+          </label>
+          <div id="calendar-weekday-options" class="calendar-weekday-options">
+            <label><input type="checkbox" name="recurrence_weekdays" value="1"> <span data-i18n="Mon">Mon</span></label>
+            <label><input type="checkbox" name="recurrence_weekdays" value="2"> <span data-i18n="Tue">Tue</span></label>
+            <label><input type="checkbox" name="recurrence_weekdays" value="3"> <span data-i18n="Wed">Wed</span></label>
+            <label><input type="checkbox" name="recurrence_weekdays" value="4"> <span data-i18n="Thu">Thu</span></label>
+            <label><input type="checkbox" name="recurrence_weekdays" value="5"> <span data-i18n="Fri">Fri</span></label>
+            <label><input type="checkbox" name="recurrence_weekdays" value="6"> <span data-i18n="Sat">Sat</span></label>
+            <label><input type="checkbox" name="recurrence_weekdays" value="7"> <span data-i18n="Sun">Sun</span></label>
+          </div>
+          <label><span data-i18n="Repeat end">Repeat end</span>
+            <select name="recurrence_end_mode">
+              <option value="none" selected data-i18n="No end date">No end date</option>
+              <option value="on_date" data-i18n="On a specific date">On a specific date</option>
+            </select>
+          </label>
+          <label id="calendar-recurrence-end-date-label"><span data-i18n="Repeat end date">Repeat end date</span>
+            <input name="recurrence_end_date" type="date" disabled>
+          </label>
+        </fieldset>
+        <footer>
+          <button type="button" class="secondary" data-close-dialog data-i18n="Cancel">Cancel</button>
+          <button type="submit" data-i18n="Save schedule">Save schedule</button>
+        </footer>
+      </form>
+    </article>
+  </dialog>
+
+  <dialog id="calendar-event-dialog" aria-labelledby="calendar-event-title">
+    <article>
+      <header>
+        <button class="close-dialog" aria-label="Close" data-i18n-aria-label="Close" type="button" data-close-dialog>×</button>
+        <strong id="calendar-event-title" data-i18n="Schedule details">Schedule details</strong>
+      </header>
+      <div id="calendar-event-content"></div>
+      <footer>
+        <button type="button" class="secondary" data-close-dialog data-i18n="Close">Close</button>
+      </footer>
+    </article>
+  </dialog>
+
+  <dialog id="calendar-scope-dialog" aria-labelledby="calendar-scope-title">
+    <article>
+      <header>
+        <strong id="calendar-scope-title" data-i18n="Choose edit scope">Choose edit scope</strong>
+      </header>
+      <p data-i18n="This is a repeating schedule. Choose which occurrences to change.">This is a repeating schedule. Choose which occurrences to change.</p>
+      <div class="calendar-scope-options">
+        <button type="button" data-calendar-scope="one" data-i18n="Only this day">Only this day</button>
+        <button type="button" data-calendar-scope="future" data-i18n="This day and future days">This day and future days</button>
+        <button type="button" class="secondary" data-calendar-scope="stop" data-i18n="Stop repeating from this day">Stop repeating from this day</button>
+        <button type="button" class="secondary" data-calendar-scope="all" data-i18n="Entire series">Entire series</button>
+      </div>
+      <footer>
+        <button type="button" class="secondary" data-close-dialog data-i18n="Cancel">Cancel</button>
+      </footer>
+    </article>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="backup.js"></script>
   <script src="class-schedule-utils.js"></script>
+  <script src="calendar-utils.js"></script>
+  <script src="calendar-data-utils.js"></script>
   <script src="attendance-utils.js"></script>
   <script src="fees-utils.js"></script>
+  <script src="expenses-utils.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

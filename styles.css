@@ -577,6 +577,92 @@ button.calendar-session-card:hover { border-color: #9ac76b; background: #f5fae9;
 .calendar-session-time { color: var(--club-green); font-size: 0.75rem; font-weight: 750; }
 .calendar-session-coach { color: #68796f; font-size: 0.69rem; line-height: 1.25; }
 .calendar-empty { margin: 0; padding: 0.6rem 0.3rem; border: 1px dashed #dfe9df; border-radius: 10px; color: #7a897f; font-size: 0.73rem; line-height: 1.35; text-align: center; }
+.calendar-page-actions { flex-wrap: wrap; justify-content: flex-end; }
+.calendar-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: stretch; }
+.calendar-mode-switch, .calendar-week-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; width: 100%; }
+.calendar-week-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.calendar-mode-switch button, .calendar-week-navigation button { width: 100%; margin: 0; }
+.calendar-mode-switch button.active { border-color: var(--club-green); background: var(--club-green); color: #fff; }
+.calendar-date-picker, .calendar-free-toggle { display: flex; align-items: center; gap: 0.55rem; margin: 0; color: #52665a; font-size: 0.86rem; }
+.calendar-date-picker input { width: auto; min-width: 9.5rem; margin: 0; }
+.calendar-free-toggle input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.calendar-week-range { grid-column: 1 / -1; }
+.calendar-time-grid-shell {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  max-width: 100%;
+  border: 1px solid #dfe9df;
+  border-radius: 14px;
+  background: #fff;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.calendar-time-axis { position: relative; width: 72px; height: 1136px; border-right: 1px solid #dfe9df; background: #f8faf7; }
+.calendar-time-axis span { position: absolute; right: 0.55rem; color: #68796f; font-size: 0.72rem; transform: translateY(-50%); }
+.calendar-time-grid { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); min-width: 840px; }
+.calendar-time-grid.calendar-day { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.calendar-day-column { min-width: 0; border-right: 1px solid #e3ebe2; }
+.calendar-day-column:last-child { border-right: 0; }
+.calendar-day-column.is-today { background: #fbfdf8; }
+.calendar-day-heading { display: grid; gap: 0.15rem; height: 56px; place-content: center; border-bottom: 1px solid #dfe9df; text-align: center; }
+.calendar-day-heading strong { color: var(--club-green-dark); font-size: 0.82rem; }
+.calendar-day-heading time { color: #68796f; font-size: 0.72rem; }
+.calendar-day-track { position: relative; height: 1080px; background: repeating-linear-gradient(to bottom, #fff 0, #fff 59px, #e8eee7 59px, #e8eee7 60px); }
+.calendar-time-slot { position: relative; z-index: 1; display: block; width: 100%; height: 60px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.calendar-time-slot:hover { background: rgba(23, 107, 74, 0.06); }
+.calendar-time-event {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+  margin: 0;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid rgba(23, 107, 74, 0.28);
+  border-radius: 9px;
+  background: #e8f5e8;
+  color: #204a34;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: 0 2px 7px rgba(32, 73, 52, 0.12);
+}
+.calendar-time-event strong { min-width: 0; overflow: hidden; font-size: 0.72rem; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-time-event span, .calendar-time-event small { font-size: 0.66rem; line-height: 1.15; }
+.calendar-event-class { border-color: #80bd73; background: #dff2dd; color: #235a39; }
+.calendar-event-work { border-color: #75a9d6; background: #dceefa; color: #235886; }
+.calendar-event-personal { border-color: #a995cf; background: #eee8fa; color: #5a3e84; }
+.calendar-time-event.is-overlap { border-width: 2px; box-shadow: 0 0 0 2px rgba(232, 171, 65, 0.32); }
+.calendar-time-event.is-cancelled { border-style: dashed; background: #f4f5f3; color: #68796f; opacity: 0.72; }
+.calendar-free-slot {
+  position: absolute;
+  z-index: 2;
+  left: 2px;
+  width: calc(100% - 4px);
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px dashed #cfd9cf;
+  border-radius: 8px;
+  background: rgba(248, 250, 247, 0.78);
+  color: #68796f;
+  font-size: 0.68rem;
+  text-align: center;
+}
+.calendar-current-line { position: absolute; z-index: 5; left: 0; width: 100%; border-top: 2px solid #d44747; pointer-events: none; }
+.calendar-current-line::before { content: ""; position: absolute; top: -4px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: #d44747; }
+.calendar-disclaimer { margin: 0.75rem 0 0; color: #68796f; font-size: 0.78rem; line-height: 1.45; }
+.calendar-form-time { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.calendar-recurrence-fieldset { margin-top: 0.8rem; }
+.calendar-weekday-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+.calendar-weekday-options label { display: flex; align-items: center; gap: 0.35rem; margin: 0; }
+.calendar-weekday-options input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.calendar-leave-option { display: flex; align-items: center; gap: 0.45rem; }
+.calendar-leave-option input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.calendar-scope-options { display: grid; gap: 0.55rem; }
+.calendar-event-detail h3 { margin: 0 0 0.45rem; color: var(--club-green-dark); }
+.calendar-event-detail p { margin: 0.35rem 0; }
+.calendar-event-actions { flex-wrap: wrap; margin-top: 0.9rem; }
+.calendar-leave-badge, .calendar-cancelled-badge { display: inline-block; padding: 0.35rem 0.55rem; border-radius: 999px; background: #eee8fa; color: #5a3e84; font-weight: 700; }
+.calendar-cancelled-badge { background: #f1f2ef; color: #68796f; }
 .student-delete-content { padding: 0 1rem 0.25rem; }
 .student-delete-content p { margin: 0.75rem 0; color: #52665a; overflow-wrap: anywhere; }
 .student-delete-content .student-delete-warning { color: #9f3c30; font-weight: 700; }
@@ -661,6 +747,18 @@ button.calendar-session-card:hover { border-color: #9ac76b; background: #f5fae9;
   .calendar-page-heading > button { width: 100%; }
   .calendar-week-navigation { gap: 0.4rem; }
   .calendar-week-navigation button { padding-inline: 0.35rem; font-size: 0.78rem; }
+  .calendar-controls { grid-template-columns: minmax(0, 1fr); }
+  .calendar-mode-switch, .calendar-week-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calendar-week-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calendar-date-picker { justify-content: space-between; }
+  .calendar-time-grid-shell { grid-template-columns: 58px minmax(0, 1fr); }
+  .calendar-time-axis { width: 58px; }
+  .calendar-time-axis span { right: 0.35rem; font-size: 0.66rem; }
+  .calendar-day-heading { height: 52px; }
+  .calendar-page-actions { width: 100%; justify-content: stretch; }
+  .calendar-page-actions button { width: 100%; }
+  .calendar-form-time { grid-template-columns: minmax(0, 1fr); }
+  .calendar-weekday-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calendar-week-grid { grid-template-columns: minmax(0, 1fr); gap: 0.65rem; padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
   .calendar-day { min-height: 0; padding: 0.8rem; border-radius: 13px; }
   .calendar-day-header { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
@@ -948,4 +1046,82 @@ button.calendar-session-card:hover { border-color: #9ac76b; background: #f5fae9;
   .fee-batch-save-actions { align-items: stretch; }
   .fee-batch-save-actions button { width: 100%; margin: 0; }
   .fee-batch-preview-table { min-width: 54rem; }
+}
+
+.expense-page-heading { align-items: flex-end; }
+.expense-period-control {
+  position: relative;
+  z-index: 1;
+  width: min(14rem, 100%);
+  margin: 0;
+  color: #fff;
+  font-weight: 650;
+}
+.expense-period-control input { margin-top: 0.35rem; background: #fff; color: var(--club-text); }
+.expense-statistics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin: 1rem 0 0.75rem; }
+.expense-statistics .metric-card strong { font-size: clamp(1.05rem, 3vw, 1.65rem); overflow-wrap: anywhere; }
+.expense-disclaimer {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #f0dfab;
+  border-radius: 12px;
+  background: #fff8df;
+  color: #765900;
+  font-size: 0.9rem;
+}
+.expense-form-panel h2, .expense-records-panel h2 { margin: 0; }
+.expense-form-panel form { padding: 1rem; }
+.expense-form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.expense-form-grid label { margin: 0; }
+.expense-form-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 0.75rem; }
+.expense-error-actions { justify-content: center; padding-bottom: 1rem; }
+.expense-table { min-width: 36rem; }
+.expense-row-actions { flex-wrap: wrap; }
+.expense-records-panel .table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+
+@media (max-width: 600px) {
+  .expense-page-heading { align-items: stretch; }
+  .expense-page-heading h1, .expense-page-heading p { max-width: 100%; }
+  .expense-period-control { width: 100%; }
+  .expense-statistics { grid-template-columns: minmax(0, 1fr); }
+  .expense-form-panel form { padding: 0.85rem; }
+  .expense-form-actions { align-items: stretch; }
+  .expense-form-actions button { width: 100%; margin: 0; }
+  .expense-table { min-width: 0; }
+  .expense-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .expense-table, .expense-table tbody, .expense-table tr, .expense-table td { display: block; width: 100%; }
+  .expense-table tr {
+    margin: 0;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--pico-border-color);
+  }
+  .expense-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .expense-table td::before {
+    flex: 0 0 38%;
+    color: var(--pico-muted-color);
+    content: attr(data-label);
+    font-weight: 600;
+    text-align: left;
+  }
+  .expense-row-actions { justify-content: flex-end; }
+  .expense-row-actions button { flex: 1 1 7rem; margin: 0; }
 }

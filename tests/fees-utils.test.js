@@ -1257,12 +1257,25 @@ test("fetches complete class schedules and enrolled student IDs with exact count
   assert.equal(scheduleClient.requestedRanges[0].filters[0][0], "class_id");
 
   const rosterClient = createFeeClient([
-    { id: "s1", classId: "c1" },
-    { id: "s2", classId: "c1" },
-    { id: "s3", classId: "c2" }
+    { id: "s1", classId: "c1", learningStatus: "Active" },
+    { id: "s2", classId: "c1", learningStatus: "Active" },
+    { id: "s3", classId: "c2", learningStatus: "Active" },
+    { id: "s4", classId: "c1", learningStatus: "Paused" },
+    { id: "s5", classId: "c1", learningStatus: "Inactive" }
   ]);
   assert.deepEqual(await fetchClassStudentIds(rosterClient, "c1", 1), ["s1", "s2"]);
-  assert.equal(rosterClient.requestedRanges[0].filters[0][0], "classId");
+  assert.equal(rosterClient.requestedRanges[0].columns, "id,classId,learningStatus");
+  assert.deepEqual(rosterClient.requestedRanges[0].filters, [
+    ["classId", "c1", "eq"],
+    ["learningStatus", "Active", "eq"]
+  ]);
+  assert.deepEqual(
+    await fetchClassStudentIds(createFeeClient([
+      { id: "paused", classId: "c1", learningStatus: "Paused" },
+      { id: "inactive", classId: "c1", learningStatus: "Inactive" }
+    ]), "c1"),
+    []
+  );
   await assert.rejects(
     fetchClassSchedules(createFeeClient(schedules, {
       error: { code: "42501", message: "permission denied" }
