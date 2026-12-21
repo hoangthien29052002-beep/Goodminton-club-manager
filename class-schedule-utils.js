@@ -95,6 +95,63 @@
     );
   }
 
+  function getDailySchedule(classes, schedules, dateValue, currentTime) {
+    if (!Array.isArray(classes) || !Array.isArray(schedules)) {
+      throw new Error("Class and schedule lists are required.");
+    }
+    const weekday = getWeekdayForDate(dateValue);
+    if (weekday === null || !TIME_PATTERN.test(currentTime)) {
+      throw new Error("A valid date and current time are required.");
+    }
+
+    const classesById = new Map(classes.map(classItem => [classItem.id, classItem]));
+    const [currentHour, currentMinute] = currentTime.split(":").map(Number);
+    const currentMinutes = currentHour * 60 + currentMinute;
+    const sessions = schedules
+      .filter(schedule => schedule.weekday === weekday)
+      .flatMap(schedule => {
+        const classItem = classesById.get(schedule.class_id);
+        if (!classItem) return [];
+        const startTime = formatStoredTime(schedule.start_time);
+        const [hour, minute] = startTime.split(":").map(Number);
+        const startMinutes = hour * 60 + minute;
+        const duration = Number(schedule.duration_minutes);
+        if (!VALID_DURATIONS.includes(duration)) {
+          throw new Error("A saved class schedule has an invalid duration.");
+        }
+        const endMinutes = startMinutes + duration;
+        const endTime = `${String(Math.floor(endMinutes / 60) % 24).padStart(2, "0")}:${String(endMinutes % 60).padStart(2, "0")}`;
+        return [{
+          classItem,
+          schedule,
+          startTime,
+          endTime,
+          startMinutes,
+          endMinutes,
+          status: currentMinutes < startMinutes
+            ? "upcoming"
+            : currentMinutes < endMinutes
+              ? "in-progress"
+              : "completed"
+        }];
+      })
+      .sort((left, right) =>
+        left.startMinutes - right.startMinutes ||
+        String(left.classItem.name || "").localeCompare(String(right.classItem.name || "")) ||
+        String(left.classItem.id).localeCompare(String(right.classItem.id))
+      );
+    const remainingSessions = sessions.filter(session => session.endMinutes > currentMinutes);
+    const currentSessions = sessions.filter(session => session.status === "in-progress");
+    const upcomingSessions = sessions.filter(session => session.status === "upcoming");
+
+    return {
+      sessions,
+      remainingCount: remainingSessions.length,
+      currentSession: currentSessions[0] || null,
+      nextSession: upcomingSessions[0] || null
+    };
+  }
+
   function getClassesScheduledOnDate(classes, schedules, dateValue) {
     if (!Array.isArray(classes) || !Array.isArray(schedules)) return [];
     const weekday = getWeekdayForDate(dateValue);
@@ -169,6 +226,7 @@
 
   return {
     filterClasses,
+    getDailySchedule,
     getClassesScheduledOnDate,
     getWeekDays,
     isScheduledOnDate,

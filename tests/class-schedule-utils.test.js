@@ -3,6 +3,7 @@ const test = require("node:test");
 const {
   formatStoredTime,
   filterClasses,
+  getDailySchedule,
   getClassesScheduledOnDate,
   getWeekDays,
   isScheduledOnDate,
@@ -145,6 +146,52 @@ test("lists the selected day's classes by session time then class name", () => {
     ["class-c", "class-a"]
   );
   assert.deepEqual(getClassesScheduledOnDate(classes, schedules, "2026-12-12"), []);
+});
+
+test("builds today's schedule with completed, in-progress, and upcoming sessions", () => {
+  const classes = [
+    { id: "class-evening", name: "Evening" },
+    { id: "class-current", name: "Current" },
+    { id: "class-finished", name: "Finished" },
+    { id: "class-other-day", name: "Other day" }
+  ];
+  const schedules = [
+    { class_id: "class-evening", weekday: 5, start_time: "19:00:00", duration_minutes: 60 },
+    { class_id: "class-current", weekday: 5, start_time: "18:00:00", duration_minutes: 120 },
+    { class_id: "class-finished", weekday: 5, start_time: "16:00:00", duration_minutes: 60 },
+    { class_id: "class-other-day", weekday: 6, start_time: "09:00:00", duration_minutes: 60 }
+  ];
+
+  const result = getDailySchedule(classes, schedules, "2026-12-18", "18:30");
+  assert.deepEqual(result.sessions.map(session => [session.classItem.id, session.status]), [
+    ["class-finished", "completed"],
+    ["class-current", "in-progress"],
+    ["class-evening", "upcoming"]
+  ]);
+  assert.equal(result.sessions[1].endTime, "20:00");
+  assert.equal(result.remainingCount, 2);
+  assert.equal(result.currentSession.classItem.id, "class-current");
+  assert.equal(result.nextSession.classItem.id, "class-evening");
+
+  const afterAllClasses = getDailySchedule(classes, schedules, "2026-12-18", "20:00");
+  assert.equal(afterAllClasses.remainingCount, 0);
+  assert.equal(afterAllClasses.currentSession, null);
+  assert.equal(afterAllClasses.nextSession, null);
+
+  const onlyCurrent = getDailySchedule(classes, [schedules[1]], "2026-12-18", "18:30");
+  assert.equal(onlyCurrent.currentSession.classItem.id, "class-current");
+  assert.equal(onlyCurrent.nextSession, null);
+});
+
+test("returns a clean empty schedule and validates dashboard date/time inputs", () => {
+  assert.deepEqual(getDailySchedule([], [], "2026-12-18", "10:00"), {
+    sessions: [],
+    remainingCount: 0,
+    currentSession: null,
+    nextSession: null
+  });
+  assert.throws(() => getDailySchedule([], [], "2026-02-30", "10:00"), /valid date and current time/);
+  assert.throws(() => getDailySchedule([], [], "2026-12-18", "25:00"), /valid date and current time/);
 });
 
 test("supports each weekday from Monday through Sunday", () => {

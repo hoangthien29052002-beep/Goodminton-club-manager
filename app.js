@@ -10,6 +10,16 @@ const expenseUtils = window.GoodmintonExpenses;
 const vietnameseText = {
   "Shuttle Club": "Goodminton",
   "Class manager": "Quản lý lớp học",
+  "Personal sports management": "Quản lý thể thao cá nhân",
+  "Dashboard": "Tổng quan",
+  "Attendance": "Điểm danh",
+  "Club management": "Quản lý câu lạc bộ",
+  "Mobile navigation": "Điều hướng trên di động",
+  "More": "Thêm",
+  "More sections": "Các mục khác",
+  "Workspace": "Không gian làm việc",
+  "Collapse sidebar": "Thu gọn thanh bên",
+  "Expand sidebar": "Mở rộng thanh bên",
   "Shuttle Club Manager": "Goodminton Club Manager",
   "Main navigation": "Thanh điều hướng chính",
   "Admin sign in": "Đăng nhập quản trị",
@@ -452,6 +462,32 @@ const vietnameseText = {
   "Save class": "Lưu lớp",
   "Quick look at the club today": "Tình hình câu lạc bộ hôm nay",
   "Club summary": "Tóm tắt câu lạc bộ",
+  "Hi Thien": "Chào Thiên",
+  "Ready for another day on court?": "Sẵn sàng cho một ngày trên sân!",
+  "Open My Calendar": "Mở lịch của tôi",
+  "Today's schedule": "Lịch hôm nay",
+  "Classes remaining": "Lớp còn lại",
+  "Next class": "Lớp tiếp theo",
+  "Currently on court": "Đang trong giờ học",
+  "Upcoming": "Sắp tới",
+  "Completed": "Đã kết thúc",
+  "No classes scheduled for today.": "Hôm nay chưa có lịch lớp học.",
+  "Take a breather or plan your next session.": "Hãy nghỉ ngơi hoặc chuẩn bị cho buổi tập tiếp theo.",
+  "No upcoming classes today.": "Hôm nay không còn lớp sắp tới.",
+  "Active students": "Học viên đang học",
+  "Active classes": "Lớp đang hoạt động",
+  "Classes with active students": "Lớp có học viên đang học",
+  "Total classes": "Tổng số lớp",
+  "Needs attention": "Cần chú ý",
+  "Fees to review": "Khoản phí cần xem",
+  "No unpaid fees need attention.": "Không có khoản học phí nào cần xử lý.",
+  "Loading fee data...": "Đang tải dữ liệu học phí...",
+  "Class overview": "Tổng quan lớp học",
+  "View all classes": "Xem tất cả lớp học",
+  "Open": "Còn chỗ",
+  "Full": "Đã đầy",
+  "Available": "Còn chỗ",
+  "students": "học viên",
   "Student": "Học viên",
   "Period": "Kỳ thu phí",
   "Full classes": "Lớp đã đủ chỗ",
@@ -643,6 +679,19 @@ function closeSettingsMenu(returnFocus = false) {
   setSettingsMenuOpen(false, returnFocus);
 }
 
+function setMobileMoreOpen(open, returnFocus = false) {
+  const menu = document.getElementById("mobile-more-menu");
+  const button = document.querySelector("[data-mobile-more-toggle]");
+  if (!menu || !button) return;
+  menu.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
+  if (open) {
+    window.requestAnimationFrame(() => menu.querySelector("a")?.focus());
+  } else if (returnFocus && !button.hidden) {
+    button.focus();
+  }
+}
+
 function setAuthMessage(message, type = "") {
   const element = document.getElementById("auth-message");
   element.textContent = message;
@@ -651,6 +700,7 @@ function setAuthMessage(message, type = "") {
 
 function showSignedOut(message = "") {
   currentSupabaseSession = null;
+  document.body.classList.remove("has-session");
   closeSettingsMenu();
   clearToastNotification();
   clearPersistentMessage();
@@ -658,6 +708,9 @@ function showSignedOut(message = "") {
   document.getElementById("auth-form").hidden = false;
   document.getElementById("auth-session-actions").hidden = true;
   document.getElementById("app-nav").hidden = true;
+  document.getElementById("app-sidebar").hidden = true;
+  document.getElementById("mobile-nav").hidden = true;
+  setMobileMoreOpen(false);
   document.getElementById("app").hidden = true;
   document.getElementById("connection-status").hidden = true;
   document.getElementById("account-actions").hidden = true;
@@ -666,6 +719,7 @@ function showSignedOut(message = "") {
 }
 
 function showSupabaseReadFailure(message) {
+  document.body.classList.remove("has-session");
   closeSettingsMenu();
   clearToastNotification();
   clearPersistentMessage();
@@ -673,6 +727,9 @@ function showSupabaseReadFailure(message) {
   document.getElementById("auth-form").hidden = true;
   document.getElementById("auth-session-actions").hidden = false;
   document.getElementById("app-nav").hidden = true;
+  document.getElementById("app-sidebar").hidden = true;
+  document.getElementById("mobile-nav").hidden = true;
+  setMobileMoreOpen(false);
   document.getElementById("app").hidden = true;
   document.getElementById("connection-status").hidden = true;
   document.getElementById("account-actions").hidden = true;
@@ -682,10 +739,13 @@ function showSupabaseReadFailure(message) {
 
 function showConnectedApp(session) {
   currentSupabaseSession = session;
+  document.body.classList.add("has-session");
   clearToastNotification();
   clearPersistentMessage();
   document.getElementById("auth-panel").hidden = true;
   document.getElementById("app-nav").hidden = false;
+  document.getElementById("app-sidebar").hidden = false;
+  document.getElementById("mobile-nav").hidden = false;
   document.getElementById("app").hidden = false;
   document.getElementById("account-actions").hidden = false;
   document.getElementById("settings-toggle").hidden = false;
@@ -1147,18 +1207,24 @@ function navigate() {
     return;
   }
   closeSettingsMenu();
+  setMobileMoreOpen(false);
   const route = location.hash.replace("#", "") || "overview";
   if (route !== "expenses") expensesLoadVersion += 1;
   if (route !== "overview" && route !== "fees") {
     feesLoadVersion += 1;
     feesLoading = false;
   }
-  document.querySelectorAll(".app-nav a").forEach(link => {
-    link.classList.toggle(
-      "active",
-      link.dataset.route === route || (route === "absence-summary" && link.dataset.route === "attendance")
-    );
+  document.querySelectorAll("#app-nav [data-route], #mobile-nav [data-route], #mobile-more-menu [data-route]").forEach(link => {
+    const active = link.dataset.route === route ||
+      (route === "absence-summary" && link.dataset.route === "attendance");
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
+  document.querySelector('[data-mobile-more-toggle]')?.classList.toggle(
+    "active",
+    ["fees", "expenses", "calendar", "backup"].includes(route)
+  );
   const settingsButton = document.getElementById("settings-toggle");
   settingsButton.setAttribute("aria-expanded", String(!document.getElementById("settings-menu").hidden));
   const renderers = {
@@ -1393,8 +1459,8 @@ function renderCalendarView() {
     </section>
     <section class="calendar-controls" aria-label="${t("Calendar controls")}">
       <div class="calendar-mode-switch">
-        <button type="button" class="${calendarMode === "week" ? "active" : "secondary"}" data-calendar-mode="week">${t("Week")}</button>
-        <button type="button" class="${calendarMode === "day" ? "active" : "secondary"}" data-calendar-mode="day">${t("Day")}</button>
+        <button type="button" class="${calendarMode === "week" ? "active" : "secondary"}" data-calendar-mode="week" aria-pressed="${calendarMode === "week"}">${t("Week")}</button>
+        <button type="button" class="${calendarMode === "day" ? "active" : "secondary"}" data-calendar-mode="day" aria-pressed="${calendarMode === "day"}">${t("Day")}</button>
       </div>
       <div class="calendar-week-navigation">
         <button type="button" class="secondary" data-calendar-previous>${calendarMode === "week" ? t("Previous week") : t("Previous day")}</button>
@@ -1498,6 +1564,7 @@ function openPersonalCalendarDialog(options = {}) {
     ? t("Add schedule")
     : t("Edit schedule");
   document.getElementById("personal-calendar-dialog").showModal();
+  form.elements.title.focus();
 }
 
 function openCalendarScopeDialog(eventId) {
@@ -1768,12 +1835,16 @@ function formatFeeAmount(amount) {
   }).format(Number(amount));
 }
 
-function formatFeePeriod(period) {
+function formatMonthPeriod(period) {
   return new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", {
     month: "long",
     year: "numeric",
     timeZone: "UTC"
   }).format(new Date(`${period}-01T00:00:00.000Z`));
+}
+
+function formatFeePeriod(period) {
+  return formatMonthPeriod(period);
 }
 
 function getCurrentFeePeriod() {
@@ -1889,75 +1960,206 @@ function renderOverview() {
 }
 
 function renderOverviewContent() {
-  const fullClasses = data.classes.filter(item => enrolledCount(item.id) >= item.capacity).length;
-  const outstandingFees = data.fees
+  const today = calendarUtils.todayInTimeZone();
+  const dailySchedule = classScheduleUtils.getDailySchedule(
+    data.classes,
+    data.classSchedules,
+    today,
+    currentTimeInTimeZone()
+  );
+  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const dateLabel = formatCalendarDate(calendarUtils.parseDate(today), locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh"
+  });
+  const activeStudents = data.students.filter(student => student.learningStatus === "Active");
+  const activeStudentClassIds = new Set(activeStudents
+    .filter(student => student.classId)
+    .map(student => String(student.classId)));
+  const activeClasses = data.classes.filter(classItem =>
+    activeStudentClassIds.has(String(classItem.id))
+  ).length;
+  const outstandingFeesList = data.fees
     .filter(fee => fee.status !== "Paid")
+    .slice()
+    .sort((left, right) => left.period.localeCompare(right.period));
+  const outstandingTotal = outstandingFeesList
     .reduce((total, fee) => total + Number(fee.amount), 0);
   const feeMetric = feesLoading
     ? t("Loading...")
     : feesLoadError
       ? t("Unavailable")
       : feesLoaded
-        ? formatFeeAmount(outstandingFees)
+        ? formatFeeAmount(outstandingTotal)
         : t("Loading...");
-
-  const classRows = data.classes.map(item => {
-    const count = enrolledCount(item.id);
-    return `<tr>
-      <td><strong>${escapeHtml(t(item.name))}</strong></td>
-      <td>${escapeHtml(t(item.day))} ${escapeHtml(item.time)}–${escapeHtml(endTime(item.time, item.duration))}</td>
-      <td>${count} / ${item.capacity}</td>
-      <td><a href="#attendance">${t("Manage absences")}</a></td>
-    </tr>`;
+  const nextSession = dailySchedule.nextSession;
+  const highlightedSession = nextSession || dailySchedule.currentSession;
+  const scheduleRows = dailySchedule.sessions.map(session => {
+    const className = t(session.classItem.name);
+    const studentCount = enrolledCount(session.classItem.id);
+    const isNext = session === nextSession;
+    const statusLabel = session.status === "in-progress"
+      ? t("Currently on court")
+      : session.status === "completed"
+        ? t("Completed")
+        : t("Upcoming");
+    const statusClass = session.status === "in-progress"
+      ? "is-current"
+      : session.status === "completed"
+        ? "is-completed"
+        : "is-upcoming";
+    return `
+      <a class="dashboard-session${isNext ? " is-next" : ""}" href="#attendance"
+        aria-label="${escapeHtml(t("Manage absences"))}: ${escapeHtml(className)}, ${session.startTime}–${session.endTime}">
+        <time class="dashboard-session-time">${session.startTime}<span>${session.endTime}</span></time>
+        <span class="dashboard-session-main">
+          <strong>${escapeHtml(className)}</strong>
+          <small>${studentCount} / ${escapeHtml(session.classItem.capacity)} ${t("students")}</small>
+        </span>
+        <span class="dashboard-session-status ${statusClass}">${isNext && session.status === "upcoming" ? t("Next class") : statusLabel}</span>
+      </a>`;
+  }).join("");
+  const scheduleContent = dailySchedule.sessions.length
+    ? `${!nextSession ? `<p class="dashboard-schedule-note">${t("No upcoming classes today.")}</p>` : ""}
+       <div class="dashboard-session-list">${scheduleRows}</div>`
+    : `<div class="dashboard-empty-state">
+         <strong>${t("No classes scheduled for today.")}</strong>
+         <p>${t("Take a breather or plan your next session.")}</p>
+       </div>`;
+  const attentionContent = feesLoading
+    ? `<p class="dashboard-empty-state">${t("Loading fee data...")}</p>`
+    : feesLoadError
+      ? `<p class="dashboard-empty-state">${escapeHtml(`${t("Could not load fees:")} ${feesLoadError}`)}</p>`
+      : !feesLoaded
+        ? `<p class="dashboard-empty-state">${t("Loading fee data...")}</p>`
+        : outstandingFeesList.length
+          ? `<div class="dashboard-attention-count">${outstandingFeesList.length} ${t("Fees to review")}</div>
+           <div class="dashboard-attention-list">${outstandingFeesList.slice(0, 3).map(fee => {
+             const student = getStudent(fee.studentId);
+             const studentName = student?.name || fee.studentId || t("Unknown student");
+             const statusClass = fee.status === "Overdue" ? "is-overdue" : "is-due";
+             return `<a class="dashboard-attention-item" href="#fees">
+               <span class="dashboard-attention-item-main">
+                 <strong>${escapeHtml(studentName)}</strong>
+                 <small>${escapeHtml(formatFeePeriod(fee.period))} · ${escapeHtml(formatFeeAmount(fee.amount))}</small>
+               </span>
+               <span class="dashboard-fee-status ${statusClass}">${escapeHtml(t(fee.status))}</span>
+             </a>`;
+           }).join("")}</div>`
+          : `<div class="dashboard-empty-state">
+             <strong>${t("No unpaid fees need attention.")}</strong>
+           </div>`;
+  const classCollator = new Intl.Collator(language === "vi" ? "vi" : "en", { sensitivity: "base" });
+  const classItems = data.classes.slice()
+    .sort((left, right) => classCollator.compare(String(left.name || ""), String(right.name || "")))
+    .slice(0, 4);
+  const classOverview = classItems.map(classItem => {
+    const count = enrolledCount(classItem.id);
+    const capacity = Number(classItem.capacity);
+    const isFull = capacity > 0 && count >= capacity;
+    const schedules = classScheduleUtils.sortSchedules(
+      data.classSchedules.filter(schedule => schedule.class_id === classItem.id)
+    );
+    const scheduleList = schedules.length
+      ? schedules.map(schedule => {
+          const day = classScheduleUtils.WEEKDAY_CODES[schedule.weekday - 1];
+          const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
+          return `<span class="dashboard-schedule-chip">${escapeHtml(t(day))} ${startTime}–${endTime(startTime, schedule.duration_minutes)}</span>`;
+        }).join("")
+      : `<span class="dashboard-schedule-missing">${t("No saved sessions.")}</span>`;
+    return `<article class="dashboard-class-item">
+      <div class="dashboard-class-heading">
+        <a href="#classes" class="dashboard-class-name">${escapeHtml(t(classItem.name))}</a>
+        <span class="dashboard-class-status ${isFull ? "is-full" : "is-open"}">${isFull ? t("Full") : t("Open")}</span>
+      </div>
+      <p class="dashboard-class-capacity">${count} / ${escapeHtml(classItem.capacity)} ${t("students")}</p>
+      <div class="dashboard-schedule-chips">${scheduleList}</div>
+      <a href="#attendance" class="dashboard-attendance-link">${t("Manage absences")}</a>
+    </article>`;
   }).join("");
 
-  const reminders = data.fees
-    .filter(fee => fee.status !== "Paid")
-    .slice()
-    .sort((left, right) => left.period.localeCompare(right.period));
-  const reminderRows = feesLoaded && !feesLoading && !feesLoadError ? reminders.map(fee => {
-    const student = getStudent(fee.studentId);
-    return `<tr>
-      <td><strong>${escapeHtml(student.name)}</strong></td>
-      <td>${escapeHtml(formatFeePeriod(fee.period))}</td>
-      <td>${escapeHtml(formatFeeAmount(fee.amount))}</td>
-      <td><span class="status ${fee.status.toLowerCase()}">${t(fee.status)}</span></td>
-    </tr>`;
-  }).join("") : "";
-  const reminderContent = feesLoading
-    ? `<p class="empty-state">${t("Loading fees from Supabase...")}</p>`
-    : feesLoadError
-      ? `<p class="empty-state">${escapeHtml(`${t("Could not load fees:")} ${feesLoadError}`)}</p>`
-      : !data.fees.length
-        ? `<p class="empty-state">${t("No fee records yet.")}</p>`
-        : !reminders.length
-          ? `<p class="empty-state">${t("No fee reminders. Everyone is paid.")}</p>`
-          : `<div class="table-wrap"><table>
-              <thead><tr><th>${t("Student")}</th><th>${t("Period")}</th><th>${t("Amount")}</th><th>${t("Status")}</th></tr></thead>
-              <tbody>${reminderRows}</tbody>
-            </table></div>`;
-
   app.innerHTML = `
-    <section class="page-heading">
-      <div><h1>${t("Overview")}</h1><p>${t("Quick look at the club today")}</p></div>
-    </section>
-    <section class="metric-grid" aria-label="${t("Club summary")}">
-      <div class="metric-card"><span>${t("Students")}</span><strong>${data.students.length}</strong></div>
-      <div class="metric-card"><span>${t("Classes")}</span><strong>${data.classes.length}</strong></div>
-      <div class="metric-card"><span>${t("Full classes")}</span><strong>${fullClasses}</strong></div>
-      <div class="metric-card"><span>${t("Outstanding fees")}</span><strong>${feeMetric}</strong></div>
-    </section>
-    <section class="panel">
-      <h2>${t("Class schedule")}</h2>
-      <div class="table-wrap"><table>
-        <thead><tr><th>${t("Class")}</th><th>${t("Schedule")}</th><th>${t("Enrolled / capacity")}</th><th>${t("Absence")}</th></tr></thead>
-        <tbody>${classRows || `<tr><td colspan="4" class="empty-state">${t("No classes yet.")}</td></tr>`}</tbody>
-      </table></div>
-    </section>
-    <section class="panel">
-      <h2>${t("Fee reminders")}</h2>
-      ${reminderContent}
-    </section>`;
+    <header class="dashboard-welcome">
+      <div class="dashboard-welcome-copy">
+        <p class="dashboard-date">${escapeHtml(dateLabel)}</p>
+        <h1>${t("Hi Thien")}</h1>
+        <p class="dashboard-tagline">${t("Ready for another day on court?")}</p>
+      </div>
+      <div class="dashboard-welcome-actions">
+        <a class="dashboard-button dashboard-button-primary" href="#calendar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+          <span>${t("Open My Calendar")}</span>
+        </a>
+        <button class="dashboard-button dashboard-button-secondary" type="button" data-add-student>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>
+          <span>${t("Add student")}</span>
+        </button>
+      </div>
+    </header>
+    <div class="dashboard-grid">
+      <section class="dashboard-card dashboard-today" aria-labelledby="dashboard-today-title">
+        <div class="dashboard-card-heading">
+          <h2 id="dashboard-today-title">${t("Today's schedule")}</h2>
+          <span class="dashboard-remaining-count">${dailySchedule.remainingCount} ${t("Classes remaining")}</span>
+        </div>
+        ${highlightedSession ? `<div class="dashboard-next-class">
+          <span>${nextSession ? t("Next class") : t("Currently on court")}</span>
+          <strong>${escapeHtml(t(highlightedSession.classItem.name))}</strong>
+          <span>${highlightedSession.startTime}–${highlightedSession.endTime}</span>
+        </div>` : ""}
+        ${scheduleContent}
+      </section>
+      <section class="dashboard-stats" aria-label="${t("Club summary")}">
+        <a class="dashboard-stat-card" href="#students">
+          <span class="dashboard-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M20 8v6M23 11h-6"></path></svg>
+          </span>
+          <span class="dashboard-stat-label">${t("Active students")}</span>
+          <strong>${activeStudents.length}</strong>
+        </a>
+        <a class="dashboard-stat-card" href="#classes" title="${t("Classes with active students")}">
+          <span class="dashboard-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01"></path></svg>
+          </span>
+          <span class="dashboard-stat-label">${t("Active classes")}</span>
+          <strong>${activeClasses}</strong>
+          <small>${t("Classes with active students")}</small>
+        </a>
+        <a class="dashboard-stat-card dashboard-stat-fees" href="#fees">
+          <span class="dashboard-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18M7 15h3"></path></svg>
+          </span>
+          <span class="dashboard-stat-label">${t("Outstanding fees")}</span>
+          <strong>${escapeHtml(feeMetric)}</strong>
+          <small>${feesLoaded && !feesLoadError ? `${outstandingFeesList.length} ${t("Fees to review")}` : ""}</small>
+        </a>
+        <a class="dashboard-stat-card" href="#classes">
+          <span class="dashboard-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h7"></path></svg>
+          </span>
+          <span class="dashboard-stat-label">${t("Total classes")}</span>
+          <strong>${data.classes.length}</strong>
+        </a>
+      </section>
+      <section class="dashboard-card dashboard-attention" aria-labelledby="dashboard-attention-title">
+        <div class="dashboard-card-heading">
+          <h2 id="dashboard-attention-title">${t("Needs attention")}</h2>
+        </div>
+        ${attentionContent}
+      </section>
+      <section class="dashboard-card dashboard-class-overview" aria-labelledby="dashboard-classes-title">
+        <div class="dashboard-card-heading">
+          <h2 id="dashboard-classes-title">${t("Class overview")}</h2>
+          <a href="#classes" class="dashboard-view-all">${t("View all classes")}</a>
+        </div>
+        ${classItems.length
+          ? `<div class="dashboard-class-grid">${classOverview}</div>`
+          : `<div class="dashboard-empty-state"><strong>${t("No classes yet.")}</strong></div>`}
+      </section>
+    </div>`;
 }
 
 function renderStudents(search = studentSearch, classFilter = studentClassFilter, statusFilter = studentStatusFilter) {
@@ -1989,6 +2191,16 @@ function renderStudents(search = studentSearch, classFilter = studentClassFilter
     const filterValue = `class:${item.id}`;
     return `<option value="${escapeHtml(filterValue)}" ${filterValue === studentClassFilter ? "selected" : ""}>${escapeHtml(t(item.name))}</option>`;
   }).join("");
+  const renderStudentActions = student => `<div class="actions student-actions">
+    <button type="button" class="secondary" data-edit-student="${escapeHtml(student.id)}" aria-label="${t("Edit")} ${escapeHtml(student.name)}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+      <span>${t("Edit")}</span>
+    </button>
+    <button type="button" class="contrast" data-delete-student="${escapeHtml(student.id)}" aria-label="${t("Delete")} ${escapeHtml(student.name)}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+      <span>${t("Delete")}</span>
+    </button>
+  </div>`;
   const rows = students.map(student => {
     const studentClass = getClass(student.classId);
     const phone = typeof student.phone === "string" ? student.phone : "";
@@ -2010,17 +2222,46 @@ function renderStudents(search = studentSearch, classFilter = studentClassFilter
       <td>${phoneCell}</td>
       <td>${escapeHtml(studentClass ? t(studentClass.name) : t("Not enrolled"))}</td>
       <td><span class="status ${statusClass}">${t(learningStatus || "Not set")}</span></td>
-      <td><div class="actions">
-        <button type="button" class="secondary" data-edit-student="${escapeHtml(student.id)}">${t("Edit")}</button>
-        <button type="button" class="contrast" data-delete-student="${escapeHtml(student.id)}">${t("Delete")}</button>
-      </div></td>
+      <td>${renderStudentActions(student)}</td>
     </tr>`;
   }).join("");
+  const studentCards = students.map(student => {
+    const studentClass = getClass(student.classId);
+    const phone = typeof student.phone === "string" ? student.phone : "";
+    const learningStatus = ["Active", "Paused", "Inactive"].includes(student.learningStatus)
+      ? student.learningStatus
+      : "";
+    const statusClass = learningStatus === "Active"
+      ? "active"
+      : learningStatus === "Paused"
+        ? "paused"
+        : learningStatus === "Inactive"
+          ? "inactive"
+          : "learning-unknown";
+    const phoneValue = phone
+      ? `<button type="button" class="phone-copy" data-copy-student="${escapeHtml(student.id)}" aria-label="${t("Copy phone number")}: ${escapeHtml(student.name)}">${escapeHtml(phone)}</button>`
+      : "-";
+    return `<li class="student-card">
+      <div class="student-card-heading">
+        <strong>${escapeHtml(student.name)}</strong>
+        <span class="status ${statusClass}">${t(learningStatus || "Not set")}</span>
+      </div>
+      <dl class="student-card-details">
+        <div><dt>${t("Enrolled class")}</dt><dd>${escapeHtml(studentClass ? t(studentClass.name) : t("Not enrolled"))}</dd></div>
+        <div><dt>${t("Phone number")}</dt><dd>${phoneValue}</dd></div>
+      </dl>
+      ${renderStudentActions(student)}
+    </li>`;
+  }).join("");
+  const emptyMessage = data.students.length ? t("No matching students found.") : t("No students found.");
 
   app.innerHTML = `
-    <section class="page-heading">
-      <div><h1>${t("Students")}</h1><p>${t("Search and maintain the student list")}</p></div>
-      <button type="button" data-add-student>${t("Add student")}</button>
+    <section class="page-heading student-page-heading">
+      <div><h1>${t("Students")}</h1><p class="page-count">${totalCount} ${t("Students")}</p></div>
+      <button type="button" class="student-add-button" data-add-student>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <span>${t("Add student")}</span>
+      </button>
     </section>
     <section class="student-stats" aria-label="${t("Student statistics")}">
       <div class="student-stat"><span>${t("Total students")}</span><strong>${totalCount}</strong></div>
@@ -2049,11 +2290,12 @@ function renderStudents(search = studentSearch, classFilter = studentClassFilter
       </label>
       <button type="button" class="secondary student-filter-reset" data-reset-student-filters>${t("Reset filters")}</button>
     </div>
-    <section class="panel">
-      <div class="table-wrap"><table>
+    <section class="panel student-panel" aria-label="${t("Students")}">
+      <div class="table-wrap student-table-wrap"><table class="student-table">
         <thead><tr><th>${t("Full name")}</th><th>${t("Phone number")}</th><th>${t("Enrolled class")}</th><th>${t("Learning status")}</th><th>${t("Actions")}</th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="5" class="empty-state">${t("No matching students found.")}</td></tr>`}</tbody>
+        <tbody>${rows || `<tr><td colspan="5" class="empty-state">${emptyMessage}</td></tr>`}</tbody>
       </table></div>
+      <ul class="student-card-list">${studentCards || `<li class="empty-state">${emptyMessage}</li>`}</ul>
     </section>`;
 
   document.getElementById("student-search").addEventListener("input", event => {
@@ -2091,39 +2333,59 @@ function renderClasses(search = classSearch, weekdayFilter = classWeekdayFilter)
     classWeekdayFilter,
     item => `${item.name || ""} ${t(item.name)} ${item.coach || ""} ${t(item.coach)}`
   );
-  const rows = classes.map(item => {
+  const cards = classes.map(item => {
     const count = enrolledCount(item.id);
-    const full = count >= item.capacity;
+    const capacity = Number(item.capacity);
+    const full = count >= capacity;
+    const capacityPercent = capacity > 0 ? Math.min(100, count / capacity * 100) : 0;
     const schedules = classScheduleUtils.sortSchedules(
       data.classSchedules.filter(schedule => schedule.class_id === item.id)
     );
     const scheduleList = schedules.length
-      ? `<div class="class-schedule-list">${schedules.map(schedule => {
-          const day = classScheduleUtils.WEEKDAY_CODES[schedule.weekday - 1];
+      ? `<div class="class-schedule-chips">${schedules.map(schedule => {
+          const day = language === "vi"
+            ? (schedule.weekday === 7 ? "CN" : `T${schedule.weekday + 1}`)
+            : classScheduleUtils.WEEKDAY_CODES[schedule.weekday - 1];
           const startTime = classScheduleUtils.formatStoredTime(schedule.start_time);
           const timeRange = `${startTime}–${endTime(startTime, schedule.duration_minutes)}`;
-          return `<span>${escapeHtml(t(day))} ${escapeHtml(timeRange)} (${t(`${schedule.duration_minutes} minutes`)})</span>`;
+          return `<span class="class-schedule-chip"><strong>${escapeHtml(t(day))}</strong><span aria-hidden="true">·</span><time>${escapeHtml(timeRange)}</time></span>`;
         }).join("")}</div>`
-      : `<span class="class-schedule-missing">${t("No saved sessions.")}</span>`;
-    return `<tr>
-      <td><button type="button" class="class-name-link" data-class-details="${escapeHtml(item.id)}" aria-label="${t("View class details")}: ${escapeHtml(t(item.name))}">${escapeHtml(t(item.name))}</button></td>
-      <td>${escapeHtml(t(item.coach))}</td>
-      <td>${scheduleList}</td>
-      <td>
-        <div>${count} / ${item.capacity}</div>
-        <div class="capacity-bar ${full ? "full" : ""}"><span style="width:${Math.min(100, count / item.capacity * 100)}%"></span></div>
-      </td>
-      <td><div class="actions">
-        <button type="button" class="secondary" data-edit-class="${item.id}">${t("Edit")}</button>
-        <button type="button" class="contrast" data-delete-class="${item.id}">${t("Delete")}</button>
-      </div></td>
-    </tr>`;
+      : `<p class="class-schedule-missing">${t("No saved sessions.")}</p>`;
+    return `<article class="class-card">
+      <header class="class-card-header">
+        <button type="button" class="class-name-link" data-class-details="${escapeHtml(item.id)}" aria-label="${t("View class details")}: ${escapeHtml(t(item.name))}">${escapeHtml(t(item.name))}</button>
+        <span class="class-capacity-status ${full ? "is-full" : "is-available"}">${full ? t("Full") : t("Available")}</span>
+      </header>
+      <p class="class-card-coach">${escapeHtml(t(item.coach))}</p>
+      <div class="class-card-capacity">
+        <div class="class-card-capacity-label"><strong>${count} / ${Number.isFinite(capacity) ? capacity : 0}</strong><span>${t("students")}</span></div>
+        <div class="capacity-bar ${full ? "full" : ""}" aria-hidden="true"><span style="width:${capacityPercent}%"></span></div>
+      </div>
+      <section class="class-card-schedule" aria-label="${t("Schedule")}">
+        <h3>${t("Schedule")}</h3>
+        ${scheduleList}
+      </section>
+      <div class="actions class-card-actions">
+        <button type="button" class="secondary" data-edit-class="${escapeHtml(item.id)}" aria-label="${t("Edit")} ${escapeHtml(t(item.name))}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+          <span>${t("Edit")}</span>
+        </button>
+        <button type="button" class="contrast" data-delete-class="${escapeHtml(item.id)}" aria-label="${t("Delete")} ${escapeHtml(t(item.name))}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+          <span>${t("Delete")}</span>
+        </button>
+      </div>
+    </article>`;
   }).join("");
+  const emptyMessage = data.classes.length ? t("No matching classes found.") : t("No classes yet.");
 
   app.innerHTML = `
-    <section class="page-heading">
-      <div><h1>${t("Classes")}</h1><p>${t("Weekly schedule and class capacity")}</p></div>
-      <button type="button" data-add-class>${t("Add class")}</button>
+    <section class="page-heading class-page-heading">
+      <div><h1>${t("Classes")}</h1><p class="page-count">${data.classes.length} ${t("Classes")}</p></div>
+      <button type="button" class="class-add-button" data-add-class>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <span>${t("Add class")}</span>
+      </button>
     </section>
     <div class="class-filters">
       <label class="class-search" for="class-search">${t("Search classes")}
@@ -2139,11 +2401,8 @@ function renderClasses(search = classSearch, weekdayFilter = classWeekdayFilter)
       </label>
       <button type="button" class="secondary class-filter-reset" data-reset-class-filters>${t("Reset class filters")}</button>
     </div>
-    <section class="panel">
-      <div class="table-wrap"><table>
-        <thead><tr><th>${t("Class")}</th><th>${t("Coach")}</th><th>${t("Schedule")}</th><th>${t("Capacity")}</th><th>${t("Actions")}</th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="5" class="empty-state">${t(data.classes.length ? "No matching classes found." : "No classes yet.")}</td></tr>`}</tbody>
-      </table></div>
+    <section class="class-card-grid" aria-label="${t("Classes")}">
+      ${cards || `<div class="empty-state class-empty-state">${emptyMessage}</div>`}
     </section>`;
 
   document.getElementById("class-search").addEventListener("input", event => {
@@ -2245,10 +2504,28 @@ function renderAttendance(
 }
 
 function renderAttendanceHeading() {
+  const selectedDate = attendanceSelectedDate || todayISO();
+  const parsedDate = calendarUtils.parseDate(selectedDate);
+  const dateLabel = parsedDate
+    ? formatCalendarDate(parsedDate, language === "vi" ? "vi-VN" : "en-US", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Asia/Ho_Chi_Minh"
+      })
+    : selectedDate;
   return `
-    <section class="page-heading">
-      <div><h1>${t("Absence")}</h1><p>${t("Record student absences")}</p></div>
-      <button type="button" class="secondary" data-open-absence-summary>📊 ${t("Absence summary")}</button>
+    <section class="page-heading attendance-page-heading">
+      <div>
+        <span class="workspace-kicker">${t("Record student absences")}</span>
+        <h1>${t("Attendance")}</h1>
+        <p><time datetime="${escapeHtml(selectedDate)}">${escapeHtml(dateLabel)}</time></p>
+      </div>
+      <button type="button" class="secondary attendance-summary-button" data-open-absence-summary>
+        <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 3 6-7"></path><path d="M17 6h4v4"></path></svg>
+        ${t("Absence summary")}
+      </button>
     </section>`;
 }
 
@@ -2281,10 +2558,13 @@ function renderAttendanceView(
     ).join("");
 
     return `<section class="panel absence-class-panel">
-      <h2 class="absence-class-heading">
-        <span>${escapeHtml(t(classItem.name))}</span>
-        <small>${escapeHtml(timeRange)}</small>
-      </h2>
+      <div class="absence-class-heading">
+        <div class="absence-class-title">
+          <h2>${escapeHtml(t(classItem.name))}</h2>
+          <span>${escapeHtml(timeRange)}</span>
+        </div>
+        <span class="absence-class-count">${students.length} ${t("students")}</span>
+      </div>
       ${rows
         ? `<ul class="absence-list">${rows}</ul>`
         : `<p class="empty-state">${t("No students are enrolled in this class.")}</p>`}
@@ -2293,7 +2573,7 @@ function renderAttendanceView(
 
   app.innerHTML = `
     ${renderAttendanceHeading()}
-    <div class="toolbar">
+    <div class="toolbar attendance-filters">
       <label>${t("Date")}
         <input id="attendance-date" type="date" value="${escapeHtml(selectedDate)}">
       </label>
@@ -2375,7 +2655,16 @@ function renderAbsenceSummary(filters = {}) {
 
   app.innerHTML = `
     <section class="page-heading absence-summary-heading">
-      <div><h1>${t("Monthly absence summary")}</h1></div>
+      <div>
+        <span class="workspace-kicker">${t("Absence summary")}</span>
+        <h1>${t("Monthly absence summary")}</h1>
+        <p>${escapeHtml(
+          Number.isInteger(month) && month >= 1 && month <= 12 &&
+          Number.isInteger(year) && year >= 1 && year <= 9999
+            ? formatMonthPeriod(`${year}-${String(month).padStart(2, "0")}`)
+            : `${monthValue}/${yearValue}`
+        )}</p>
+      </div>
       <button type="button" class="secondary" data-back-attendance>${t("Back to absences")}</button>
     </section>
     <div class="toolbar absence-summary-filters">
@@ -3087,16 +3376,25 @@ function renderFeeRecordRows() {
     .sort((left, right) => right.period.localeCompare(left.period))
     .map(fee => {
       const student = getStudent(fee.studentId);
+      const studentName = student?.name || fee.studentId;
+      const calculationMode = fee.calculation_mode === "automatic"
+        ? t("Automatic")
+        : fee.calculation_mode === "manual"
+          ? t("Manual")
+          : "";
       const paymentAction = fee.status === "Due" || fee.status === "Overdue"
-        ? `<button type="button" class="secondary" data-confirm-fee-paid="${escapeHtml(fee.id)}">${t("Confirm received")}</button>`
+        ? `<button type="button" class="secondary" data-confirm-fee-paid="${escapeHtml(fee.id)}" aria-label="${t("Confirm received")}: ${escapeHtml(studentName)}">${t("Confirm received")}</button>`
         : "";
-      return `<tr data-fee-row="${escapeHtml(fee.id)}">
-        <td><strong>${escapeHtml(student.name)}</strong></td>
-        <td>${escapeHtml(formatFeePeriod(fee.period))}</td>
-        <td>${escapeHtml(formatFeeAmount(fee.amount))}</td>
-        <td><span class="status ${fee.status.toLowerCase()}">${t(fee.status)}</span></td>
-        <td><div class="actions">
-          <button type="button" class="secondary" data-fee-details="${escapeHtml(fee.id)}">${t("View details")}</button>
+      return `<tr data-fee-row="${escapeHtml(fee.id)}" class="fee-row-${escapeHtml(fee.status.toLowerCase())}">
+        <td data-label="${t("Student")}">
+          <strong>${escapeHtml(studentName)}</strong>
+          ${calculationMode ? `<span class="fee-mode-badge ${fee.calculation_mode === "automatic" ? "is-automatic" : "is-manual"}">${calculationMode}</span>` : ""}
+        </td>
+        <td data-label="${t("Period")}">${escapeHtml(formatFeePeriod(fee.period))}</td>
+        <td data-label="${t("Amount")}" class="fee-amount-cell">${escapeHtml(formatFeeAmount(fee.amount))}</td>
+        <td data-label="${t("Status")}"><span class="status ${fee.status.toLowerCase()}">${t(fee.status)}</span></td>
+        <td data-label="${t("Actions")}"><div class="actions fee-row-actions">
+          <button type="button" class="secondary" data-fee-details="${escapeHtml(fee.id)}" aria-label="${t("View details")}: ${escapeHtml(studentName)}">${t("View details")}</button>
           ${paymentAction}
         </div></td>
       </tr>`;
@@ -3298,6 +3596,20 @@ function renderFeesView() {
     </section>
     ${isNewMonth ? `<p class="fee-period-reminder" role="status">${t("A new fee period is available. Calculate it when you are ready.")}</p>` : ""}
     ${feeCalculatorOpen ? renderFeeBatchCalculator() : ""}
+    <section class="fee-summary-grid" aria-label="${t("Fee totals")}" aria-live="polite">
+      <article class="fee-summary-card fee-summary-total">
+        <span>${t("Total to collect")}</span>
+        <strong id="fee-stat-total">${formatFeeAmount(0)}</strong>
+      </article>
+      <article class="fee-summary-card fee-summary-collected">
+        <span>${t("Collected")}</span>
+        <strong id="fee-stat-collected">${formatFeeAmount(0)}</strong>
+      </article>
+      <article class="fee-summary-card fee-summary-outstanding">
+        <span>${t("Uncollected")}</span>
+        <strong id="fee-stat-uncollected">${formatFeeAmount(0)}</strong>
+      </article>
+    </section>
     <section class="panel fee-filter-panel" aria-label="${t("Filter fee records")}">
       <h2>${t("Filter fee records")}</h2>
       <div class="fee-filters">
@@ -3322,15 +3634,10 @@ function renderFeesView() {
         <button type="button" class="secondary fee-filter-reset" data-reset-fee-filters>${t("Reset filters")}</button>
       </div>
     </section>
-    <section class="metric-grid fee-statistics" aria-label="${t("Fee totals")}">
-      <div class="metric-card"><span>${t("Total to collect")}</span><strong id="fee-stat-total">${formatFeeAmount(0)}</strong></div>
-      <div class="metric-card"><span>${t("Collected")}</span><strong id="fee-stat-collected">${formatFeeAmount(0)}</strong></div>
-      <div class="metric-card"><span>${t("Uncollected")}</span><strong id="fee-stat-uncollected">${formatFeeAmount(0)}</strong></div>
-    </section>
-    <section class="panel">
-      <h2>${t("Fee records")}</h2>
-      <div class="table-wrap"><table>
-        <thead><tr><th>${t("Student")}</th><th>${t("Period")}</th><th>${t("Amount")}</th><th>${t("Status")}</th><th>${t("Actions")}</th></tr></thead>
+    <section class="panel fee-records-panel">
+      <div class="fee-records-heading"><h2>${t("Fee records")}</h2></div>
+      <div class="table-wrap fee-records-wrap"><table class="fee-records-table">
+        <thead><tr><th scope="col">${t("Student")}</th><th scope="col">${t("Period")}</th><th scope="col">${t("Amount")}</th><th scope="col">${t("Status")}</th><th scope="col">${t("Actions")}</th></tr></thead>
         <tbody id="fee-records-body">${rows}<tr id="fee-empty-row" ${rows ? "hidden" : ""}><td colspan="5" class="empty-state">${rows ? t("No fee records match these filters.") : t("No fee records yet.")}</td></tr></tbody>
       </table></div>
     </section>
@@ -3412,21 +3719,28 @@ function renderExpensesView() {
       </label>
     </section>
     <section class="metric-grid expense-statistics" aria-label="${t("Income and expenses")}">
-      <div class="metric-card"><span>${t("Total fees collected")}</span><strong>${formatFeeAmount(summary.income)}</strong></div>
-      <div class="metric-card"><span>${t("Total recorded expenses")}</span><strong>${summary.hasExpenses ? formatFeeAmount(summary.expenses) : t("No expenses recorded")}</strong></div>
-      <div class="metric-card"><span>${t("Difference (income - recorded expenses)")}</span><strong>${summary.hasExpenses ? formatFeeAmount(summary.difference) : t("No expenses recorded")}</strong></div>
+      <div class="metric-card expense-summary-card expense-income-card"><span>${t("Total fees collected")}</span><strong>${formatFeeAmount(summary.income)}</strong></div>
+      <div class="metric-card expense-summary-card expense-recorded-card${summary.hasExpenses ? "" : " is-empty"}"><span>${t("Total recorded expenses")}</span><strong>${summary.hasExpenses ? formatFeeAmount(summary.expenses) : t("No expenses recorded")}</strong></div>
+      <div class="metric-card expense-summary-card expense-difference-card${summary.hasExpenses ? "" : " is-empty"}"><span>${t("Difference (income - recorded expenses)")}</span><strong>${summary.hasExpenses ? formatFeeAmount(summary.difference) : t("No expenses recorded")}</strong></div>
     </section>
     <p class="expense-disclaimer" role="note">${t("Difference reflects recorded expenses only; it is not actual profit.")}</p>
-    ${renderExpenseForm()}
-    <section class="panel expense-records-panel">
-      <h2>${t("Expenses")} — ${escapeHtml(formatFeePeriod(expensePeriod))}</h2>
-      <div class="table-wrap">
-        <table class="expense-table">
-          <thead><tr><th>${t("Expense type")}</th><th>${t("Note")}</th><th>${t("Amount")}</th><th>${t("Actions")}</th></tr></thead>
-          <tbody>${rows || `<tr><td colspan="4" class="empty-state">${t("No expenses this month.")}</td></tr>`}</tbody>
-        </table>
-      </div>
-    </section>`;
+    <div class="expense-workspace-grid">
+      ${renderExpenseForm()}
+      <section class="panel expense-records-panel">
+        <div class="expense-records-heading">
+          <div><h2>${t("Expenses")}</h2><p>${escapeHtml(formatFeePeriod(expensePeriod))}</p></div>
+          <span class="expense-data-indicator${summary.hasExpenses ? "" : " is-empty"}">${t(summary.hasExpenses ? "Total recorded expenses" : "No expenses recorded")}</span>
+        </div>
+        ${rows
+          ? `<div class="table-wrap">
+              <table class="expense-table">
+                <thead><tr><th scope="col">${t("Expense type")}</th><th scope="col">${t("Note")}</th><th scope="col">${t("Amount")}</th><th scope="col">${t("Actions")}</th></tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>`
+          : `<div class="expense-empty-state"><strong>${t("No expenses this month.")}</strong><p>${t("No expenses recorded")}</p></div>`}
+      </section>
+    </div>`;
 }
 
 function renderExpenses() {
@@ -3508,6 +3822,24 @@ async function deleteExpenseFromList(button) {
 }
 
 document.addEventListener("click", async event => {
+  const sidebarToggle = event.target.closest("[data-sidebar-toggle]");
+  if (sidebarToggle) {
+    const collapsed = document.body.classList.toggle("sidebar-collapsed");
+    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+    sidebarToggle.dataset.i18nAriaLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    sidebarToggle.setAttribute("aria-label", t(sidebarToggle.dataset.i18nAriaLabel));
+    return;
+  }
+
+  const mobileMoreToggle = event.target.closest("[data-mobile-more-toggle]");
+  if (mobileMoreToggle) {
+    setMobileMoreOpen(document.getElementById("mobile-more-menu").hidden);
+    return;
+  }
+  if (event.target.closest("#mobile-more-menu a")) {
+    setMobileMoreOpen(false);
+  }
+
   if (event.target.closest("[data-retry-expenses]")) {
     renderExpenses();
     return;
@@ -4102,7 +4434,9 @@ function openStudentDialog(id = "") {
   form.elements.phone.value = typeof student?.phone === "string" ? student.phone : "";
   form.elements.learningStatus.value = student?.learningStatus || "Active";
   populateClassOptions(student?.classId || "");
-  document.getElementById("student-dialog").showModal();
+  const dialog = document.getElementById("student-dialog");
+  dialog.showModal();
+  form.elements.name.focus();
 }
 
 async function copyStudentPhone(button) {
@@ -4277,6 +4611,7 @@ function openClassDialog(id = "") {
     : [{ weekday: 1, start_time: "18:00", duration_minutes: 60 }];
   renderClassScheduleInputs(schedules);
   document.getElementById("class-dialog").showModal();
+  classForm.elements.name.focus();
 }
 
 document.addEventListener("submit", async event => {
@@ -4446,6 +4781,9 @@ classForm.addEventListener("submit", async event => {
 document.getElementById("language-toggle").addEventListener("click", () => {
   language = language === "en" ? "vi" : "en";
   applyTranslations();
+  if (currentSupabaseSession && location.hash.replace("#", "") === "overview") {
+    renderOverviewContent();
+  }
   if (currentSupabaseSession && location.hash.replace("#", "") === "classes") {
     renderClasses();
     const classDetailsDialog = document.getElementById("class-details-dialog");
@@ -4486,9 +4824,22 @@ document.addEventListener("click", event => {
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || settingsMenu.hidden) return;
+  if (event.key !== "Escape") return;
+  if (!document.getElementById("mobile-more-menu").hidden) {
+    event.preventDefault();
+    setMobileMoreOpen(false, true);
+    return;
+  }
+  if (settingsMenu.hidden) return;
   event.preventDefault();
   closeSettingsMenu(true);
+});
+
+document.addEventListener("click", event => {
+  const moreMenu = document.getElementById("mobile-more-menu");
+  const moreButton = document.querySelector("[data-mobile-more-toggle]");
+  if (moreMenu.hidden || moreMenu.contains(event.target) || moreButton.contains(event.target)) return;
+  setMobileMoreOpen(false);
 });
 
 window.addEventListener("resize", positionSettingsMenu);
