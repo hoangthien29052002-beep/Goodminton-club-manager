@@ -174,6 +174,8 @@ button.settings-menu-signout, button.settings-menu-signout:hover { color: var(--
 .toast-notification { position: fixed; z-index: 60; right: var(--s4); bottom: var(--s4); display: flex; max-width: min(26rem, calc(100% - 2rem)); align-items: flex-start; gap: .65rem; padding: .8rem 1rem; border-radius: var(--r2); background: var(--night); color: #fff; box-shadow: var(--lift); font-size: .88rem; opacity: 0; transform: translateY(10px); transition: opacity 180ms, transform 180ms; overflow-wrap: anywhere; }
 .toast-notification.is-visible { opacity: 1; transform: none; }
 .toast-notification.is-hiding { opacity: 0; }
+.toast-message { flex: 1; align-self: center; }
+.toast-action { min-height: var(--tap); flex: none; margin: -.35rem -.35rem -.35rem 0; padding: 0 .9rem; border: 1.5px solid var(--shuttle); border-radius: var(--r2); background: transparent; color: var(--shuttle); font-weight: 700; }
 .toast-icon { display: grid; width: 1.4rem; height: 1.4rem; flex: none; place-items: center; border-radius: 50%; background: var(--shuttle); color: var(--night); font-size: .8rem; font-weight: 700; }
 .toast-notification.error .toast-icon { background: #ff9d8a; }
 

@@ -136,5 +136,48 @@ function refreshNowMarkers() {
   hero.querySelector(".court-rally").style.setProperty("--progress", `${clock.progress}%`);
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { initials, renderCapacity, dayPosition };
+// Money fields the fee module names in its errors, in the words the fee screens use.
+const MONEY_FIELDS = {
+  base_amount: "Base fee",
+  credit_brought_forward: "Brought-forward credit",
+  credit_applied: "Applied credit",
+  credit_generated: "Generated credit",
+  credit_carried_forward: "Carried-forward credit",
+  "Base fee": "Base fee",
+  "Monthly fee": "Monthly fee",
+  "Coach rate": "Coach rate",
+  "Court rate": "Court rate",
+  "Brought-forward credit": "Brought-forward credit",
+  "Generated credit": "Generated credit",
+  "Applied credit": "Applied credit",
+  "Carried-forward credit": "Carried-forward credit",
+  "Fee amount": "Fee amount",
+  "Manual fee amount": "Fee amount"
+};
+
+// Turns an error message into words for the person using the app. It only rewords: the caller keeps
+// the original for the console, and anything unrecognised is still shown with its technical detail.
+function describeErrorText(raw, translate, lang, isKnown) {
+  const fill = (key, values) => Object.entries(values)
+    .reduce((text, [name, value]) => text.split(`{${name}}`).join(value), translate(key));
+  // Already worded by the app in Vietnamese.
+  if (/[À-ỹĐđ]/.test(raw)) return raw;
+  if (isKnown(raw)) return translate(raw);
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(raw)) {
+    return translate("Could not reach the server. Check your internet connection and try again.");
+  }
+  const money = raw.match(/^(.+?) (is required|must be a non-negative whole number of VND)\.$/);
+  if (money && MONEY_FIELDS[money[1]]) {
+    const field = translate(MONEY_FIELDS[money[1]]);
+    if (money[1].includes("_")) {
+      return fill("A saved fee is missing or has invalid calculation data: {field} ({code}). Check the earlier fee record before calculating.", { field, code: money[1] });
+    }
+    return fill(money[2] === "is required" ? "{field} is required." : "{field} must be a whole number of VND, zero or more.", { field });
+  }
+  const balance = raw.match(/^The saved fee balance is inconsistent for (.+)\.$/);
+  if (balance) return fill("The saved fee balance is inconsistent for {period}.", { period: balance[1] });
+  return lang !== "vi" ? raw : fill("Something went wrong with the data or the connection. Technical detail: {detail}", { detail: raw });
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { initials, renderCapacity, dayPosition, describeErrorText };
 else setInterval(refreshNowMarkers, 30000);

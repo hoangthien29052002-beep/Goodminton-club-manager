@@ -62,9 +62,9 @@ const vietnameseText = {
   "Whole class": "Cả lớp",
   "One student": "Một học viên",
   "Suggested rates from {period}.": "Mức thu tham khảo từ {period}.",
-  "No prior Automatic fee exists for this class before the selected period. Enter a rate manually.": "Không có học phí Automatic trước kỳ đã chọn. Vui lòng nhập mức thu.",
-  "Automatic rates from {period} differ between students. Enter a suitable rate manually.": "Mức thu Automatic từ {period} khác nhau giữa các học viên. Vui lòng nhập mức phù hợp.",
-  "Automatic rates from {period} are incomplete. Enter rates manually.": "Mức thu Automatic từ {period} chưa đầy đủ. Vui lòng nhập mức thu.",
+  "No prior Automatic fee exists for this class before the selected period. Enter a rate manually.": "Không có học phí tự động nào trước kỳ đã chọn. Vui lòng nhập mức thu.",
+  "Automatic rates from {period} differ between students. Enter a suitable rate manually.": "Mức thu tự động từ {period} khác nhau giữa các học viên. Vui lòng nhập mức phù hợp.",
+  "Automatic rates from {period} are incomplete. Enter rates manually.": "Mức thu tự động từ {period} chưa đầy đủ. Vui lòng nhập mức thu.",
   "Choose a student": "Chọn học viên",
   "Preview fees": "Tính thử",
   "Confirm save": "Xác nhận lưu",
@@ -72,20 +72,20 @@ const vietnameseText = {
   "Fee calculation results": "Kết quả tính học phí",
   "Fee status": "Trạng thái học phí",
   "This fee is already paid and will not be changed.": "Khoản này đã thanh toán và sẽ không bị thay đổi.",
-  "Not applied in Manual": "Không trừ ở Manual",
-  "Not calculated in Manual": "Không tính ở Manual",
+  "Not applied in Manual": "Không trừ ở chế độ thủ công",
+  "Not calculated in Manual": "Không tính ở chế độ thủ công",
   "Enter final amount": "Nhập số tiền cuối cùng",
   "Amount due (VND)": "Số tiền cần thu (VNĐ)",
   "This amount is used for each student. You can adjust individual amounts in the preview.": "Mức này áp dụng cho từng học viên; bạn có thể chỉnh riêng từng người trong bản xem trước.",
   "Manual fee amount is required.": "Vui lòng nhập số tiền học phí thủ công.",
   "Manual fee amount must be a non-negative whole number of VND.": "Số tiền học phí thủ công phải là số nguyên VND không âm.",
-  "Enter a manual amount for every Manual row before saving.": "Nhập số tiền cho tất cả dòng Manual trước khi lưu.",
+  "Enter a manual amount for every Manual row before saving.": "Nhập số tiền cho tất cả dòng thủ công trước khi lưu.",
   "Confirm replacing existing unpaid fees?": "Xác nhận thay thế các khoản chưa thanh toán hiện có?",
   "Unsettled carried credits require confirmation before they can be reset. Continue?": "Cần xác nhận số dư hoàn chưa chuyển tiếp trước khi đặt lại. Tiếp tục?",
   "Saving fee records...": "Đang lưu học phí...",
-  "Saved {saved}; failed {failed}; unchanged Paid {paid}.": "Đã lưu {saved}; lỗi {failed}; giữ nguyên Paid {paid}.",
+  "Saved {saved}; failed {failed}; unchanged Paid {paid}.": "Đã lưu {saved}; lỗi {failed}; giữ nguyên đã đóng {paid}.",
   "Some fee records failed to save. Review each result before retrying.": "Một số khoản không lưu được. Hãy xem kết quả từng học viên trước khi thử lại.",
-  "All eligible fee records were saved. Paid records were left unchanged.": "Đã lưu các khoản đủ điều kiện. Các khoản Paid được giữ nguyên.",
+  "All eligible fee records were saved. Paid records were left unchanged.": "Đã lưu các khoản đủ điều kiện. Các khoản đã đóng được giữ nguyên.",
   "Fee data saved, but the latest list could not be refreshed:": "Đã lưu học phí nhưng không thể tải lại danh sách:",
   "Fee data changed since preview. Calculate again before saving.": "Dữ liệu học phí đã thay đổi kể từ lúc tính thử. Vui lòng tính thử lại trước khi lưu.",
   "Could not verify fee data before saving:": "Không thể kiểm tra dữ liệu học phí trước khi lưu:",
@@ -101,7 +101,7 @@ const vietnameseText = {
   "Payment marked as Paid.": "Đã xác nhận đóng học phí.",
   "Could not confirm payment:": "Không thể xác nhận thanh toán:",
   "Fee record no longer exists.": "Khoản học phí không còn tồn tại.",
-  "Fee status could not be updated; it may already be Paid.": "Không cập nhật được trạng thái; khoản này có thể đã Paid.",
+  "Fee status could not be updated; it may already be Paid.": "Không cập nhật được trạng thái; khoản này có thể đã đóng.",
   "Edit fee": "Sửa học phí",
   "Delete fee": "Xóa học phí",
   "Save changes": "Lưu thay đổi",
@@ -118,10 +118,10 @@ const vietnameseText = {
   "Fee updated.": "Đã cập nhật học phí.",
   "Could not delete fee:": "Không thể xóa học phí:",
   "Fee deleted.": "Đã xóa học phí.",
-  "This Automatic fee affects a later fee period or credit settlement. It cannot be changed or deleted safely.": "Khoản Automatic này ảnh hưởng kỳ sau hoặc khoản hoàn đã quyết toán. Không thể sửa hoặc xóa an toàn.",
-  "A later fee exists for this student; changing this Automatic fee could affect its carried credit.": "Đã có học phí ở kỳ sau của học viên này; sửa khoản Automatic có thể ảnh hưởng số dư chuyển kỳ.",
-  "A later Automatic fee could depend on this fee period's credit history.": "Học phí Automatic ở kỳ sau có thể phụ thuộc lịch sử khoản hoàn của kỳ này.",
-  "This Automatic fee has an unsettled carried credit.": "Khoản Automatic này còn số dư hoàn chưa quyết toán.",
+  "This Automatic fee affects a later fee period or credit settlement. It cannot be changed or deleted safely.": "Khoản tự động này ảnh hưởng kỳ sau hoặc khoản hoàn đã quyết toán. Không thể sửa hoặc xóa an toàn.",
+  "A later fee exists for this student; changing this Automatic fee could affect its carried credit.": "Đã có học phí ở kỳ sau của học viên này; sửa khoản tự động có thể ảnh hưởng số dư chuyển kỳ.",
+  "A later Automatic fee could depend on this fee period's credit history.": "Học phí tự động ở kỳ sau có thể phụ thuộc lịch sử khoản hoàn của kỳ này.",
+  "This Automatic fee has an unsettled carried credit.": "Khoản tự động này còn số dư hoàn chưa quyết toán.",
   "This fee period has a recorded credit settlement.": "Kỳ học phí này đã có ghi nhận quyết toán khoản hoàn.",
   "Complete fee and credit-settlement records are required.": "Cần tải đầy đủ học phí và dữ liệu quyết toán khoản hoàn.",
   "Fee was not updated; it may have changed or been deleted.": "Không cập nhật được học phí; dữ liệu có thể đã thay đổi hoặc bị xóa.",
@@ -129,7 +129,7 @@ const vietnameseText = {
   "Saving": "Đang lưu",
   "Saved": "Đã lưu",
   "Failed": "Thất bại",
-  "Skipped - Paid": "Bỏ qua - Paid",
+  "Skipped - Paid": "Bỏ qua - Đã đóng",
   "No fee preview is ready to save.": "Chưa có kết quả tính thử để lưu.",
   "Automatic": "Tự động",
   "Manual": "Thủ công",
@@ -200,7 +200,7 @@ const vietnameseText = {
   "A fee already exists for this student and period.": "Học viên này đã có khoản phí cho kỳ thu đã chọn.",
   "Fee period must use YYYY-MM format.": "Kỳ thu phí phải theo định dạng YYYY-MM.",
   "Fee amount must be a non-negative number.": "Số tiền học phí phải là số không âm.",
-  "Fee status must be Due, Paid, or Overdue.": "Trạng thái học phí phải là Due, Paid hoặc Overdue.",
+  "Fee status must be Due, Paid, or Overdue.": "Trạng thái học phí phải là Chưa đóng, Đã đóng hoặc Quá hạn.",
   "Fee record {id} has an invalid studentId.": "Khoản học phí {id} có studentId không hợp lệ.",
   "Fee record has an invalid ID.": "Khoản học phí có mã không hợp lệ.",
   "Fee record {id} references a student that does not exist ({studentId}).": "Khoản học phí {id} tham chiếu học viên không tồn tại ({studentId}).",
@@ -581,7 +581,47 @@ const vietnameseText = {
   "Teen Skills": "Kỹ năng cầu lông thiếu niên",
   "Coach Mai": "Huấn luyện viên Mai",
   "Coach An": "Huấn luyện viên An",
-  "Coach Linh": "Huấn luyện viên Linh"
+  "Coach Linh": "Huấn luyện viên Linh",
+  "Undo": "Hoàn tác",
+  "Absence recorded for {name}.": "Đã ghi nhận {name} nghỉ.",
+  "Absence removed for {name}.": "Đã hủy ghi nhận nghỉ của {name}.",
+  "Nothing to undo. The record has already changed.": "Không còn gì để hoàn tác. Bản ghi đã thay đổi.",
+  "Could not reach the server. Check your internet connection and try again.": "Không kết nối được máy chủ. Hãy kiểm tra kết nối Internet rồi thử lại.",
+  "Something went wrong with the data or the connection. Technical detail: {detail}": "Có lỗi dữ liệu hoặc kết nối. Chi tiết kỹ thuật: {detail}",
+  "A saved fee is missing or has invalid calculation data: {field} ({code}). Check the earlier fee record before calculating.": "Một khoản học phí đã lưu thiếu hoặc sai dữ liệu tính: {field} ({code}). Hãy kiểm tra khoản ở kỳ trước rồi tính lại.",
+  "{field} is required.": "Vui lòng nhập {field}.",
+  "{field} must be a whole number of VND, zero or more.": "{field} phải là số đồng nguyên, từ 0 trở lên.",
+  "The saved fee balance is inconsistent for {period}.": "Số dư học phí đã lưu của kỳ {period} không khớp.",
+  "Brought-forward credit": "Số dư hoàn kỳ trước",
+  "Generated credit": "Khoản hoàn phát sinh",
+  "Applied credit": "Khoản hoàn đã trừ",
+  "Carried-forward credit": "Số dư hoàn chuyển kỳ sau",
+  "Invalid login credentials": "Email hoặc mật khẩu không đúng.",
+  "Email not confirmed": "Email chưa được xác nhận.",
+  "An absence is recorded on a date with no scheduled class.": "Có ngày nghỉ được ghi vào ngày lớp không có lịch học.",
+  "Absence days exceed the scheduled sessions for this month.": "Số ngày nghỉ nhiều hơn số buổi học trong tháng.",
+  "The class fee type is not supported.": "Loại học phí của lớp không được hỗ trợ.",
+  "A supported fee type is required.": "Vui lòng chọn loại học phí hợp lệ.",
+  "A valid fee period in YYYY-MM format is required.": "Kỳ học phí không hợp lệ.",
+  "A class has more than one schedule on the same weekday.": "Một lớp có nhiều hơn một buổi học trong cùng một thứ.",
+  "Confirmation is required to replace an existing unpaid fee.": "Cần xác nhận trước khi thay khoản chưa đóng đã có.",
+  "Confirmation is required to reset an unsettled carried credit.": "Cần xác nhận trước khi đặt lại số dư hoàn chưa quyết toán.",
+  "Fee was not updated; it may already be Paid or no longer exist.": "Chưa cập nhật được học phí; khoản này có thể đã đóng hoặc không còn.",
+  "Only Due or Overdue fees can be marked Paid.": "Chỉ khoản chưa đóng hoặc quá hạn mới xác nhận đã đóng được.",
+  "Expense was not updated; it may have changed or been deleted.": "Chưa cập nhật được khoản chi; khoản này có thể đã bị sửa hoặc xóa.",
+  "Expense was not deleted; it may have changed or been deleted.": "Chưa xóa được khoản chi; khoản này có thể đã bị sửa hoặc xóa.",
+  "A valid expense period in YYYY-MM format is required.": "Tháng chi không hợp lệ.",
+  "The split date is invalid.": "Ngày tách lịch không hợp lệ.",
+  "The split date is after the series end.": "Ngày tách nằm sau khi chuỗi lịch đã kết thúc.",
+  "The split date is before the first occurrence.": "Ngày tách nằm trước hoặc trùng buổi đầu tiên. Hãy sửa cả chuỗi.",
+  "Only weekly series can be split.": "Chỉ tách được lịch lặp hằng tuần.",
+  "Only weekly series can be stopped.": "Chỉ dừng được lịch lặp hằng tuần.",
+  "The stop date is invalid.": "Ngày dừng không hợp lệ.",
+  "The stop date is after the series end.": "Ngày dừng nằm sau khi chuỗi lịch đã kết thúc.",
+  "The stop date is not a scheduled occurrence.": "Ngày dừng không trùng buổi nào trong lịch.",
+  "An existing exception falls outside the changed series.": "Có ngày đã sửa hoặc hủy nằm ngoài chuỗi lịch mới.",
+  "An existing exception no longer matches the changed recurrence rule.": "Có ngày đã sửa hoặc hủy không còn khớp quy tắc lặp mới.",
+  "An existing exception no longer matches the changed series.": "Có ngày đã sửa hoặc hủy không còn khớp chuỗi lịch mới."
 };
 
 function loadLanguage() {
@@ -892,8 +932,15 @@ async function loadCoreData(session) {
     await refreshCoreData();
     showConnectedApp(session);
   } catch (error) {
-    showSupabaseReadFailure(`${t("Could not load students, classes, and class schedules:")} ${error.message || String(error)}`);
+    showSupabaseReadFailure(`${t("Could not load students, classes, and class schedules:")} ${errorText(error)}`);
   }
+}
+
+function errorText(error) {
+  const raw = String(error?.message || error || "");
+  const text = describeErrorText(raw, t, language, key => Object.hasOwn(vietnameseText, key));
+  if (text !== raw) console.warn("Goodminton:", raw);
+  return text;
 }
 
 function clearToastTimers() {
@@ -916,7 +963,7 @@ function clearToastNotification() {
   toast.replaceChildren();
 }
 
-function showToast(message, type = "success") {
+function showToast(message, type = "success", action = null) {
   clearToastTimers();
   const version = toastVersion;
   const toast = document.getElementById("toast-notification");
@@ -930,6 +977,17 @@ function showToast(message, type = "success") {
   content.textContent = message;
 
   toast.replaceChildren(icon, content);
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toast-action";
+    button.textContent = action.label;
+    button.addEventListener("click", () => {
+      clearToastNotification();
+      action.run(button);
+    }, { once: true });
+    toast.append(button);
+  }
   toast.className = `toast-notification ${isError ? "error" : "success"}`;
   toast.setAttribute("role", isError ? "alert" : "status");
   toast.setAttribute("aria-live", isError ? "assertive" : "polite");
@@ -950,7 +1008,7 @@ function showToast(message, type = "success") {
       toast.replaceChildren();
       toastExitTimeout = null;
     }, 180);
-  }, isError ? 6000 : 2000);
+  }, isError || action ? 6000 : 2000);
 }
 
 function clearPersistentMessage(scope = null) {
@@ -1014,14 +1072,14 @@ async function runCoreMutation(
       showToast(t(successMessage), "success");
     } catch (error) {
       showPersistentMessage(
-        `${t("Saved successfully, but the latest lists could not be refreshed:")} ${error.message || String(error)}`,
+        `${t("Saved successfully, but the latest lists could not be refreshed:")} ${errorText(error)}`,
         "warning",
         "refresh"
       );
     }
     return true;
   } catch (error) {
-    const message = `${t(errorLabel)} ${t(error.message || String(error))}`;
+    const message = `${t(errorLabel)} ${errorText(error)}`;
     if (isCriticalDataError(error)) showPersistentMessage(message, "error", "operation");
     else showToast(message, "error");
     return false;
@@ -1039,7 +1097,7 @@ async function signOutSupabase() {
     showSignedOut();
     if (location.hash !== "#overview") location.hash = "#overview";
   } catch (error) {
-    const message = `${t("Could not sign out:")} ${error.message || String(error)}`;
+    const message = `${t("Could not sign out:")} ${errorText(error)}`;
     if (document.getElementById("account-actions").hidden) setAuthMessage(message, "error");
     else if (isCriticalDataError(error)) showPersistentMessage(message, "error", "auth");
     else showToast(message, "error");
@@ -1093,7 +1151,7 @@ function initializeSupabaseAuth() {
     supabaseClient = window.supabase.createClient(connection.url, connection.key);
   } catch (error) {
     authForm.hidden = true;
-    setAuthMessage(`${t("Could not initialize Supabase:")} ${error.message || String(error)}`, "error");
+    setAuthMessage(`${t("Could not initialize Supabase:")} ${errorText(error)}`, "error");
     return;
   }
 
@@ -1126,7 +1184,7 @@ function initializeSupabaseAuth() {
       authForm.reset();
       await loadCoreData(authData.session);
     } catch (error) {
-      setAuthMessage(`${t("Sign-in failed:")} ${error.message || String(error)}`, "error");
+      setAuthMessage(`${t("Sign-in failed:")} ${errorText(error)}`, "error");
     } finally {
       authSubmit.disabled = false;
       authSubmit.removeAttribute("aria-busy");
@@ -1162,7 +1220,7 @@ function initializeSupabaseAuth() {
       loadCoreData(sessionData.session);
     }
   }).catch(error => {
-    setAuthMessage(`${t("Could not restore the Supabase session:")} ${error.message || String(error)}`, "error");
+    setAuthMessage(`${t("Could not restore the Supabase session:")} ${errorText(error)}`, "error");
   });
 }
 
@@ -1512,7 +1570,7 @@ async function renderCalendar() {
     app.innerHTML = `
       <section class="page-heading"><div><h1>${t("My Calendar")}</h1></div></section>
       <section class="panel">
-        <p class="empty-state">${escapeHtml(`${t("Could not load calendar:")} ${calendarLoadError}`)}</p>
+        <p class="empty-state">${escapeHtml(`${t("Could not load calendar:")} ${errorText(calendarLoadError)}`)}</p>
         <div class="actions" style="justify-content:center;padding-bottom:1rem">
           <button type="button" data-calendar-retry>${t("Retry")}</button>
         </div>
@@ -1750,7 +1808,7 @@ async function runCalendarMutation(successMessage, operation, onWritten = () => 
     showToast(t(successMessage), "success");
   } catch (error) {
     showPersistentMessage(
-      `${t("Saved successfully, but the latest lists could not be refreshed:")} ${error.message || String(error)}`,
+      `${t("Saved successfully, but the latest lists could not be refreshed:")} ${errorText(error)}`,
       "warning",
       "calendar"
     );
@@ -1762,7 +1820,7 @@ function renderCalendarIfActive() {
 }
 
 function reportCalendarError(label, error) {
-  const message = `${t(label)} ${t(error.message || String(error))}`;
+  const message = `${t(label)} ${errorText(error)}`;
   if (isCriticalDataError(error)) showPersistentMessage(message, "error", "calendar");
   else showToast(message, "error");
 }
@@ -1897,8 +1955,8 @@ function renderFeeDetailContent(fee) {
       ? renderFeeDetailItem(t("Class"), classItem?.name || fee.class_id)
       : "",
     renderFeeDetailItem(t("Period"), formatFeePeriod(fee.period)),
-    renderFeeDetailItem(t("Calculation mode"), fee.calculation_mode),
-    renderFeeDetailItem(t("Fee type"), fee.fee_type),
+    renderFeeDetailItem(t("Calculation mode"), { automatic: t("Automatic"), manual: t("Manual") }[fee.calculation_mode] || fee.calculation_mode),
+    renderFeeDetailItem(t("Fee type"), { monthly_fixed: t("Monthly fixed"), per_session: t("Per session") }[fee.fee_type] || fee.fee_type),
     renderFeeDetailItem(t("Scheduled sessions"), fee.session_count),
     renderFeeDetailItem(t("Coach rate"), fee.coach_rate, true),
     renderFeeDetailItem(t("Court rate"), fee.court_rate, true),
@@ -1983,7 +2041,7 @@ function renderOverview() {
     }
   }).catch(error => {
     if (requestVersion !== feesLoadVersion || location.hash.replace("#", "") !== "overview") return;
-    showPersistentMessage(`${t("Could not load fees:")} ${error.message || String(error)}`, "error", "fees");
+    showPersistentMessage(`${t("Could not load fees:")} ${errorText(error)}`, "error", "fees");
     renderOverviewContent();
   });
   renderOverviewContent();
@@ -2060,7 +2118,7 @@ function renderOverviewContent() {
   const attentionContent = feesLoading
     ? `<p class="dashboard-empty-state">${t("Loading fee data...")}</p>`
     : feesLoadError
-      ? `<p class="dashboard-empty-state">${escapeHtml(`${t("Could not load fees:")} ${feesLoadError}`)}</p>`
+      ? `<p class="dashboard-empty-state">${escapeHtml(`${t("Could not load fees:")} ${errorText(feesLoadError)}`)}</p>`
       : !feesLoaded
         ? `<p class="dashboard-empty-state">${t("Loading fee data...")}</p>`
         : outstandingFeesList.length
@@ -2514,7 +2572,7 @@ function renderAttendance(
     renderAttendanceView(selectedClassId, selectedDate);
   }).catch(error => {
     if (location.hash.replace("#", "") !== "attendance") return;
-    const message = `${t("Could not load absences:")} ${error.message || String(error)}`;
+    const message = `${t("Could not load absences:")} ${errorText(error)}`;
     showPersistentMessage(message, "error", "attendance");
     app.innerHTML = `
       ${renderAttendanceHeading()}
@@ -2643,6 +2701,95 @@ function renderAttendanceStudentRow(student, classId, selectedDate) {
   </li>`;
 }
 
+const absencePending = new Set();
+const absenceCooldown = new Map();
+
+// Records (absent = true) or removes one absence. undo holds the record id involved in the
+// action being reversed, so that Undo never touches anything saved since.
+async function saveAbsence(button, target, absent, undo = null) {
+  const { classId, studentId, date } = target;
+  const key = `${classId}|${studentId}|${date}`;
+  if (absencePending.has(key)) return;
+  const existing = attendanceUtils.findAttendanceRecord(data.attendance, classId, date, studentId);
+  const stale = absent
+    ? Boolean(existing)
+    : existing?.status !== "Absent" || (undo && existing.id !== undo.id);
+  if (stale) {
+    if (undo) showToast(t("Nothing to undo. The record has already changed."), "error");
+    return;
+  }
+  if (absent && !classScheduleUtils.isScheduledOnDate(data.classSchedules, classId, date)) {
+    showToast(t("Could not save absence because the class is not scheduled on this date."), "error");
+    return;
+  }
+
+  const record = absent ? { id: undo?.id || uid("a"), classId, date, studentId, status: "Absent" } : existing;
+  const redraw = () => redrawAttendanceStudentRow(classId, studentId, date);
+  let saved = false;
+  absencePending.add(key);
+  try {
+    saved = absent
+      ? await runCoreMutation(
+        button,
+        "Could not save absence:",
+        "Absence saved in Supabase.",
+        async () => {
+          const { data: schedules, error } = await supabaseClient
+            .from("class_schedules")
+            .select("id,class_id,weekday,start_time,duration_minutes")
+            .eq("class_id", classId);
+          if (error) throw error;
+          if (!Array.isArray(schedules)) {
+            throw new Error(t("Supabase returned an unexpected class schedule response."));
+          }
+
+          const currentSchedules = classScheduleUtils.validateStoredSchedules(
+            schedules,
+            new Set(data.classes.map(item => item.id))
+          );
+          data.classSchedules = [
+            ...data.classSchedules.filter(item => item.class_id !== classId),
+            ...currentSchedules
+          ];
+          if (!classScheduleUtils.isScheduledOnDate(currentSchedules, classId, date)) {
+            throw new Error(t("Could not save absence because the class is not scheduled on this date."));
+          }
+
+          return {
+            data: await attendanceUtils.insertAbsence(supabaseClient, record),
+            error: null
+          };
+        },
+        result => upsertLoadedRecord("attendance", result),
+        refreshAttendanceData,
+        redraw
+      )
+      : await runCoreMutation(
+        button,
+        "Could not cancel absence:",
+        "Absence record removed from Supabase.",
+        () => attendanceUtils.deleteAbsence(supabaseClient, record)
+          .then(result => ({ data: result, error: null })),
+        result => {
+          data.attendance = data.attendance.filter(item => item.id !== result.id);
+        },
+        refreshAttendanceData,
+        redraw
+      );
+  } finally {
+    absencePending.delete(key);
+    absenceCooldown.set(key, Date.now() + 700);
+  }
+  if (!saved || undo) return;
+
+  const name = data.students.find(item => item.id === studentId)?.name || "";
+  showToast(
+    t(absent ? "Absence recorded for {name}." : "Absence removed for {name}.").replace("{name}", () => name),
+    "success",
+    { label: t("Undo"), run: undoButton => saveAbsence(undoButton, target, !absent, { id: record.id }) }
+  );
+}
+
 function redrawAttendanceStudentRow(classId, studentId, selectedDate) {
   if (location.hash.replace("#", "") !== "attendance" ||
       document.getElementById("attendance-date")?.value !== selectedDate) return;
@@ -2738,7 +2885,7 @@ function renderAbsenceSummary(filters = {}) {
   }).catch(error => {
     if (requestVersion !== absenceSummaryLoadVersion ||
         location.hash.replace("#", "") !== "absence-summary") return;
-    const message = `${t("Could not load absence summary:")} ${t(error.message || String(error))}`;
+    const message = `${t("Could not load absence summary:")} ${errorText(error)}`;
     showPersistentMessage(message, "error", "absence-summary");
     results.innerHTML = `
       <section class="panel absence-summary-error">
@@ -2954,7 +3101,7 @@ function renderFeeBatchPreview(form) {
         ? formatFeeAmount(row.amountDue)
         : "—";
     const status = row.status === "error"
-      ? `<span class="fee-preview-error">${escapeHtml(t(row.error))}</span>`
+      ? `<span class="fee-preview-error">${escapeHtml(errorText(row.error))}</span>`
       : row.status === "Paid"
         ? `<span class="status paid">${t("Paid")}</span>`
         : `<span class="status ${String(row.status || "Due").toLowerCase()}">${t(row.status || "Due")}</span>`;
@@ -2967,7 +3114,7 @@ function renderFeeBatchPreview(form) {
       <td data-label="${t("Refund this month")}">${row.mode === "manual" ? t("Not calculated in Manual") : row.creditGenerated === undefined ? "—" : formatFeeAmount(row.creditGenerated)}</td>
       <td data-label="${t("Amount due")}">${manualAmount}${manualAmount ? "" : escapeHtml(amountDue)}</td>
       <td data-label="${t("Status")}">${status}</td>
-    </tr>${row.error ? `<tr class="fee-row-error"><td colspan="8">${escapeHtml(t(row.error))}</td></tr>` : ""}`;
+    </tr>${row.error ? `<tr class="fee-row-error"><td colspan="8">${escapeHtml(errorText(row.error))}</td></tr>` : ""}`;
   }).join("");
   const unsettled = rows.filter(row => row.unsettledCredit?.amount > 0).map(row => {
     const student = data.students.find(candidate => candidate.id === row.studentId);
@@ -3252,11 +3399,11 @@ async function saveFeeBatchPreview(button) {
     if (error.code === "FEE_PREVIEW_STALE") {
       clearFeeBatchPreview(form);
       form.querySelector("#fee-batch-preview").innerHTML =
-        `<p class="fee-preview-error" role="alert">${escapeHtml(error.message)}</p>`;
-      showToast(error.message, "error");
+        `<p class="fee-preview-error" role="alert">${escapeHtml(errorText(error))}</p>`;
+      showToast(errorText(error), "error");
     } else {
       showToast(
-        `${t("Could not verify fee data before saving:")} ${error.message || String(error)}`,
+        `${t("Could not verify fee data before saving:")} ${errorText(error)}`,
         "error"
       );
     }
@@ -3334,7 +3481,7 @@ async function calculateFeeBatchPreview(button) {
     renderFeeBatchPreview(form);
   } catch (error) {
     preview.innerHTML = `<p class="fee-preview-error" role="alert">${escapeHtml(
-      `${t("Could not calculate automatic fee:")} ${t(error.message || String(error))}`
+      `${t("Could not calculate automatic fee:")} ${errorText(error)}`
     )}</p>`;
   } finally {
     button.disabled = false;
@@ -3359,7 +3506,7 @@ function suggestAutomaticFeeRates(form) {
   try {
     suggestion = feeUtils.findLatestAutomaticRates(data.fees, classId, feeType, period);
   } catch (error) {
-    message.textContent = t(error.message || String(error));
+    message.textContent = errorText(error);
     return;
   }
   if (suggestion.status === "none") {
@@ -3472,7 +3619,7 @@ async function confirmFeePaymentFromList(button) {
     showToast(t("Payment marked as Paid."), "success");
   } catch (error) {
     showToast(
-      `${t("Could not confirm payment:")} ${error.message || String(error)}`,
+      `${t("Could not confirm payment:")} ${errorText(error)}`,
       "error"
     );
   } finally {
@@ -3591,7 +3738,7 @@ function renderFees() {
     renderFeesView();
   }).catch(error => {
     if (requestVersion !== feesLoadVersion || location.hash.replace("#", "") !== "fees") return;
-    const message = `${t("Could not load fees:")} ${error.message || String(error)}`;
+    const message = `${t("Could not load fees:")} ${errorText(error)}`;
     showPersistentMessage(message, "error", "fees");
     app.innerHTML = `
       <section class="page-heading">
@@ -3785,7 +3932,7 @@ function renderExpenses() {
   }).catch(error => {
     if (requestVersion !== expensesLoadVersion ||
         location.hash.replace("#", "") !== "expenses") return;
-    const message = `${t("Could not load expenses:")} ${error.message || String(error)}`;
+    const message = `${t("Could not load expenses:")} ${errorText(error)}`;
     app.innerHTML = `
       <section class="page-heading"><div><h1>${t("Income and expenses")}</h1></div></section>
       <section class="panel">
@@ -3820,7 +3967,7 @@ async function submitExpenseForm(form) {
     renderExpensesView();
     showToast(t(form.dataset.expenseId ? "Expense updated." : "Expense saved."), "success");
   } catch (error) {
-    showToast(`${t("Could not save expense:")} ${error.message || String(error)}`, "error");
+    showToast(`${t("Could not save expense:")} ${errorText(error)}`, "error");
   } finally {
     button.disabled = false;
     button.removeAttribute("aria-busy");
@@ -3839,7 +3986,7 @@ async function deleteExpenseFromList(button) {
     renderExpensesView();
     showToast(t("Expense deleted."), "success");
   } catch (error) {
-    showToast(`${t("Could not delete expense:")} ${error.message || String(error)}`, "error");
+    showToast(`${t("Could not delete expense:")} ${errorText(error)}`, "error");
     button.disabled = false;
   }
 }
@@ -3937,80 +4084,11 @@ document.addEventListener("click", async event => {
 
   const absenceButton = event.target.closest("[data-absence-action]");
   if (absenceButton) {
-    const classId = absenceButton.dataset.classId;
-    const date = absenceButton.dataset.date;
-    const studentId = absenceButton.dataset.absenceAction;
-    const existing = attendanceUtils.findAttendanceRecord(
-      data.attendance,
-      classId,
-      date,
-      studentId
-    );
-
-    if (existing?.status === "Absent") {
-      await runCoreMutation(
-        absenceButton,
-        "Could not cancel absence:",
-        "Absence record removed from Supabase.",
-        () => attendanceUtils.deleteAbsence(supabaseClient, existing)
-          .then(result => ({ data: result, error: null })),
-        result => {
-          data.attendance = data.attendance.filter(item => item.id !== result.id);
-        },
-        refreshAttendanceData,
-        () => redrawAttendanceStudentRow(classId, studentId, date)
-      );
-      return;
-    }
-
-    if (existing) return;
-    if (!classScheduleUtils.isScheduledOnDate(data.classSchedules, classId, date)) {
-      showToast(t("Could not save absence because the class is not scheduled on this date."), "error");
-      return;
-    }
-
-    const record = {
-      id: uid("a"),
-      classId,
-      date,
-      studentId,
-      status: "Absent"
-    };
-    await runCoreMutation(
-      absenceButton,
-      "Could not save absence:",
-      "Absence saved in Supabase.",
-      async () => {
-        const { data: schedules, error } = await supabaseClient
-          .from("class_schedules")
-          .select("id,class_id,weekday,start_time,duration_minutes")
-          .eq("class_id", classId);
-        if (error) throw error;
-        if (!Array.isArray(schedules)) {
-          throw new Error(t("Supabase returned an unexpected class schedule response."));
-        }
-
-        const currentSchedules = classScheduleUtils.validateStoredSchedules(
-          schedules,
-          new Set(data.classes.map(item => item.id))
-        );
-        data.classSchedules = [
-          ...data.classSchedules.filter(item => item.class_id !== classId),
-          ...currentSchedules
-        ];
-        if (!classScheduleUtils.isScheduledOnDate(currentSchedules, classId, date)) {
-          throw new Error(t("Could not save absence because the class is not scheduled on this date."));
-        }
-
-        return {
-          data: await attendanceUtils.insertAbsence(supabaseClient, record),
-          error: null
-        };
-      },
-      result => upsertLoadedRecord("attendance", result),
-      refreshAttendanceData,
-      () => redrawAttendanceStudentRow(classId, studentId, date)
-    );
+    const { classId, date, absenceAction: studentId } = absenceButton.dataset;
+    // A second tap lands on the redrawn button and would silently reverse the first one.
+    if (Date.now() < (absenceCooldown.get(`${classId}|${studentId}|${date}`) || 0)) return;
+    const existing = attendanceUtils.findAttendanceRecord(data.attendance, classId, date, studentId);
+    await saveAbsence(absenceButton, { classId, studentId, date }, existing?.status !== "Absent");
     return;
   }
 
@@ -4132,7 +4210,7 @@ document.addEventListener("click", async event => {
     try {
       await saveFeeEdit(form);
     } catch (error) {
-      showToast(`${t("Could not update fee:")} ${error.message || String(error)}`, "error");
+      showToast(`${t("Could not update fee:")} ${errorText(error)}`, "error");
     }
     return;
   }
@@ -4143,7 +4221,7 @@ document.addEventListener("click", async event => {
     try {
       await deleteFeeFromDetails(feeDeleteButton.dataset.feeDelete);
     } catch (error) {
-      showToast(`${t("Could not delete fee:")} ${error.message || String(error)}`, "error");
+      showToast(`${t("Could not delete fee:")} ${errorText(error)}`, "error");
     } finally {
       feeDeleteButton.disabled = false;
     }
@@ -4778,7 +4856,7 @@ classForm.addEventListener("submit", async event => {
   try {
     schedules = classScheduleUtils.normalizeScheduleList(readClassScheduleRows(form));
   } catch (error) {
-    showToast(t(error.message), "error");
+    showToast(errorText(error), "error");
     return;
   }
 

@@ -50,6 +50,6 @@ test("every screen stays reachable from the desktop and mobile navigation", () =
 });
 
 test("ui.js is loaded before app.js", () => {
-  const ui = html.indexOf('src="ui.js"');
-  assert.ok(ui >= 0 && ui < html.indexOf('src="app.js"'));
+  const ui = html.indexOf('src="ui.js?v=');
+  assert.ok(ui >= 0 && ui < html.indexOf('src="app.js?v='));
 });
