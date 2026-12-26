@@ -49,6 +49,20 @@
   --club-shadow: var(--shadow-md);
 }
 
+/* Pico sets its blue palette with higher specificity than :root, so match it. */
+:root:not([data-theme="dark"]) {
+  --pico-primary: var(--color-primary);
+  --pico-primary-hover: var(--color-primary-hover);
+  --pico-primary-background: var(--color-primary);
+  --pico-primary-hover-background: var(--color-primary-hover);
+  --pico-primary-border: var(--color-primary);
+  --pico-primary-hover-border: var(--color-primary-hover);
+  --pico-primary-underline: rgba(22, 107, 80, 0.5);
+  --pico-primary-hover-underline: var(--color-primary-hover);
+  --pico-primary-focus: rgba(22, 107, 80, 0.25);
+  --pico-primary-inverse: #fff;
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
@@ -404,7 +418,7 @@ button.settings-menu-item:hover { box-shadow: none; }
   background: #f7f9f8;
 }
 .absence-class-title { display: grid; min-width: 0; gap: 0.18rem; }
-.absence-class-title h2 { min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; color: var(--color-text); font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
+.panel .absence-class-title h2 { min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; color: var(--color-text); font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
 .absence-class-title > span { color: var(--color-muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .absence-class-count { flex: 0 0 auto; padding: 0.28rem 0.55rem; border-radius: var(--radius-pill); background: #edf4f0; color: var(--color-primary-hover); font-size: 0.75rem; font-weight: 650; }
 .absence-row { padding: 0.78rem 1rem; border-bottom-color: #edf1ef; }
@@ -2145,20 +2159,6 @@ dialog article header { color: var(--color-text); }
   font-size: var(--font-size-caption);
   font-weight: 650;
 }
-.dashboard-next-class {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.2rem var(--space-3);
-  margin-bottom: var(--space-3);
-  padding: 0.75rem 0.85rem;
-  border-left: 3px solid var(--color-accent);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  background: #f5f8f6;
-}
-.dashboard-next-class > span:first-child { grid-column: 1 / -1; color: var(--color-muted); font-size: var(--font-size-caption); font-weight: 600; }
-.dashboard-next-class strong { min-width: 0; color: var(--color-text); font-size: 0.95rem; overflow-wrap: anywhere; }
-.dashboard-next-class > span:last-child { color: var(--color-primary-hover); font-size: 0.86rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dashboard-schedule-note { margin: 0 0 var(--space-2); color: var(--color-muted); font-size: 0.86rem; }
 .dashboard-session-list { display: grid; gap: 0.5rem; }
 .dashboard-session {
@@ -2285,7 +2285,6 @@ dialog article header { color: var(--color-text); }
   .dashboard-remaining-count { padding: 0.32rem 0.45rem; font-size: 0.65rem; }
   .dashboard-session { grid-template-columns: 3.8rem minmax(0, 1fr); gap: 0.55rem; padding: 0.6rem 0.45rem; }
   .dashboard-session-status { grid-column: 2; justify-self: start; white-space: normal; }
-  .dashboard-next-class { gap: 0.2rem 0.5rem; padding: 0.65rem; }
   .dashboard-stats { gap: 0.55rem; }
   .dashboard-stat-card { min-height: 128px; grid-template-columns: 32px minmax(0, 1fr); gap: 0.35rem 0.5rem; padding: 0.7rem; }
   .dashboard-stat-icon { width: 30px; height: 30px; border-radius: 9px; }
@@ -2481,4 +2480,151 @@ body:not(.has-session) #auth-form input {
 
 body:not(.has-session) #auth-form button {
   min-height: 44px;
+}
+
+/* Compact rows on phones and tablets: same markup, same actions, less height.
+   Breakpoints match the card layouts above; desktop tables are untouched. */
+@media (max-width: 800px) {
+  .student-card-list { gap: 0; padding: 0; }
+  .student-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.1rem 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+  .student-card:last-child { border-bottom: 0; }
+  .student-card-heading { grid-column: 1 / -1; align-items: center; }
+  .student-card-heading .status { flex: none; white-space: nowrap; }
+  .student-card-details { display: contents; }
+  .student-card-details > div { display: block; min-width: 0; }
+  .student-card-details > div:first-child { grid-column: 1 / -1; }
+  .student-card-details > div:last-child { grid-column: 1; }
+  .student-card-details dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #app .student-card-details .phone-copy { min-height: 44px; }
+  .student-card .student-actions { grid-column: 2; margin: 0; }
+  #app .student-card .student-actions button { min-height: 44px; }
+}
+
+@media (max-width: 900px) {
+  .fee-records-table tr[data-fee-row] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "student status" "period amount" "actions actions";
+    align-items: center;
+    gap: 0.1rem 0.75rem;
+    margin: 0;
+    padding: 0.65rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+  .fee-records-table td { padding: 0; }
+  .fee-records-table tr[data-fee-row] td::before { content: none; }
+  .fee-records-table tr[data-fee-row] td:nth-child(1) { grid-area: student; min-width: 0; padding: 0; border: 0; }
+  .fee-records-table tr[data-fee-row] td:nth-child(2) { grid-area: period; color: var(--color-muted); font-size: 0.84rem; }
+  .fee-records-table tr[data-fee-row] td:nth-child(3) { grid-area: amount; justify-self: end; font-size: 1.05rem; }
+  .fee-records-table tr[data-fee-row] td:nth-child(4) { grid-area: status; justify-self: end; align-self: start; }
+  .fee-records-table tr[data-fee-row] td:nth-child(5) { grid-area: actions; grid-column: 1 / -1; padding-top: 0.45rem; }
+  .fee-records-table td:first-child strong { display: inline; margin-right: 0.4rem; overflow-wrap: anywhere; }
+  .fee-mode-badge { margin-top: 0; vertical-align: middle; }
+  .fee-row-actions { display: flex; gap: 0.5rem; margin: 0; }
+  #app .fee-row-actions button { flex: 1 1 0; min-height: 44px; margin: 0; white-space: normal; }
+}
+
+@media (max-width: 600px) {
+  .fee-filters { grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; }
+  /* Month and class need the full width; status and reset share a row. */
+  .fee-filters > label:nth-child(-n + 2) { grid-column: 1 / -1; }
+  .fee-filters > .fee-filter-reset { align-self: end; min-width: 0; min-height: var(--input-height); margin: 0; padding-inline: 0.7rem; font-size: 0.85rem; }
+  .fee-filters select { min-width: 0; margin-bottom: 0; }
+}
+
+/* The four-column calendar toolbar needs about 1400px; below that, use two columns. */
+@media (min-width: 901px) and (max-width: 1399px) {
+  .calendar-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calendar-week-range { grid-column: 1 / -1; }
+}
+
+/* Courtside: scoreboard numerals, the court for "now", calmer calendar. */
+:root { --font-display: "Barlow Semi Condensed", "Inter", "Segoe UI", sans-serif; --court-deep: #0f4f3b; }
+
+#app .page-heading h1, #app .dashboard-welcome h1, #app .dashboard-card-heading h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
+#app .dashboard-welcome h1 { font-size: clamp(1.75rem, 3vw, 2.15rem); }
+#app .dashboard-card-heading h2 { font-size: 1.25rem; }
+.dashboard-stat-card > strong, .dashboard-session-time, .calendar-time-axis span, .calendar-day-heading strong { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
+.dashboard-stat-card > strong { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+.dashboard-stat-fees > strong { font-size: clamp(1.15rem, 2vw, 1.5rem); }
+.dashboard-session-time { font-size: 1.05rem; }
+
+.court-hero { position: relative; overflow: hidden; margin-bottom: var(--space-3); padding: 1.15rem; border-radius: var(--radius-lg); background: var(--court-deep); color: #fff; }
+.court-lines { position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); fill: none; stroke: #fff; stroke-width: 1.5; opacity: .16; pointer-events: none; }
+.court-lines path { vector-effect: non-scaling-stroke; }
+.court-hero > :not(.court-lines) { position: relative; }
+.court-state { display: inline-block; padding: .18rem .55rem; border-radius: 6px; background: var(--color-accent); color: var(--color-text); font-size: var(--font-size-caption); font-weight: 700; }
+.court-title { display: block; margin-top: .55rem; color: #fff; font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.court-hero.is-idle .court-title { margin-top: 0; font-size: 1.5rem; }
+.court-meta, .court-following { margin: .2rem 0 0; color: #d8e9e1; font-size: .84rem; }
+.court-rally { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .65rem; margin-top: .8rem; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.court-flight { position: relative; height: 1.5rem; margin-inline: .65rem; border-top: 0; background: linear-gradient(90deg, rgba(255,255,255,.45) 50%, transparent 0) left center / 10px 2px repeat-x; }
+.court-flight i { position: absolute; top: calc(50% - 1px); left: 0; width: var(--progress); height: 2px; background: var(--color-accent); }
+.court-flight svg { position: absolute; top: 0; left: var(--progress); width: 1.5rem; height: 1.5rem; margin-left: -.75rem; fill: var(--color-accent); stroke: var(--court-deep); stroke-width: 1; transform: rotate(-90deg); }
+.court-hero a.court-action { display: flex; min-height: 44px; margin-top: .85rem; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--color-accent); color: var(--color-text); font-size: .88rem; font-weight: 700; text-decoration: none; }
+.court-hero a.court-action:hover { background: #d8fa8e; }
+.court-hero :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.court-following { margin-top: .6rem; }
+@media (min-width: 641px) { .court-hero a.court-action { display: inline-flex; padding-inline: 1.4rem; } }
+
+@media (max-width: 640px) {
+  #app .dashboard-welcome { gap: var(--space-2); margin-bottom: var(--space-3); }
+  .dashboard-tagline { display: none; }
+  .court-hero { padding: .95rem; }
+  .court-title { font-size: 1.75rem; }
+  .dashboard-session { grid-template-columns: 3.4rem minmax(0, 1fr) max-content; }
+  .dashboard-session-status { grid-column: auto; max-width: 6.5rem; justify-self: end; text-align: center; white-space: normal; }
+  .dashboard-stat-card { min-height: 0; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: .25rem .5rem; }
+  .dashboard-stat-card > small { min-height: 0; }
+}
+
+/* Calendar */
+#app button.calendar-time-event { align-content: start; border-width: 1px 1px 1px 4px; border-radius: 6px; box-shadow: none; }
+#app button.calendar-time-event.is-overlap { box-shadow: 0 0 0 2px rgba(232, 171, 65, 0.32); }
+.calendar-time-event strong { font-size: .78rem; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; }
+.calendar-time-event span, .calendar-time-event small { min-width: 0; font-size: .72rem; overflow-wrap: anywhere; }
+.calendar-event-class { border-color: #9dcc92; border-left-color: #1f7a4d; }
+.calendar-event-work { border-color: #a9cbe6; border-left-color: #2b6ca3; }
+.calendar-event-personal { border-color: #c5b5e2; border-left-color: #6d4ba3; }
+.calendar-time-event.is-cancelled { border-color: #c4ccc6; }
+.calendar-day-column.is-today { background: #f3f9ee; box-shadow: inset 0 0 0 1px #9dcc92; }
+.calendar-day-column.is-today .calendar-day-heading { background: var(--color-primary); }
+.calendar-day-column.is-today .calendar-day-heading :is(strong, time) { color: #fff; }
+.calendar-day-heading strong { font-size: .95rem; }
+.calendar-day-column.is-today .calendar-day-track { background: repeating-linear-gradient(to bottom, #fbfdf9 0, #fbfdf9 59px, #e2eadf 59px, #e2eadf 60px); }
+#app button.calendar-free-slot { display: flex; align-items: flex-start; justify-content: flex-end; padding: .3rem .45rem; border: 1px dashed #7fae8e; background: repeating-linear-gradient(135deg, rgba(31,122,77,.09) 0 6px, rgba(31,122,77,.03) 6px 12px); color: #1d5a3b; font-weight: 650; box-shadow: none; }
+.calendar-current-line b { position: absolute; top: -.65rem; right: 2px; padding: 0 .25rem; border-radius: 4px; background: #c43c3c; color: #fff; font-family: var(--font-display); font-size: .72rem; line-height: 1.15rem; }
+.calendar-time-axis { position: sticky; left: 0; z-index: 6; }
+.calendar-nav-step svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.calendar-nav-step { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+.calendar-time-grid.slide-forward { animation: calendar-forward var(--motion-normal) ease-out; }
+.calendar-time-grid.slide-back { animation: calendar-back var(--motion-normal) ease-out; }
+.calendar-time-grid.slide-fade { animation: calendar-fade var(--motion-normal) ease-out; }
+@keyframes calendar-forward { from { opacity: .35; transform: translateX(14px); } }
+@keyframes calendar-back { from { opacity: .35; transform: translateX(-14px); } }
+@keyframes calendar-fade { from { opacity: .35; } }
+
+@media (max-width: 1399px) { .calendar-nav-step > span { display: none; } }
+
+@media (max-width: 600px) {
+  .calendar-page-heading { gap: var(--space-2); }
+  #app .calendar-page-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  #app .calendar-page-actions button { min-height: 44px; margin: 0; padding: .4rem .5rem; font-size: .82rem; }
+  #app .calendar-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .calendar-mode-switch, .calendar-week-navigation { grid-column: 1 / -1; }
+  #app .calendar-week-navigation { grid-template-columns: 3.25rem minmax(0, 1fr) 3.25rem; }
+  .calendar-mode-switch button, .calendar-week-navigation button { min-height: 44px; }
+  #app .calendar-date-picker { min-width: 0; gap: .35rem; }
+  #app .calendar-date-picker input { min-width: 0; width: 100%; padding-inline: .5rem; font-size: .82rem; }
+  .calendar-free-toggle { min-height: 44px; justify-content: flex-end; }
+  .calendar-week-range { font-size: .95rem; }
 }
