@@ -4,16 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Goodminton Club Manager</title>
-  <meta name="theme-color" content="#166B50">
+  <meta name="theme-color" content="#0b2019">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Goodminton">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,7 +20,7 @@
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">G</span>
       <div>
-        <strong data-i18n="Shuttle Club">Goodminton</strong>
+        <strong>Goodminton</strong>
         <small data-i18n="Personal sports management">Personal sports management</small>
       </div>
     </div>
@@ -31,6 +30,9 @@
         <button id="supabase-signout" class="language-toggle" type="button" data-i18n="Sign out">Sign out</button>
       </div>
       <button id="language-toggle" class="language-toggle" type="button">Tiếng Việt</button>
+      <a class="header-icon" href="#calendar" aria-label="My Calendar" data-i18n-aria-label="My Calendar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+      </a>
       <button id="settings-toggle" class="settings-toggle" type="button" aria-label="Settings" data-i18n-aria-label="Settings" aria-haspopup="true" aria-controls="settings-menu" aria-expanded="false" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="16" cy="18" r="2"></circle></svg>
       </button>
@@ -65,27 +67,13 @@
       </button>
     </div>
     <nav id="app-nav" class="app-nav" aria-label="Main navigation" data-i18n-aria-label="Main navigation" hidden>
-      <a href="#overview" data-route="overview" title="Dashboard" aria-label="Dashboard" data-i18n-aria-label="Dashboard">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="11" width="7" height="10" rx="1.5"></rect><rect x="3" y="14" width="8" height="7" rx="1.5"></rect></svg><span data-i18n="Dashboard">Dashboard</span>
-      </a>
-      <a href="#students" data-route="students" title="Students" aria-label="Students" data-i18n-aria-label="Students">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span data-i18n="Students">Students</span>
-      </a>
-      <a href="#classes" data-route="classes" title="Classes" aria-label="Classes" data-i18n-aria-label="Classes">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 9h.01M15 9h.01"></path></svg><span data-i18n="Classes">Classes</span>
-      </a>
-      <a href="#attendance" data-route="attendance" title="Attendance" aria-label="Attendance" data-i18n-aria-label="Attendance">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 9h18M8 14l2 2 5-5"></path></svg><span data-i18n="Attendance">Attendance</span>
-      </a>
-      <a href="#fees" data-route="fees" title="Fees" aria-label="Fees" data-i18n-aria-label="Fees">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20M7 15h3"></path></svg><span data-i18n="Fees">Fees</span>
-      </a>
-      <a href="#expenses" data-route="expenses" title="Income and expenses" aria-label="Income and expenses" data-i18n-aria-label="Income and expenses">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 3 6-7"></path><path d="M17 6h4v4"></path></svg><span data-i18n="Income and expenses">Income &amp; Expenses</span>
-      </a>
-      <a href="#calendar" data-route="calendar" title="My Calendar" aria-label="My Calendar" data-i18n-aria-label="My Calendar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"></path></svg><span data-i18n="My Calendar">My Calendar</span>
-      </a>
+      <a href="#overview" data-route="overview" title="Dashboard" aria-label="Dashboard" data-i18n-aria-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg><span data-i18n="Today">Today</span></a>
+      <a href="#calendar" data-route="calendar" title="My Calendar" aria-label="My Calendar" data-i18n-aria-label="My Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><span data-i18n="My Calendar">My Calendar</span></a>
+      <a href="#attendance" data-route="attendance" title="Attendance" aria-label="Attendance" data-i18n-aria-label="Attendance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg><span data-i18n="Attendance">Attendance</span></a>
+      <a href="#students" data-route="students" title="Students" aria-label="Students" data-i18n-aria-label="Students"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span data-i18n="Students">Students</span></a>
+      <a href="#classes" data-route="classes" title="Classes" aria-label="Classes" data-i18n-aria-label="Classes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M12 4v16M3 12h18M7 4v16M17 4v16"></path></svg><span data-i18n="Classes">Classes</span></a>
+      <a href="#fees" data-route="fees" title="Fees" aria-label="Fees" data-i18n-aria-label="Fees"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20M7 15h3"></path></svg><span data-i18n="Fees">Fees</span></a>
+      <a href="#expenses" data-route="expenses" title="Income and expenses" aria-label="Income and expenses" data-i18n-aria-label="Income and expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 3 6-7"></path></svg><span data-i18n="Income and expenses">Income and expenses</span></a>
     </nav>
     <div class="sidebar-footer">
       <span class="sidebar-footer-label" data-i18n="Club management">Club management</span>
@@ -144,28 +132,20 @@
   </main>
 
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" data-i18n-aria-label="Mobile navigation" hidden>
-    <a href="#overview" data-route="overview" aria-label="Dashboard" data-i18n-aria-label="Dashboard">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="11" width="7" height="10" rx="1.5"></rect><rect x="3" y="14" width="8" height="7" rx="1.5"></rect></svg><span data-i18n="Dashboard">Dashboard</span>
-    </a>
-    <a href="#students" data-route="students" aria-label="Students" data-i18n-aria-label="Students">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span data-i18n="Students">Students</span>
-    </a>
-    <a href="#classes" data-route="classes" aria-label="Classes" data-i18n-aria-label="Classes">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"></path></svg><span data-i18n="Classes">Classes</span>
-    </a>
-    <a href="#attendance" data-route="attendance" aria-label="Attendance" data-i18n-aria-label="Attendance">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 9h18M8 14l2 2 5-5"></path></svg><span data-i18n="Attendance">Attendance</span>
-    </a>
+    <a href="#overview" data-route="overview" aria-label="Dashboard" data-i18n-aria-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg><span data-i18n="Today">Today</span></a>
+    <a href="#students" data-route="students" aria-label="Students" data-i18n-aria-label="Students"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span data-i18n="Students">Students</span></a>
+    <a href="#attendance" data-route="attendance" class="dock-main" aria-label="Attendance" data-i18n-aria-label="Attendance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg><span data-i18n="Attendance">Attendance</span></a>
+    <a href="#fees" data-route="fees" aria-label="Fees" data-i18n-aria-label="Fees"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20M7 15h3"></path></svg><span data-i18n="Fees">Fees</span></a>
     <button type="button" data-mobile-more-toggle aria-expanded="false" aria-controls="mobile-more-menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg><span data-i18n="More">More</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span data-i18n="More">More</span>
     </button>
   </nav>
 
   <nav id="mobile-more-menu" class="mobile-more-menu" aria-label="More sections" data-i18n-aria-label="More sections" hidden>
-    <a href="#fees" data-route="fees"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20M7 15h3"></path></svg><span data-i18n="Fees">Fees</span></a>
-    <a href="#expenses" data-route="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 3 6-7"></path></svg><span data-i18n="Income and expenses">Income &amp; Expenses</span></a>
     <a href="#calendar" data-route="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><span data-i18n="My Calendar">My Calendar</span></a>
-    <a href="#backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2z"></path><path d="M7 3v6h10V3M7 21v-8h10v8"></path></svg><span data-i18n="Data backup">Data backup</span></a>
+    <a href="#classes" data-route="classes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M12 4v16M3 12h18M7 4v16M17 4v16"></path></svg><span data-i18n="Classes">Classes</span></a>
+    <a href="#expenses" data-route="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 3 6-7"></path></svg><span data-i18n="Income and expenses">Income &amp; Expenses</span></a>
+    <a href="#backup" data-route="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2z"></path><path d="M7 3v6h10V3M7 21v-8h10v8"></path></svg><span data-i18n="Data backup">Data backup</span></a>
   </nav>
 
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite" aria-atomic="true" hidden></div>
@@ -384,6 +364,7 @@
   <script src="attendance-utils.js"></script>
   <script src="fees-utils.js"></script>
   <script src="expenses-utils.js"></script>
+  <script src="ui.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

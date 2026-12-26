@@ -601,7 +601,7 @@ function t(text) {
 
 function applyTranslations() {
   document.documentElement.lang = language;
-  document.title = t("Shuttle Club Manager");
+  document.title = "Goodminton";
   document.querySelectorAll("[data-i18n]").forEach(element => {
     element.textContent = t(element.dataset.i18n);
   });
@@ -634,6 +634,7 @@ let classSearch = "";
 let classWeekdayFilter = "";
 let calendarMode = "";
 let calendarTransition = "";
+let calendarScroll = { view: "", top: 0, left: 0 };
 let calendarAnchorDate = "";
 let calendarShowFree = false;
 let calendarLoading = false;
@@ -1212,7 +1213,7 @@ function navigate() {
   });
   document.querySelector('[data-mobile-more-toggle]')?.classList.toggle(
     "active",
-    ["fees", "expenses", "calendar", "backup"].includes(route)
+    ["classes", "expenses", "calendar", "backup"].includes(route)
   );
   const settingsButton = document.getElementById("settings-toggle");
   settingsButton.setAttribute("aria-expanded", String(!document.getElementById("settings-menu").hidden));
@@ -1468,16 +1469,21 @@ function renderCalendarView() {
         ${t("Show free time")}
       </label>
       <p class="calendar-week-range" aria-live="polite">${rangeLabel}</p>
+      ${calendarMode === "day" ? renderWeekStrip(dates[0]) : ""}
     </section>
     <section class="calendar-time-grid-shell">
       <div class="calendar-time-axis">${timeLabels}</div>
       <div class="calendar-time-grid calendar-${calendarMode}${transition ? ` slide-${transition}` : ""}">${dates.map(renderCalendarDay).join("")}</div>
     </section>
     <p class="calendar-disclaimer">${t("Free time is shown only from schedules entered in this app. It does not prove that every personal commitment has been added.")}</p>`;
-  // On narrow screens the week scrolls sideways, so start with today in view.
   const shell = app.querySelector(".calendar-time-grid-shell");
-  const todayColumn = shell.querySelector(".calendar-week .calendar-day-column.is-today");
-  if (todayColumn) shell.scrollLeft = todayColumn.offsetLeft - shell.firstElementChild.offsetWidth;
+  const view = `${calendarMode}:${dates[0]}`;
+  if (view === calendarScroll.view) shell.scrollTo(calendarScroll.left, calendarScroll.top);
+  else focusCalendar(shell);
+  calendarScroll = { view, top: shell.scrollTop, left: shell.scrollLeft };
+  shell.addEventListener("scroll", () => {
+    calendarScroll = { view, top: shell.scrollTop, left: shell.scrollLeft };
+  }, { passive: true });
 }
 
 function calendarChevron(path) {
@@ -1968,76 +1974,6 @@ function applyFeeListFilters() {
   }
 }
 
-// Court drawn to badminton proportions: outer lines, singles lines, net, service lines.
-const COURT_LINES = '<svg class="court-lines" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1H199V99H1zM1 9H199M1 91H199M14 1V99M186 1V99M70 1V99M130 1V99M100 1V99M1 50H70M130 50H199"/></svg>';
-
-function courtClock(startTime, endTime) {
-  const now = calendarUtils.timeToMinutes(currentTimeInTimeZone());
-  const start = calendarUtils.timeToMinutes(startTime);
-  const end = calendarUtils.timeToMinutes(endTime) ?? 1439;
-  const live = now >= start && now < end;
-  return {
-    live,
-    progress: live ? Math.round(((now - start) / (end - start)) * 100) : 0,
-    label: live
-      ? `${t("Currently on court")}, ${end - now} ${t("min left")}`
-      : now < start && start - now <= 180
-        ? `${t("Next class")}. ${t("Starts in")} ${start - now} ${t("min")}`
-        : t("Next class")
-  };
-}
-
-function renderCourtHero(session, followingSession, sessionCount) {
-  if (!session) {
-    const message = sessionCount ? t("All classes are done for today.") : t("No classes scheduled for today.");
-    return `<div class="court-hero is-idle">${COURT_LINES}
-      <strong class="court-title">${message}</strong>
-      <p class="court-meta">${t("Take a breather or plan your next session.")}</p>
-      <a class="court-action" href="#calendar">${t("Open My Calendar")}</a>
-    </div>`;
-  }
-  const { classItem, startTime, endTime } = session;
-  const clock = courtClock(startTime, endTime);
-  const details = [classItem.coach, `${enrolledCount(classItem.id)} / ${classItem.capacity} ${t("students")}`].filter(Boolean).join(", ");
-  return `<div class="court-hero${clock.live ? " is-live" : ""}" data-court-start="${startTime}" data-court-end="${endTime}">${COURT_LINES}
-    <span class="court-state">${clock.label}</span>
-    <strong class="court-title">${escapeHtml(t(classItem.name))}</strong>
-    <p class="court-meta">${escapeHtml(details)}</p>
-    <div class="court-rally" style="--progress:${clock.progress}%">
-      <span>${startTime}</span>
-      <span class="court-flight" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M3 3l4.5 2L12 2.5 16.5 5 21 3l-6 12.5H9zM9 17h6a3 3.5 0 0 1-6 0z"/></svg></span>
-      <span>${endTime}</span>
-    </div>
-    <a class="court-action" href="#attendance">${t("Manage absences")}</a>
-    ${followingSession ? `<p class="court-following">${t("Next class")}: ${escapeHtml(t(followingSession.classItem.name))}, ${followingSession.startTime}</p>` : ""}
-  </div>`;
-}
-
-// Keeps the "now" markers honest while a screen stays open. Display only.
-function refreshNowMarkers() {
-  const current = currentTimeInTimeZone();
-  const line = document.querySelector(".calendar-current-line");
-  if (line) {
-    const minutes = calendarUtils.timeToMinutes(current);
-    line.style.top = `${minutes - 300}px`;
-    line.hidden = minutes < 300 || minutes > 1380;
-    line.firstElementChild.textContent = current;
-  }
-  const hero = document.querySelector(".court-hero[data-court-start]");
-  if (!hero) return;
-  const clock = courtClock(hero.dataset.courtStart, hero.dataset.courtEnd);
-  const over = calendarUtils.timeToMinutes(current) >= calendarUtils.timeToMinutes(hero.dataset.courtEnd);
-  const changed = over || clock.live !== hero.classList.contains("is-live");
-  if (changed) {
-    if (!document.querySelector("dialog[open]") && !hero.contains(document.activeElement)) renderOverviewContent();
-    return;
-  }
-  hero.querySelector(".court-state").textContent = clock.label;
-  hero.querySelector(".court-rally").style.setProperty("--progress", `${clock.progress}%`);
-}
-
-setInterval(refreshNowMarkers, 30000);
-
 function renderOverview() {
   const requestVersion = ++feesLoadVersion;
   refreshFeeData(requestVersion).then(() => {
@@ -2198,6 +2134,7 @@ function renderOverviewContent() {
           <span class="dashboard-remaining-count">${dailySchedule.remainingCount} ${t("Classes remaining")}</span>
         </div>
         ${courtHero}
+        ${renderDayLine(dailySchedule.sessions)}
         ${scheduleContent}
       </section>
       <section class="dashboard-stats" aria-label="${t("Club summary")}">
@@ -2306,7 +2243,7 @@ function renderStudents(search = studentSearch, classFilter = studentClassFilter
       ? `<button type="button" class="phone-copy" data-copy-student="${escapeHtml(student.id)}" aria-label="${t("Copy phone number")}">${escapeHtml(phone)}</button>`
       : "-";
     return `<tr>
-      <td><strong>${escapeHtml(student.name)}</strong></td>
+      <td><span class="student-name"><span class="avatar" aria-hidden="true">${escapeHtml(initials(student.name))}</span><strong>${escapeHtml(student.name)}</strong></span></td>
       <td>${phoneCell}</td>
       <td>${escapeHtml(studentClass ? t(studentClass.name) : t("Not enrolled"))}</td>
       <td><span class="status ${statusClass}">${t(learningStatus || "Not set")}</span></td>
@@ -2331,7 +2268,7 @@ function renderStudents(search = studentSearch, classFilter = studentClassFilter
       : "-";
     return `<li class="student-card">
       <div class="student-card-heading">
-        <strong>${escapeHtml(student.name)}</strong>
+        <span class="student-name"><span class="avatar" aria-hidden="true">${escapeHtml(initials(student.name))}</span><strong>${escapeHtml(student.name)}</strong></span>
         <span class="status ${statusClass}">${t(learningStatus || "Not set")}</span>
       </div>
       <dl class="student-card-details">
@@ -2425,7 +2362,6 @@ function renderClasses(search = classSearch, weekdayFilter = classWeekdayFilter)
     const count = enrolledCount(item.id);
     const capacity = Number(item.capacity);
     const full = count >= capacity;
-    const capacityPercent = capacity > 0 ? Math.min(100, count / capacity * 100) : 0;
     const schedules = classScheduleUtils.sortSchedules(
       data.classSchedules.filter(schedule => schedule.class_id === item.id)
     );
@@ -2447,7 +2383,7 @@ function renderClasses(search = classSearch, weekdayFilter = classWeekdayFilter)
       <p class="class-card-coach">${escapeHtml(t(item.coach))}</p>
       <div class="class-card-capacity">
         <div class="class-card-capacity-label"><strong>${count} / ${Number.isFinite(capacity) ? capacity : 0}</strong><span>${t("students")}</span></div>
-        <div class="capacity-bar ${full ? "full" : ""}" aria-hidden="true"><span style="width:${capacityPercent}%"></span></div>
+        ${renderCapacity(count, capacity)}
       </div>
       <section class="class-card-schedule" aria-label="${t("Schedule")}">
         <h3>${t("Schedule")}</h3>
@@ -2606,7 +2542,6 @@ function renderAttendanceHeading() {
   return `
     <section class="page-heading attendance-page-heading">
       <div>
-        <span class="workspace-kicker">${t("Record student absences")}</span>
         <h1>${t("Attendance")}</h1>
         <p><time datetime="${escapeHtml(selectedDate)}">${escapeHtml(dateLabel)}</time></p>
       </div>
@@ -2744,7 +2679,6 @@ function renderAbsenceSummary(filters = {}) {
   app.innerHTML = `
     <section class="page-heading absence-summary-heading">
       <div>
-        <span class="workspace-kicker">${t("Absence summary")}</span>
         <h1>${t("Monthly absence summary")}</h1>
         <p>${escapeHtml(
           Number.isInteger(month) && month >= 1 && month <= 12 &&
@@ -4281,6 +4215,13 @@ document.addEventListener("click", async event => {
       calendarAnchorDate || calendarUtils.todayInTimeZone(),
       calendarMode === "week" ? 7 : 1
     );
+    renderCalendarView();
+    return;
+  }
+  const calendarJumpButton = event.target.closest("[data-calendar-jump]");
+  if (calendarJumpButton) {
+    calendarTransition = "fade";
+    calendarAnchorDate = calendarJumpButton.dataset.calendarJump;
     renderCalendarView();
     return;
   }
