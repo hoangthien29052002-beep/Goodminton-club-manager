@@ -2,6 +2,8 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const { createBackup, getBackupFileName, TABLE_NAMES } = require("../backup.js");
 
+const EXTRA_TABLES = TABLE_NAMES.slice(5);
+
 function createMockClient(tables, options = {}) {
   const requestedRanges = [];
   const requestedQueries = [];
@@ -30,7 +32,10 @@ function createMockClient(tables, options = {}) {
                       count: null
                     };
                   }
-                  const rows = tables[tableName];
+                  if (options.missingTables?.includes(tableName)) {
+                    return { data: null, error: { code: "PGRST205", message: "Could not find the table" }, count: null };
+                  }
+                  const rows = tables[tableName] || (EXTRA_TABLES.includes(tableName) ? [] : null);
                   if (!rows) throw new Error("mock has no table");
                   const count = options.invalidCountTable === tableName ? null : rows.length;
                   return { data: rows.slice(from, to + 1), error: null, count };
@@ -44,7 +49,7 @@ function createMockClient(tables, options = {}) {
   };
 }
 
-test("exports all five tables across pages with exact counts and preserved rows", async () => {
+test("exports all ten tables across pages with exact counts and preserved rows", async () => {
   const tables = {
     students: Array.from({ length: 1002 }, (_, id) => ({ id, name: `Student ${id}` })),
     classes: [{ id: "class-1" }],
@@ -60,14 +65,20 @@ test("exports all five tables across pages with exact counts and preserved rows"
   const backup = await createBackup(client, timestamp);
 
   assert.deepEqual(Object.keys(backup.tables), TABLE_NAMES);
-  assert.equal(backup.formatVersion, 2);
+  assert.equal(backup.formatVersion, 3);
+  assert.deepEqual(backup.missingTables, []);
   assert.equal(backup.backedUpAt, timestamp.toISOString());
   assert.deepEqual(backup.counts, {
     students: 1002,
     classes: 1,
     class_schedules: 2,
     attendance: 1,
-    fees: 1
+    fees: 1,
+    class_fee_policies: 0,
+    fee_credit_settlements: 0,
+    expenses: 0,
+    personal_schedules: 0,
+    personal_schedule_exceptions: 0
   });
   assert.equal(backup.tables.students.length, 1002);
   assert.deepEqual(backup.tables.class_schedules, tables.class_schedules);
@@ -246,6 +257,72 @@ test("rejects class schedules that reference a class outside the exported table"
       error.backupDiagnostics.source === "validation" &&
       error.backupDiagnostics.category === "integrity"
   );
+});
+
+function fullTables() {
+  return {
+    students: [{ id: "s1" }],
+    classes: [{ id: "c1" }],
+    class_schedules: [{ id: 1, class_id: "c1" }],
+    attendance: [],
+    fees: [{ id: "f1", studentId: "s1" }],
+    class_fee_policies: [{ class_id: "c1", fee_type: "per_session" }],
+    fee_credit_settlements: [{ id: 7, student_id: "s1", source_period: "2026-11", settlement_period: "2027-01", amount: 1000 }],
+    expenses: Array.from({ length: 1001 }, (_, index) => ({ id: `e${index}`, period: "2026-12", amount: 1 })),
+    personal_schedules: [{ id: "series-1" }],
+    personal_schedule_exceptions: [{ id: "x1", series_id: "series-1", original_date: "2026-12-28" }]
+  };
+}
+
+test("preserves the newer tables, their identifiers and pagination", async () => {
+  const tables = fullTables();
+  const client = createMockClient(tables);
+  const backup = await createBackup(client);
+
+  for (const name of TABLE_NAMES) {
+    assert.deepEqual(backup.tables[name], tables[name], name);
+    assert.equal(backup.counts[name], tables[name].length, name);
+  }
+  assert.equal(client.requestedRanges.filter(range => range.tableName === "expenses").length, 2);
+  assert.equal(client.requestedQueries.find(q => q.tableName === "class_fee_policies").orderColumn, "class_id");
+});
+
+test("reports optional tables that do not exist instead of exporting them as empty", async () => {
+  const tables = { students: [], classes: [], class_schedules: [], attendance: [], fees: [] };
+  const backup = await createBackup(createMockClient(tables, { missingTables: ["expenses"] }));
+
+  assert.deepEqual(backup.missingTables, ["expenses"]);
+  assert.equal("expenses" in backup.tables, false);
+  assert.equal("expenses" in backup.counts, false);
+});
+
+test("fails when a required table is missing or an optional one is denied", async () => {
+  const tables = { students: [], classes: [], class_schedules: [], attendance: [], fees: [] };
+  await assert.rejects(createBackup(createMockClient(tables, { missingTables: ["fees"] })), /fees: /);
+  await assert.rejects(createBackup(createMockClient(tables, { errorTable: "expenses" })), /expenses: Supabase denied/);
+});
+
+test("rejects orphaned policies, settlements and calendar exceptions", async () => {
+  for (const [table, column] of [
+    ["class_fee_policies", "class_id"],
+    ["fee_credit_settlements", "student_id"],
+    ["personal_schedule_exceptions", "series_id"]
+  ]) {
+    const tables = fullTables();
+    tables[table] = [{ ...tables[table][0], [column]: "missing" }];
+    await assert.rejects(
+      createBackup(createMockClient(tables)),
+      error => error.backupDiagnostics.tableName === table &&
+        error.backupDiagnostics.category === "integrity",
+      table
+    );
+  }
+});
+
+test("rejects a row returned on two pages", async () => {
+  const tables = fullTables();
+  tables.students = [{ id: "s1" }, { id: "s1" }];
+  await assert.rejects(createBackup(createMockClient(tables), new Date(), 1), /students: A record was returned twice/);
 });
 
 test("creates the requested local-date filename", () => {

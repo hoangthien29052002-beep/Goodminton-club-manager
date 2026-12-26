@@ -1,8 +1,27 @@
 # Goodminton Club Manager
 
-A small static website for organizing badminton classes. It uses HTML, CSS, JavaScript, and Supabase. Students, classes, and attendance are loaded from and saved to Supabase. Existing fee records are loaded for viewing; the fee calculator is currently preview-only and does not write fee data. The old management data in this browser's `localStorage` is not read, changed, or uploaded.
+A small static website for organizing badminton classes, built with HTML, CSS, JavaScript and Supabase. It manages students, classes, attendance, fees, monthly expenses and a personal calendar. The old management data in this browser's `localStorage` is not read, changed, or uploaded.
 
 The site includes basic PWA metadata. It does not use a Service Worker or offline caching; an Internet connection is required for Supabase and the CDN libraries.
+
+## Supabase setup
+
+This repository does not contain the SQL that creates `students`, `classes`, `class_schedules`, `attendance` and `fees`, their RLS policies, or the `public.is_data_owner()` function. They must already exist in your project; the files below cannot build a project from scratch.
+
+### Migration inventory
+
+Each file is run by hand in the Supabase SQL Editor, after a backup. **Nothing in this repository records or verifies which files have been applied to your project.** The SQL files are still under review: except for an earlier version of `goodminton-class-rpc.sql`, they are kept in the owner's local folder and are not committed.
+
+| File | Contents | Notes |
+| --- | --- | --- |
+| `goodminton-class-rpc.sql` | `save_class_with_schedules`, `save_class_with_fee_type` | The first function uses `CREATE FUNCTION`, so the file fails as a whole if it already exists |
+| `goodminton-fee-rpc.sql` | `class_fee_policies`, `fee_credit_settlements`, first `save_fee_with_credits` | Earlier design; superseded by the next file |
+| `goodminton-fee-simplify-migration.sql` | Current fee policy types and fee RPC | Drops `class_fee_policies.refund_policy` |
+| `goodminton-calendar-migration.sql` | Calendar tables, RLS, `split_personal_schedule` | Refuses to run if the tables exist |
+| `goodminton-calendar-stop-migration.sql` | `stop_personal_schedule` | After the calendar migration |
+| `goodminton-expenses-migration.sql` | `expenses` table and RLS | |
+| `goodminton-verify-readonly.sql` | Read-only checks of the live project | Not a migration; safe to run |
+| `goodminton-fee-active-guard-proposal.sql` | **Proposal, not applied**: block new fees for non-Active students | Read the header first |
 
 ## Run the website
 
@@ -10,59 +29,61 @@ The site includes basic PWA metadata. It does not use a Service Worker or offlin
 2. Put those two values in `supabase-config.js`. Use only the publishable key; never put a `secret` or `service_role` key in this website.
 3. Make sure your email/password account already exists in **Supabase Authentication → Users**. This website does not create accounts.
 4. Open the project with VS Code **Live Server** (recommended) at a local address, or open `index.html` in Microsoft Edge or Google Chrome for ordinary local testing. The Supabase JavaScript client is loaded from a CDN, so an internet connection is required.
-5. Sign in with your Supabase email and password. The website loads `students` and `classes`; Overview and Fees load `fees` and its related students from Supabase.
-6. Use Overview, Students, Classes, Absence, and Fees. Open the gear menu beside the language toggle to choose **My Calendar**, **Data backup**, or **Sign out**. Click **Tiếng Việt** to switch language.
+5. Sign in with your Supabase email and password.
+6. Use Overview, Students, Classes, Absence, Fees, Income & Expenses, My Calendar and Data backup. Click **Tiếng Việt** to switch language.
 
 If the lists are empty, the database may be empty or RLS may be filtering rows. Check the owner User ID in the RLS policies if you expect existing records.
 
 ## Important data warning
 
-Students, classes, attendance, and fees are stored in Supabase and are available across devices after signing in. The previous `shuttle-club-manager-v1` localStorage data is deliberately left untouched and is not imported.
+Data is stored in Supabase and is available across devices after signing in. The previous `shuttle-club-manager-v1` localStorage data is deliberately left untouched and is not imported. Only the language choice is kept in this browser. Do not enter sensitive personal information.
 
-- The language choice remains in this browser's `localStorage`.
-- The Fees page reads existing fee records and offers calculation previews only. No fee records are created or changed from the current calculator.
-- Each fee uses a `studentId` reference and a `period` in `YYYY-MM` format. The Supabase project has the confirmed `fees_studentId_period_key` unique index on (`studentId`, `period`) and should retain owner-only RLS policies.
-- The Fees page filters the current month by default and can combine month, class, and payment-status filters. Existing fees without `class_id` remain visible under **All classes**.
-- Fee details show only values stored on that fee record. Fee records are read-only in the current preview phase.
-- Automatic mode is the default. Each class stores one of two fee types: `monthly_fixed` or `per_session`; class names do not determine fee behavior. A monthly-fixed fee uses the entered monthly amount and creates no absence refund. A per-session fee uses the class schedule count times the coach and court rates, then carries coach-rate refunds for recorded absences into the next automatic period.
-- Manual mode previews the entered final amount without applying or recalculating automatic credits. Automatic and Manual previews do not write data; a separate save implementation will be considered after preview behavior is validated.
-- `fees-utils.js` contains independently tested schedule, fee, absence-refund, credit-chain, and prior-rate suggestion logic. Paid fee records are shown unchanged in previews.
-- PWA icons are generated from the supplied `app-icon.png` without cropping or changing the artwork: `apple-touch-icon.png` (180×180), `icon-192.png`, and `icon-512.png`.
-- There is no Service Worker. The app does not cache private data, API responses, or login information, and is not designed to work offline.
-- Keep appropriate backups of your Supabase project.
-- **Data backup** downloads a JSON file (`formatVersion: 2`) containing every row visible to the signed-in account under RLS from `students`, `classes`, `class_schedules`, `attendance`, and `fees`. It uses exact counts and pagination, verifies schedule-to-class references, and does not upload data or store a copy in the app. Keep downloaded backup files in a secure location; `.gitignore` excludes files named `goodminton-backup-*.json`.
-- A backup file is not an automatic restore mechanism. Before any restore, keep the original file unchanged, verify its format/version, record IDs, row counts, and foreign-key relationships, and take a fresh Supabase backup. Have a database administrator review and test an import plan on a separate environment first; only proceed with an explicitly approved recovery plan. Do not execute unreviewed replacement/deletion SQL on production.
-- Do not enter sensitive personal information.
+### Fees
+
+- Fees are **saved to Supabase** when you press the save button after a preview. Opening the calculator or previewing writes nothing.
+- One fee per student and period (`YYYY-MM`), enforced by `fees_studentId_period_key`.
+- Automatic fees are saved through `save_fee_with_credits`; Manual fees are written to `fees` directly. Replacing an existing unpaid fee asks for confirmation. The calculator never recalculates a Paid fee.
+- `monthly_fixed` classes use the entered monthly amount with no absence refund. `per_session` classes charge scheduled sessions × (coach + court rate) and carry the coach-rate refund for recorded absences into the next period.
+- The calculator roster contains only **Active** students. This is checked by the app, not by the database.
+- From the fee list you can mark a fee Paid, edit it or delete it. Editing or deleting a Paid fee is allowed after a confirmation.
+
+### Data backup
+
+**Data backup** downloads a JSON file (`formatVersion: 3`) with every row visible to the signed-in account from: `students`, `classes`, `class_schedules`, `attendance`, `fees`, `class_fee_policies`, `fee_credit_settlements`, `expenses`, `personal_schedules` and `personal_schedule_exceptions`.
+
+- Every table is read in pages with exact counts; a count change, duplicate row or failed request cancels the whole backup.
+- The last five tables are optional. If one does not exist in your project it is listed in `missingTables`, is absent from `tables` and `counts`, and the app shows a warning.
+- Schedule, fee policy, settlement and calendar exception references are checked against their parent rows.
+- Version 3 keeps every version 2 key and adds tables and `missingTables`.
+- The tables are read one after another, not as one database snapshot. Do not edit data in another window while a backup runs.
+- The file does not contain the database schema, functions, policies or accounts. There is no restore feature. Keep the file private (`.gitignore` excludes `goodminton-backup-*.json`) and keep Supabase backups too. Before any restore, have the file and an import plan reviewed and tested on a separate project.
+
+### Calendar
+
+- Class sessions come from `class_schedules` and are read-only here. Personal schedules are one-off or weekly.
+- For a weekly schedule you can change or cancel one day, change this and future days (split), stop repeating from a day, edit the whole series, or delete it. Stopping or deleting removes the affected exceptions after a confirmation.
+- A change is reported as saved only when Supabase confirms the affected row, or the database function succeeds. Current data is reloaded before editing, stopping or deleting. Editing the same schedule on two devices at the same moment can still let the later save win.
+- "Today", the default attendance date and the default fee period use `Asia/Ho_Chi_Minh`.
+
+### Known limitations
+
+- Class capacity is shown but not enforced.
+- Deleting a student or class relies on database foreign keys that are not defined in this repository.
+- Paid-fee and later-period protections for editing and deleting run in the browser, not in the database.
+- Attendance has a browser-side duplicate check; no unique constraint is defined here.
+- Lists load all rows, so large histories take longer to open.
+- The automated tests use fake data. They do not execute `app.js` in a browser or any SQL.
 
 ## PWA and GitHub Pages release
 
 The manifest uses relative `start_url`, `scope`, and icon paths, so it can work at a GitHub Pages project URL inside a repository subfolder. GitHub Pages serves the production site over HTTPS. On iPhone, open the deployed HTTPS page in Safari, use **Share → Add to Home Screen**, and choose **Open as Web App** if that option is shown.
 
-No automatic deployment workflow is included. Once Git for Windows is installed and this folder is initialized as a repository:
+No automatic deployment workflow is included. GitHub Pages publishes the `main` branch. Work on `dev`. Before releasing:
 
-1. Keep `main` as the stable release branch and create `dev` for development. Work and test locally with Live Server on `dev`.
-2. Do not merge or push `dev` while testing. When you personally approve a release, merge `dev` into `main` locally.
-3. In GitHub, create a repository yourself and add it as the remote; no repository or remote is created by this project.
-4. In repository **Settings → Pages**, choose deployment from a branch, select `main` and the repository root (`/`). Turn on **Enforce HTTPS** when available.
-5. Only push `main` after approving the release. GitHub Pages then updates the production site from `main`; commits or pushes to `dev` do not deploy.
-
-Git is not currently available in the development environment, so no Git repository, `main`/`dev` branches, remote, or Pages settings have been created. After installing Git for Windows, you can initialize the branches from this folder in the VS Code terminal:
-
-```powershell
-git init -b main
-git add .
-git commit -m "Initial stable version"
-git switch -c dev
-```
-
-Do development and local testing on `dev`, and save your work there with commits. Only after you approve a release, merge it into `main`:
-
-```powershell
-git switch main
-git merge dev
-```
-
-After you create a GitHub repository and configure Pages for `main`, pushing `main` is the release action that updates production. Do not push `dev`; no commands here have been run and no remote is configured. The `.gitignore` excludes local backups, editor settings, and `.azure` planning files from a future `git add`.
+1. Run the tests and try the app with Live Server.
+2. Check that every script referenced by `index.html` is committed.
+3. Apply any SQL the new code needs, after a backup.
+4. Merge `dev` into `main` and push only when you approve the release.
 
 Before publishing, review `supabase-config.js`: the Project URL and Publishable Key are intended to be visible in a browser. Never commit a password, Supabase Secret Key, or `service_role` key. The Publishable Key is safe to expose only when Supabase RLS correctly protects every table. This project cannot verify the live project’s RLS or account permissions; check those in Supabase before publishing.
 
@@ -85,9 +106,9 @@ Before publishing, review `supabase-config.js`: the Project URL and Publishable 
 
 ## My Calendar
 
-1. Open the gear menu, then choose **My Calendar**.
-2. The current Monday-to-Sunday week is shown from the already loaded `classes` and `class_schedules` data. Use **Previous week**, **Next week**, and **Today** to navigate.
-3. Click any session card to open that class's existing details dialog. The calendar is read-only and does not create calendar records.
+1. Open **My Calendar** from the sidebar, or from **More** on a phone.
+2. Switch between day and week view, move with previous/next, or return to **Today**.
+3. Tap a class session to see class details, or a personal schedule to edit, cancel, stop or delete it. Add schedules with the add button or by tapping an empty slot.
 
 ### Record an absence
 
@@ -108,10 +129,10 @@ Before publishing, review `supabase-config.js`: the Project URL and Publishable 
 ### Manage fees
 
 1. Open **Fees**. The list initially shows the current month; combine the month, class, and status filters or choose **Reset filters**. Legacy records without a class remain visible when **All classes** is selected.
-2. Click **Calculate this month's fees** to open the calculator. Choose a month, class, whole-class or single-student scope, and Automatic (default) or Manual. Opening the page or calculator does not calculate or save anything; press **Preview fees** to read the schedule, absences, roster, and fee history and inspect every result.
-3. Configure each class as `monthly_fixed` or `per_session` from **Classes**. Automatic monthly fixed uses the entered monthly amount and creates no absence refund. Per session counts `class_schedules`, uses coach and court rates per session, and generates a coach-only credit for each recorded absence; unused credits carry into the next automatic period. Selecting a class and period fills the rates from the nearest earlier Automatic fee records, if available; different rates leave the inputs blank with a warning, and no suggestion is calculated or saved automatically.
-4. The preview allows individual students to switch to Manual and enter a final amount. Manual does not apply existing credits or recalculate the amount. Paid rows remain unchanged.
-5. The calculator is preview-only: it does not create, edit, or overwrite fee records. Review the result on screen; existing fee records and their details remain available below.
+2. Click **Calculate this month's fees**. Choose a month, class, whole class or one student, and Automatic or Manual, then press **Preview fees**.
+3. Set each class to `monthly_fixed` or `per_session` under **Classes**. Rates are suggested from the nearest earlier Automatic fee when they agree.
+4. Check every row. A student can be switched to Manual with a final amount; Manual does not apply carried credit.
+5. Save, and confirm any replacement. If some rows fail, saving again retries only those.
 
 ## Existing local data
 
@@ -122,6 +143,10 @@ The old `shuttle-club-manager-v1` data is not used by the new application and is
 - `index.html` — page structure and edit dialogs
 - `styles.css` — colors, layout, tables, and mobile styles
 - `app.js` — navigation, Supabase sign-in, and student/class/attendance/fee operations
+- `data-utils.js` — complete paginated reads with exact counts
+- `backup.js` — backup export
+- `calendar-utils.js`, `calendar-data-utils.js` — recurrence rules and calendar reads/writes
+- `class-schedule-utils.js`, `expenses-utils.js` — class schedules and expenses
 - `attendance-utils.js` — guarded absence writes, paginated monthly reads, and absence aggregation
 - `fees-utils.js` — isolated fee math, schedule counts, filters, and credit-chain validation
 - `supabase-config.js` — Supabase Project URL and publishable key
@@ -140,8 +165,8 @@ The old `shuttle-club-manager-v1` data is not used by the new application and is
 5. On an absence date shared by multiple classes, confirm **All classes** shows separate groups in schedule order, then filter each class. Record/cancel an absence in each group and confirm the other groups and existing `Present` rows remain unchanged. Change to a date with no classes, then reload to verify saved results.
 6. Open **Absence summary** and check all classes and one class, another month/year, multiple absences for one student, and the empty state. Confirm duplicate student/date rows count once and `Present` rows are excluded.
 7. Check the Fees page's default current-month filter, combine class and status filters, reset them, and confirm legacy classless fees appear under **All classes**. Open a record's details and confirm absent calculation fields are not fabricated.
-8. Use fake/demo data for the calculator tests: whole class and single student, monthly fixed and per-session, Manual override, prior credit carry-forward, Paid-row protection, nearest prior Automatic rate, missing periods, and differing rates. Confirm opening the calculator, changing the class/month, and previewing do not write data.
-9. On an iPhone-sized viewport, confirm the fee page does not overflow horizontally; the preview table should scroll inside its own container. Verify the day-one reminder is shown without starting a calculation.
+8. Use demo data for the calculator tests (saving writes to the database): whole class and single student, monthly fixed and per-session, Manual override, prior credit carry-forward, Paid-row protection, nearest prior Automatic rate, missing periods, and differing rates. Confirm opening the calculator, changing the class/month, and previewing do not write data, while saving does.
+9. On an iPhone-sized viewport, confirm pages do not overflow horizontally and wide tables scroll inside their container.
 10. Check the displayed error if Supabase is unavailable or RLS denies a read. Automated tests use fake records; manual checks should use only records you approve on your own project.
-11. Open the gear menu and choose **Data backup**, then download the JSON. Check `formatVersion: 2`, `backedUpAt`, all five `tables` (including `class_schedules`), matching `counts`, and that each schedule's `class_id` exists in `classes`. On iPhone, use Safari's download controls to save the JSON to Files and confirm it can be opened.
+11. Open **Data backup** and download the JSON. Check `formatVersion: 3`, `missingTables`, all tables with matching `counts`, and on iPhone that the file saves to Files and opens.
 12. On iPhone, open the app in Safari using Live Server's network URL, verify the fee filters and list fit the screen, and check that the table can scroll horizontally without overflowing the page.

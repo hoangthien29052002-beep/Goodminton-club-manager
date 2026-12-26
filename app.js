@@ -3,6 +3,7 @@ const STUDENT_COLUMNS = "id,name,phone,classId,learningStatus";
 const classScheduleUtils = window.GoodmintonClassSchedules;
 const calendarUtils = window.GoodmintonCalendar;
 const calendarDataUtils = window.GoodmintonCalendarData;
+const dataUtils = window.GoodmintonData;
 const attendanceUtils = window.GoodmintonAttendance;
 const feeUtils = window.GoodmintonFees;
 const expenseUtils = window.GoodmintonExpenses;
@@ -385,6 +386,10 @@ const vietnameseText = {
   "Edit schedule": "Chỉnh sửa lịch",
   "Free time is shown only from schedules entered in this app. It does not prove that every personal commitment has been added.": "Thời gian rảnh chỉ được tính từ lịch đã nhập trong ứng dụng này. Không thể chắc chắn mọi việc cá nhân đã được nhập.",
   "Data backup": "Sao lưu dữ liệu",
+  "Saving changes...": "Đang lưu thay đổi...",
+  "Nothing was changed. The schedule may have been deleted or you do not have permission.": "Không có gì thay đổi. Lịch có thể đã bị xóa hoặc bạn không có quyền.",
+  "Delete this schedule? Other schedules will not be affected.": "Xóa lịch này? Các lịch khác không bị ảnh hưởng.",
+  "Changed or cancelled days that will be removed:": "Số ngày đã sửa hoặc hủy sẽ bị xóa:",
   "Create and download a JSON copy of the club data visible to your account.": "Tạo và tải tệp JSON chứa dữ liệu câu lạc bộ mà tài khoản của bạn được phép xem.",
   "Backup time": "Thời gian sao lưu",
   "No backup time is available in this session.": "Chưa có thời gian sao lưu trong phiên này.",
@@ -401,7 +406,9 @@ const vietnameseText = {
   "The backup could not be created because a class schedule has no matching class. Check the class data and try again.": "Không thể tạo bản sao lưu vì có lịch học không liên kết với lớp nào. Hãy kiểm tra dữ liệu lớp học rồi thử lại.",
   "Could not save the backup file. The JSON was not confirmed as saved.": "Không thể lưu tệp sao lưu. Chưa xác nhận tệp JSON đã được lưu.",
   "Please sign in again before creating a backup.": "Vui lòng đăng nhập lại trước khi sao lưu.",
-  "No backup file is created until all five tables have been read and verified.": "Tệp sao lưu chỉ được tạo sau khi đã đọc và kiểm tra đủ cả năm bảng.",
+  "No backup file is created until every table has been read and verified.": "Tệp sao lưu chỉ được tạo sau khi đã đọc và kiểm tra đủ mọi bảng.",
+  "Backup saved, but these tables do not exist in Supabase and are not in the file:": "Đã sao lưu, nhưng các bảng sau không tồn tại trên Supabase nên không có trong tệp:",
+  "The backup could not be created because related records do not match. Table:": "Không thể tạo bản sao lưu vì dữ liệu liên quan không khớp. Bảng:",
   "Restore safely": "Khôi phục an toàn",
   "Do not upload this file to the app. Before restoring, keep a separate copy and ask a database administrator to verify the file, IDs, relationships, and current database state. Restore only through a reviewed, tested procedure with a fresh Supabase backup; never run destructive SQL against production without a verified recovery plan.": "Không tải tệp này lên ứng dụng. Trước khi khôi phục, hãy giữ một bản sao riêng và nhờ quản trị viên cơ sở dữ liệu kiểm tra tệp, ID, quan hệ và trạng thái database hiện tại. Chỉ khôi phục theo quy trình đã được rà soát, kiểm thử và có bản sao Supabase mới; không chạy SQL phá hủy trên dữ liệu thật khi chưa có kế hoạch khôi phục được xác minh.",
   "Local data only": "Dữ liệu chỉ lưu trên thiết bị này",
@@ -755,30 +762,20 @@ function showConnectedApp(session) {
 }
 
 async function refreshCoreData() {
-  const [studentsResult, classesResult, schedulesResult, classFeePolicies] = await Promise.all([
-    supabaseClient.from("students").select(STUDENT_COLUMNS),
-    supabaseClient.from("classes").select("*"),
-    supabaseClient
-      .from("class_schedules")
-      .select("id,class_id,weekday,start_time,duration_minutes"),
+  const [students, classes, storedSchedules, classFeePolicies] = await Promise.all([
+    dataUtils.fetchTableRows(supabaseClient, "students", STUDENT_COLUMNS),
+    dataUtils.fetchTableRows(supabaseClient, "classes"),
+    dataUtils.fetchTableRows(supabaseClient, "class_schedules", "id,class_id,weekday,start_time,duration_minutes"),
     feeUtils.fetchClassFeePolicies(supabaseClient)
   ]);
-  if (studentsResult.error) throw new Error(`students: ${studentsResult.error.message}`);
-  if (classesResult.error) throw new Error(`classes: ${classesResult.error.message}`);
-  if (schedulesResult.error) throw new Error(`class_schedules: ${schedulesResult.error.message}`);
-  if (!Array.isArray(studentsResult.data)) throw new Error("students: Supabase returned an unexpected response.");
-  if (!Array.isArray(classesResult.data)) throw new Error("classes: Supabase returned an unexpected response.");
-  if (!Array.isArray(schedulesResult.data)) {
-    throw new Error(t("Supabase returned an unexpected class schedule response."));
-  }
 
   const schedules = classScheduleUtils.validateStoredSchedules(
-    schedulesResult.data,
-    new Set(classesResult.data.map(item => item.id))
+    storedSchedules,
+    new Set(classes.map(item => item.id))
   );
 
-  data.students = studentsResult.data;
-  data.classes = classesResult.data;
+  data.students = students;
+  data.classes = classes;
   data.classSchedules = schedules;
   data.classFeePolicies = classFeePolicies;
 }
@@ -856,18 +853,16 @@ async function refreshFeeData(requestVersion = ++feesLoadVersion) {
   }
 
   try {
-    const [studentsResult, feeRecords, classFeePolicies] = await Promise.all([
-      supabaseClient.from("students").select(STUDENT_COLUMNS),
+    const [students, feeRecords, classFeePolicies] = await Promise.all([
+      dataUtils.fetchTableRows(supabaseClient, "students", STUDENT_COLUMNS),
       feeUtils.fetchFeeRecords(supabaseClient),
       feeUtils.fetchClassFeePolicies(supabaseClient)
     ]);
-    if (studentsResult.error) throw new Error(`students: ${studentsResult.error.message}`);
-    if (!Array.isArray(studentsResult.data)) throw new Error("students: Supabase returned an unexpected response.");
     if (!Array.isArray(feeRecords)) throw new Error("fees: Supabase returned an unexpected response.");
 
-    validateFeeSnapshot(studentsResult.data, feeRecords);
+    validateFeeSnapshot(students, feeRecords);
     if (requestVersion === feesLoadVersion) {
-      data.students = studentsResult.data;
+      data.students = students;
       data.fees = feeRecords;
       data.classFeePolicies = classFeePolicies;
       feesLoaded = true;
@@ -882,13 +877,7 @@ async function refreshFeeData(requestVersion = ++feesLoadVersion) {
 }
 
 async function refreshAttendanceData() {
-  const { data: records, error } = await supabaseClient
-    .from("attendance")
-    .select("*");
-  if (error) throw new Error(error.message);
-  if (!Array.isArray(records)) throw new Error("Supabase returned an unexpected attendance response.");
-
-  data.attendance = records;
+  data.attendance = await dataUtils.fetchTableRows(supabaseClient, "attendance");
 }
 
 async function loadCoreData(session) {
@@ -955,7 +944,7 @@ function showToast(message, type = "success") {
       toast.replaceChildren();
       toastExitTimeout = null;
     }, 180);
-  }, 2000);
+  }, isError ? 6000 : 2000);
 }
 
 function clearPersistentMessage(scope = null) {
@@ -1193,12 +1182,7 @@ function endTime(time, duration) {
 }
 
 function todayISO() {
-  const now = new Date();
-  return [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0")
-  ].join("-");
+  return calendarUtils.todayInTimeZone();
 }
 
 function navigate() {
@@ -1272,7 +1256,7 @@ function renderBackup() {
       <div class="backup-content">
         <button type="button" data-create-backup>${t("Download backup")}</button>
         <p class="backup-time" data-backup-time${backupTime ? "" : " hidden"}>${backupTime ? `${t("Backup time")}: ${backupTime}` : ""}</p>
-        <p class="backup-status" data-backup-status role="status" aria-live="polite">${t("No backup file is created until all five tables have been read and verified.")}</p>
+        <p class="backup-status" data-backup-status role="status" aria-live="polite">${t("No backup file is created until every table has been read and verified.")}</p>
         <p class="backup-safety">${t("Keep the downloaded JSON in a private, access-controlled location. Do not commit it to GitHub or place it in a shared folder.")}</p>
         <details class="backup-recovery">
           <summary>${t("Restore safely")}</summary>
@@ -1638,15 +1622,32 @@ function readPersonalCalendarForm(form) {
 
 async function savePersonalCalendarForm(form) {
   const record = readPersonalCalendarForm(form);
+  const button = form.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  try {
+    await runCalendarMutation("Schedule saved.", () => writePersonalCalendarRecord(record), () => {
+      document.getElementById("personal-calendar-dialog").close();
+    });
+  } finally {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }
+}
+
+async function writePersonalCalendarRecord(record) {
+  // Validate against current rows, not the copy this page loaded earlier.
+  if (record.id) await refreshCalendarData();
   const now = new Date().toISOString();
   const existingSeries = data.personalSchedules.find(item => item.id === record.id);
+  if (record.id && !existingSeries) throw new Error(t("The schedule series no longer exists."));
 
   if (record.editMode === "one") {
-    if (!existingSeries) throw new Error(t("The schedule series no longer exists."));
     const existingException = data.personalScheduleExceptions.find(item =>
       item.series_id === record.id && item.original_date === record.originalDate
     );
-    const exception = {
+    await calendarDataUtils.saveException(supabaseClient, {
       id: existingException?.id || uid("exception"),
       series_id: record.id,
       original_date: record.originalDate,
@@ -1657,13 +1658,8 @@ async function savePersonalCalendarForm(form) {
       replacement_note: record.note,
       is_leave: record.is_leave,
       updated_at: now
-    };
-    const { error } = await supabaseClient
-      .from("personal_schedule_exceptions")
-      .upsert(exception, { onConflict: "series_id,original_date" });
-    if (error) throw error;
+    });
   } else if (record.editMode === "split") {
-    if (!existingSeries) throw new Error(t("The schedule series no longer exists."));
     const split = calendarUtils.splitSeries(
       existingSeries,
       record.originalDate,
@@ -1679,44 +1675,7 @@ async function savePersonalCalendarForm(form) {
       },
       uid("series")
     );
-    const { error } = await supabaseClient.rpc("split_personal_schedule", {
-      p_series_id: existingSeries.id,
-      p_from_date: record.originalDate,
-      p_new_id: split.newSeries.id,
-      p_title: split.newSeries.title,
-      p_event_type: split.newSeries.event_type,
-      p_start_time: split.newSeries.start_time,
-      p_end_time: split.newSeries.end_time,
-      p_recurrence_rule: split.newSeries.recurrence_rule,
-      p_recurrence_weekdays: split.newSeries.recurrence_weekdays,
-      p_recurrence_end_date: split.newSeries.recurrence_end_date,
-      p_note: split.newSeries.note
-    });
-    if (error) throw error;
-  } else if (record.editMode === "series") {
-    if (!existingSeries) throw new Error(t("The schedule series no longer exists."));
-    const changedSeries = {
-      ...existingSeries,
-      title: record.title,
-      event_type: record.event_type,
-      start_date: record.start_date,
-      start_time: record.start_time,
-      end_time: record.end_time,
-      recurrence_rule: record.recurrence_rule,
-      recurrence_weekdays: record.recurrence_weekdays,
-      recurrence_end_date: record.recurrence_end_date,
-      note: record.note,
-      updated_at: now
-    };
-    calendarUtils.validateExceptionsForSeries(
-      changedSeries,
-      data.personalScheduleExceptions
-    );
-    const { error } = await supabaseClient
-      .from("personal_schedules")
-      .update(changedSeries)
-      .eq("id", existingSeries.id);
-    if (error) throw error;
+    await calendarDataUtils.splitSchedule(supabaseClient, existingSeries.id, record.originalDate, split.newSeries);
   } else {
     const row = {
       id: record.id || uid("series"),
@@ -1732,99 +1691,148 @@ async function savePersonalCalendarForm(form) {
       status: "busy",
       updated_at: now
     };
-    const { error } = record.id
-      ? await supabaseClient.from("personal_schedules").update(row).eq("id", record.id)
-      : await supabaseClient.from("personal_schedules").insert(row);
-    if (error) throw error;
+    if (record.id) {
+      calendarUtils.validateExceptionsForSeries(
+        { ...existingSeries, ...row },
+        data.personalScheduleExceptions
+      );
+      await calendarDataUtils.updateSeries(supabaseClient, record.id, row);
+    } else {
+      await calendarDataUtils.insertSeries(supabaseClient, row);
+    }
   }
-  document.getElementById("personal-calendar-dialog").close();
-  await refreshCalendarData();
-  renderCalendarView();
-  showToast(t("Schedule saved."), "success");
+}
+
+// A failed write is thrown to the caller. A failed reload after a successful write is only a
+// warning, so that a saved change is never reported as failed and then repeated.
+async function runCalendarMutation(successMessage, operation, onWritten = () => {}) {
+  showPersistentMessage(t("Saving changes..."), "warning", "calendar");
+  try {
+    await operation();
+  } catch (error) {
+    clearPersistentMessage("calendar");
+    try {
+      await refreshCalendarData();
+      renderCalendarIfActive();
+    } catch (_refreshError) {
+      // The original error is the one to report.
+    }
+    throw error;
+  }
+  clearPersistentMessage("calendar");
+  onWritten();
+  try {
+    await refreshCalendarData();
+    renderCalendarIfActive();
+    showToast(t(successMessage), "success");
+  } catch (error) {
+    showPersistentMessage(
+      `${t("Saved successfully, but the latest lists could not be refreshed:")} ${error.message || String(error)}`,
+      "warning",
+      "calendar"
+    );
+  }
+}
+
+function renderCalendarIfActive() {
+  if (location.hash.replace("#", "") === "calendar") renderCalendarView();
+}
+
+function reportCalendarError(label, error) {
+  const message = `${t(label)} ${t(error.message || String(error))}`;
+  if (isCriticalDataError(error)) showPersistentMessage(message, "error", "calendar");
+  else showToast(message, "error");
 }
 
 async function cancelCalendarOccurrence(eventId) {
   const event = calendarEventMap.get(eventId);
   if (!event || event.source !== "personal") return;
-  const existing = data.personalScheduleExceptions.find(item =>
-    item.series_id === event.seriesId && item.original_date === event.date
-  );
-  const row = {
-    id: existing?.id || uid("exception"),
-    series_id: event.seriesId,
-    original_date: event.date,
-    exception_type: "cancel",
-    replacement_title: null,
-    replacement_start_time: null,
-    replacement_end_time: null,
-    replacement_note: null,
-    is_leave: false,
-    updated_at: new Date().toISOString()
-  };
-  const { error } = await supabaseClient
-    .from("personal_schedule_exceptions")
-    .upsert(row, { onConflict: "series_id,original_date" });
-  if (error) throw error;
+  await runCalendarMutation("Cancelled this day only.", async () => {
+    await refreshCalendarData();
+    const existing = data.personalScheduleExceptions.find(item =>
+      item.series_id === event.seriesId && item.original_date === event.date
+    );
+    await calendarDataUtils.saveException(supabaseClient, {
+      id: existing?.id || uid("exception"),
+      series_id: event.seriesId,
+      original_date: event.date,
+      exception_type: "cancel",
+      replacement_title: null,
+      replacement_start_time: null,
+      replacement_end_time: null,
+      replacement_note: null,
+      is_leave: false,
+      updated_at: new Date().toISOString()
+    });
+  });
+}
+
+async function loadCurrentSeries(seriesId) {
   await refreshCalendarData();
-  renderCalendarView();
-  showToast(t("Cancelled this day only."), "success");
+  const series = data.personalSchedules.find(item => item.id === seriesId);
+  if (!series) {
+    renderCalendarIfActive();
+    throw new Error(t("The schedule series no longer exists."));
+  }
+  return series;
 }
 
 async function stopCalendarOccurrence(eventId) {
   const event = calendarEventMap.get(eventId);
   if (!event || event.source !== "personal" || !event.series) return;
   const stopDate = event.date;
+  const series = await loadCurrentSeries(event.seriesId);
+  const stop = calendarUtils.stopSeries(series, stopDate);
   const futureExceptions = data.personalScheduleExceptions.filter(item =>
-    item.series_id === event.seriesId && item.original_date >= stopDate
+    item.series_id === series.id && item.original_date >= stopDate
   );
-  const deletingWholeSeries = stopDate === event.series.start_date;
-  const confirmation = deletingWholeSeries
+  const question = stop.deleteSeries
     ? t("Stop from the first day? This deletes the entire series and its exceptions.")
     : futureExceptions.length
       ? t("Stop repeating from this day? Future exceptions will be deleted permanently.")
       : t("Stop repeating from this day? Earlier occurrences will be kept.");
-  if (!confirm(confirmation)) return;
-  const stop = calendarUtils.stopSeries(event.series, stopDate);
-  await calendarDataUtils.stopSchedule(
-    supabaseClient,
-    event.seriesId,
-    stopDate,
-    stop.deleteSeries || futureExceptions.length > 0
+  if (!confirm(describeCalendarConfirmation(question, series, stopDate, futureExceptions.length))) return;
+  await runCalendarMutation(
+    stop.deleteSeries ? "Schedule deleted." : "Repeating schedule stopped.",
+    () => calendarDataUtils.stopSchedule(
+      supabaseClient,
+      series.id,
+      stopDate,
+      stop.deleteSeries || futureExceptions.length > 0
+    )
   );
-  await refreshCalendarData();
-  renderCalendarView();
-  showToast(
-    stop.deleteSeries ? t("Schedule deleted.") : t("Repeating schedule stopped."),
-    "success"
-  );
+}
+
+function describeCalendarConfirmation(question, series, date, exceptionCount) {
+  const lines = [question, "", `${series.title} · ${attendanceUtils.formatAbsenceDate(date)}`];
+  if (exceptionCount) {
+    lines.push(`${t("Changed or cancelled days that will be removed:")} ${exceptionCount}`);
+  }
+  return lines.join("\n");
 }
 
 async function restoreCalendarException(eventId) {
   const event = calendarEventMap.get(eventId);
   if (!event || event.source !== "personal" || !event.exceptionId) return;
-  const { error } = await supabaseClient
-    .from("personal_schedule_exceptions")
-    .delete()
-    .eq("id", event.exceptionId);
-  if (error) throw error;
-  await refreshCalendarData();
-  renderCalendarView();
-  showToast(t("Exception restored."), "success");
+  await runCalendarMutation(
+    "Exception restored.",
+    () => calendarDataUtils.deleteException(supabaseClient, event.exceptionId)
+  );
 }
 
 async function deleteCalendarSeries(eventId) {
   const event = calendarEventMap.get(eventId);
   if (!event || event.source !== "personal") return;
-  const confirmation = t("Delete the entire repeating series? Other schedules will not be affected.");
-  if (!confirm(confirmation)) return;
-  const { error } = await supabaseClient
-    .from("personal_schedules")
-    .delete()
-    .eq("id", event.seriesId);
-  if (error) throw error;
-  await refreshCalendarData();
-  renderCalendarView();
-  showToast(t("Schedule deleted."), "success");
+  const series = await loadCurrentSeries(event.seriesId);
+  const question = series.recurrence_rule === "weekly"
+    ? t("Delete the entire repeating series? Other schedules will not be affected.")
+    : t("Delete this schedule? Other schedules will not be affected.");
+  const exceptionCount = data.personalScheduleExceptions.filter(item => item.series_id === series.id).length;
+  if (!confirm(describeCalendarConfirmation(question, series, event.date, exceptionCount))) return;
+  await runCalendarMutation(
+    "Schedule deleted.",
+    () => calendarDataUtils.deleteSeries(supabaseClient, series.id)
+  );
 }
 
 function formatFeeAmount(amount) {
@@ -1848,8 +1856,7 @@ function formatFeePeriod(period) {
 }
 
 function getCurrentFeePeriod() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return todayISO().slice(0, 7);
 }
 
 function renderFeeDetailItem(label, value, isAmount = false) {
@@ -3072,10 +3079,10 @@ function feePreviewStaleError() {
 
 async function verifyFeeBatchPreview(form, pendingRows) {
   const source = form._feeBatchSource;
-  const [classResult, studentsResult, roster, feeRecords, policies, storedSchedules, attendance] =
+  const [classResult, students, roster, feeRecords, policies, storedSchedules, attendance] =
     await Promise.all([
       supabaseClient.from("classes").select("id").eq("id", source.classId).maybeSingle(),
-      supabaseClient.from("students").select(STUDENT_COLUMNS),
+      dataUtils.fetchTableRows(supabaseClient, "students", STUDENT_COLUMNS),
       feeUtils.fetchClassStudentIds(supabaseClient, source.classId),
       feeUtils.fetchFeeRecords(supabaseClient),
       feeUtils.fetchClassFeePolicies(supabaseClient),
@@ -3092,11 +3099,10 @@ async function verifyFeeBatchPreview(form, pendingRows) {
     ]);
 
   if (classResult.error) throw new Error(`classes: ${classResult.error.message}`);
-  if (studentsResult.error) throw new Error(`students: ${studentsResult.error.message}`);
-  if (!classResult.data || !Array.isArray(studentsResult.data)) {
+  if (!classResult.data) {
     throw feePreviewStaleError();
   }
-  validateFeeSnapshot(studentsResult.data, feeRecords);
+  validateFeeSnapshot(students, feeRecords);
 
   const currentFeeType = policies.find(policy =>
     String(policy.class_id) === String(source.classId)
@@ -3503,8 +3509,9 @@ async function saveFeeEdit(form) {
 
   if (original.status === "Paid" && !window.confirm(t("Confirm editing a Paid fee?"))) return;
 
-  const button = form.querySelector('button[type="submit"]');
+  const button = form.querySelector("[data-fee-edit-save]");
   button.disabled = true;
+  button.setAttribute("aria-busy", "true");
   try {
     const { fee, feeRecords, settlements } = await loadCurrentFeeForMutation(feeId);
     if (amountChanged && fee.calculation_mode === "automatic") {
@@ -3524,6 +3531,7 @@ async function saveFeeEdit(form) {
     showToast(t("Fee updated."), "success");
   } finally {
     button.disabled = false;
+    button.removeAttribute("aria-busy");
   }
 }
 
@@ -3585,7 +3593,7 @@ function renderFees() {
 
 function renderFeesView() {
   const rows = renderFeeRecordRows();
-  const isNewMonth = new Date().getDate() === 1;
+  const isNewMonth = todayISO().endsWith("-01");
 
   app.innerHTML = `
     <section class="page-heading">
@@ -4226,7 +4234,7 @@ document.addEventListener("click", async event => {
       try {
         await stopCalendarOccurrence(eventId);
       } catch (error) {
-        showToast(`${t("Could not stop repeating schedule:")} ${error.message || String(error)}`, "error");
+        reportCalendarError("Could not stop repeating schedule:", error);
       }
     } else if (scope === "all" && confirm(t("Edit the entire series? Existing exceptions will be checked before saving."))) {
       openPersonalCalendarDialog({ mode: "series", series: calendarEvent.series });
@@ -4251,7 +4259,7 @@ document.addEventListener("click", async event => {
     try {
       await cancelCalendarOccurrence(calendarDetailCancel.dataset.calendarDetailCancel);
     } catch (error) {
-      showToast(`${t("Could not cancel this day:")} ${error.message || String(error)}`, "error");
+      reportCalendarError("Could not cancel this day:", error);
     }
     return;
   }
@@ -4261,7 +4269,7 @@ document.addEventListener("click", async event => {
     try {
       await restoreCalendarException(calendarDetailRestore.dataset.calendarDetailRestore);
     } catch (error) {
-      showToast(`${t("Could not restore exception:")} ${error.message || String(error)}`, "error");
+      reportCalendarError("Could not restore exception:", error);
     }
     return;
   }
@@ -4271,7 +4279,7 @@ document.addEventListener("click", async event => {
     try {
       await deleteCalendarSeries(calendarDetailDelete.dataset.calendarDetailDelete);
     } catch (error) {
-      showToast(`${t("Could not delete schedule:")} ${error.message || String(error)}`, "error");
+      reportCalendarError("Could not delete schedule:", error);
     }
     return;
   }
@@ -4359,6 +4367,7 @@ async function createAndDownloadBackup(button) {
     }
 
     const countSummary = window.GoodmintonBackup.TABLE_NAMES
+      .filter(tableName => !payload.missingTables.includes(tableName))
       .map(tableName => `${tableName}: ${payload.counts[tableName]}`)
       .join(", ");
     status.hidden = true;
@@ -4366,6 +4375,13 @@ async function createAndDownloadBackup(button) {
     status.className = "backup-status";
     clearPersistentMessage("backup");
     showToast(`${t("Backup saved.")} ${fileName} — ${countSummary}`, "success");
+    if (payload.missingTables.length) {
+      showPersistentMessage(
+        `${t("Backup saved, but these tables do not exist in Supabase and are not in the file:")} ${payload.missingTables.join(", ")}`,
+        "warning",
+        "backup"
+      );
+    }
   } catch (error) {
     const diagnostics = error && error.backupDiagnostics;
     if (isBackupDevelopmentHost()) {
@@ -4405,6 +4421,9 @@ function getBackupFailureMessage(diagnostics) {
   }
   if (diagnostics && diagnostics.category === "integrity") {
     return t("The backup could not be created because a class schedule has no matching class. Check the class data and try again.");
+  }
+  if (diagnostics && diagnostics.category === "integrity") {
+    return `${t("The backup could not be created because related records do not match. Table:")} ${diagnostics.tableName}`;
   }
   if (diagnostics && diagnostics.category === "permission") {
     return t("Supabase denied access to backup data. Check the signed-in account's read permissions.");
@@ -4625,7 +4644,7 @@ document.addEventListener("submit", async event => {
     try {
       await savePersonalCalendarForm(event.target);
     } catch (error) {
-      showToast(`${t("Could not save schedule:")} ${error.message || String(error)}`, "error");
+      reportCalendarError("Could not save schedule:", error);
     }
   }
 });

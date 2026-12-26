@@ -843,12 +843,14 @@
     }
     const students = await fetchExactPages((from, to) => client
       .from("students")
-      .select("id,classId", { count: "exact" })
+      .select("id,classId,learningStatus", { count: "exact" })
       .eq("classId", classId)
+      .eq("learningStatus", "Active")
       .order("id", { ascending: true })
       .range(from, to), pageSize, "students");
     for (const student of students) {
-      if (!student || typeof student.id !== "string" || student.classId !== classId) {
+      if (!student || typeof student.id !== "string" ||
+          student.classId !== classId || student.learningStatus !== "Active") {
         throw new Error("students: Supabase returned an invalid class roster.");
       }
     }

@@ -3,7 +3,32 @@
   if (typeof module !== "undefined" && module.exports) module.exports = backup;
   else root.GoodmintonBackup = backup;
 })(typeof window !== "undefined" ? window : globalThis, function () {
-  const TABLE_NAMES = ["students", "classes", "class_schedules", "attendance", "fees"];
+  const TABLE_NAMES = [
+    "students",
+    "classes",
+    "class_schedules",
+    "attendance",
+    "fees",
+    "class_fee_policies",
+    "fee_credit_settlements",
+    "expenses",
+    "personal_schedules",
+    "personal_schedule_exceptions"
+  ];
+  // Added by later SQL migrations. A project without them has no such data to lose,
+  // so they are reported in missingTables instead of blocking the whole backup.
+  const OPTIONAL_TABLES = TABLE_NAMES.slice(5);
+  const KEY_COLUMNS = { class_fee_policies: "class_id" };
+  const RELATIONSHIPS = [
+    { table: "class_schedules", column: "class_id", parent: "classes", code: "ORPHAN_CLASS_REFERENCE",
+      message: "A class schedule references a class that was not included in the backup." },
+    { table: "class_fee_policies", column: "class_id", parent: "classes", code: "ORPHAN_CLASS_REFERENCE",
+      message: "A fee policy references a class that was not included in the backup." },
+    { table: "fee_credit_settlements", column: "student_id", parent: "students", code: "ORPHAN_STUDENT_REFERENCE",
+      message: "A credit settlement references a student that was not included in the backup." },
+    { table: "personal_schedule_exceptions", column: "series_id", parent: "personal_schedules", code: "ORPHAN_SERIES_REFERENCE",
+      message: "A schedule exception references a series that was not included in the backup." }
+  ];
 
   function backupError(tableName, operation, code, source, message, category = "validation") {
     const error = new Error(`${tableName}: ${message}`);
@@ -14,6 +39,8 @@
   async function fetchTable(client, tableName, pageSize) {
     const records = [];
     let expectedCount;
+    const keyColumn = KEY_COLUMNS[tableName] || "id";
+    const seenKeys = new Set();
 
     while (expectedCount === undefined || records.length < expectedCount) {
       const offset = records.length;
@@ -22,7 +49,7 @@
         result = await client
           .from(tableName)
           .select("*", { count: "exact" })
-          .order("id", { ascending: true })
+          .order(keyColumn, { ascending: true })
           .range(offset, offset + pageSize - 1);
       } catch (error) {
         const isNetworkError = /network|fetch/i.test(error.message || "");
@@ -39,6 +66,10 @@
       }
 
       const { data, error, count } = result || {};
+      if (error && offset === 0 && OPTIONAL_TABLES.includes(tableName) &&
+          (error.code === "PGRST205" || error.code === "42P01")) {
+        return null;
+      }
       if (error) {
         const isPermissionError = error.code === "42501" || /permission denied/i.test(error.message || "");
         const isNetworkError = /network|fetch/i.test(error.message || "");
@@ -102,7 +133,22 @@
           "Supabase returned an incomplete page."
         );
       }
-      records.push(...data);
+      for (const record of data) {
+        const key = record ? record[keyColumn] : undefined;
+        if (key !== undefined && key !== null) {
+          if (seenKeys.has(key)) {
+            throw backupError(
+              tableName,
+              "VERIFY_PAGE",
+              "DUPLICATE_ROW",
+              "validation",
+              "A record was returned twice while the backup was being read."
+            );
+          }
+          seenKeys.add(key);
+        }
+        records.push(record);
+      }
     }
 
     if (records.length !== expectedCount) {
@@ -127,36 +173,38 @@
 
     const tables = {};
     const counts = {};
+    const missingTables = [];
     for (const tableName of TABLE_NAMES) {
       const result = await fetchTable(client, tableName, pageSize);
+      if (!result) {
+        missingTables.push(tableName);
+        continue;
+      }
       tables[tableName] = result.records;
       counts[tableName] = result.count;
     }
 
-    for (const tableName of TABLE_NAMES) {
+    for (const tableName of Object.keys(tables)) {
       if (tables[tableName].length !== counts[tableName]) {
         throw new Error(`${tableName}: exported row count does not match the exact count.`);
       }
     }
 
-    const classIds = new Set(tables.classes.map(classRecord => classRecord.id));
-    for (const schedule of tables.class_schedules) {
-      if (!schedule || typeof schedule.class_id !== "string" || !classIds.has(schedule.class_id)) {
-        throw backupError(
-          "class_schedules",
-          "VERIFY_RELATIONSHIP",
-          "ORPHAN_CLASS_REFERENCE",
-          "validation",
-          "A class schedule references a class that was not included in the backup.",
-          "integrity"
-        );
+    for (const { table, column, parent, code, message } of RELATIONSHIPS) {
+      if (!tables[table]) continue;
+      const parentIds = new Set((tables[parent] || []).map(record => record.id));
+      for (const record of tables[table]) {
+        if (!record || typeof record[column] !== "string" || !parentIds.has(record[column])) {
+          throw backupError(table, "VERIFY_RELATIONSHIP", code, "validation", message, "integrity");
+        }
       }
     }
 
     return {
       format: "goodminton-club-manager-backup",
-      formatVersion: 2,
+      formatVersion: 3,
       backedUpAt: backedUpAt.toISOString(),
+      missingTables,
       counts,
       tables
     };
